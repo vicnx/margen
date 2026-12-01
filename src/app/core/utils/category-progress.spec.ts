@@ -2,7 +2,7 @@ import { MonetaryCategory } from '../models/category-data.model';
 import { CategoryProgress } from '../models/category.model';
 import { MonetaryEntry } from '../models/entry.model';
 import { getCategoryProgress, getHistoryPeriodProgress } from './category-progress';
-import { sumEntryAmounts } from './entry-history';
+import { groupEntriesByDay, sumEntryAmounts } from './entry-history';
 
 describe('getCategoryProgress', () => {
   it('totals matching entries in the current period after changing its frequency', () => {
@@ -17,12 +17,13 @@ describe('getCategoryProgress', () => {
       occurredAt: '2026-01-31T23:15:00Z', note: '',
     };
 
-    const progress = getCategoryProgress(category, [
+    const entriesByDay = groupEntriesByDay([
       entry,
       { ...entry, id: 'previous', occurredAt: '2026-01-31T10:00:00Z' },
       { ...entry, id: 'other-currency', currency: 'USD' },
       { ...entry, id: 'other-category', categoryId: 'other' },
-    ], '2026-02-01');
+    ]);
+    const progress = getCategoryProgress(category, entriesByDay, '2026-02-01');
 
     expect(progress.consumed).toBe(8000);
     expect(progress.limit).toBe(10_000);

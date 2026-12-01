@@ -6,38 +6,36 @@
   </a>
 
   @if (state.status === 'ready') {
+    @let history = state.history;
+    @let currentProgress = history.currentProgress;
     <app-page-header [title]="state.category.name" [subtitle]="state.category.archived ? 'Categoría archivada' : ''" />
 
-    @if (progress(); as currentProgress) {
-      <app-card>
-        <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ marginTitles[currentProgress.period] }}</h2>
-        <app-category-margin [progress]="currentProgress" />
-      </app-card>
-    }
+    <app-card>
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ marginTitles[currentProgress.period] }}</h2>
+      <app-category-margin [progress]="currentProgress" />
+    </app-card>
 
     <section aria-labelledby="category-history-title" class="space-y-3">
       <h2 id="category-history-title" class="text-lg font-semibold text-[var(--text-primary)]">Historial</h2>
-      @let history = periods();
-      @if (history.length === 0) {
+      @if (history.periods.length === 0) {
         <p class="text-sm text-[var(--text-secondary)]">Esta categoría aún no tiene registros.</p>
       } @else {
-        @let summary = historySummary();
         <dl class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <div>
             <dt class="text-[var(--text-secondary)]">Total del historial</dt>
             <dd class="flex flex-wrap gap-x-3 font-semibold text-[var(--text-primary)]">
-              @for (total of summary.totals; track total.type + ':' + total.unit) {
+              @for (total of history.totals; track total.type + ':' + total.unit) {
                 <span class="break-words">{{ total.amount | entryAmount: total.type : total.unit }}</span>
               }
             </dd>
           </div>
           <div>
             <dt class="text-[var(--text-secondary)]">Días con registros</dt>
-            <dd class="font-semibold text-[var(--text-primary)]">{{ summary.dayCount }}</dd>
+            <dd class="font-semibold text-[var(--text-primary)]">{{ history.dayCount }}</dd>
           </div>
         </dl>
         <ol class="space-y-3">
-          @for (period of history; track period.key) {
+          @for (period of history.periods; track period.key) {
             @let expanded = expandedPeriods().has(period.key);
             <li>
               <app-card padding="sm">

@@ -23,7 +23,7 @@ export function sumEntryAmounts(entries: readonly Entry[]): EntryTotal[] {
   return Array.from(totals.values());
 }
 
-export function groupEntriesByDay(entries: readonly Entry[], today: string): EntryDay[] {
+export function groupEntriesByDay(entries: readonly Entry[]): ReadonlyMap<string, readonly Entry[]> {
   const byDay = new Map<string, Entry[]>();
   for (const entry of entries) {
     const date = getEntryDay(entry);
@@ -32,7 +32,14 @@ export function groupEntriesByDay(entries: readonly Entry[], today: string): Ent
     else byDay.set(date, [entry]);
   }
 
-  return Array.from(byDay, ([date, dayEntries]) => ({
+  return byDay;
+}
+
+export function summarizeEntryDays(
+  entriesByDay: ReadonlyMap<string, readonly Entry[]>,
+  today: string,
+): EntryDay[] {
+  return Array.from(entriesByDay, ([date, dayEntries]) => ({
     date,
     entries: dayEntries,
     totals: sumEntryAmounts(dayEntries),

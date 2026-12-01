@@ -9,9 +9,8 @@ import { PeriodType } from '../../core/models/category.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
-import { getCategoryProgress, getHistoryPeriodProgress } from '../../core/utils/category-progress';
-import { groupDaysByPeriod, groupEntriesByDay, sumEntryAmounts } from '../../core/utils/entry-history';
-import { getCalendarPeriodKey, getCalendarWeekStart, shiftCalendarDate } from '../../core/utils/period';
+import { buildCategoryHistory } from '../../core/utils/category-history';
+import { getCalendarWeekStart, shiftCalendarDate } from '../../core/utils/period';
 import { Card } from '../../shared/ui/card/card';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
@@ -48,51 +47,32 @@ export class CategoryDetail {
     { initialValue: false },
   );
 
-  protected readonly detail = toSignal(this.route.paramMap.pipe(
+  private readonly loadedCategory = toSignal(this.route.paramMap.pipe(
     switchMap((params) => from(this.load(params.get('id') ?? '')).pipe(
       startWith({ status: 'loading' } as const),
       catchError(() => of({ status: 'error' } as const)),
     )),
   ), { initialValue: { status: 'loading' } as const });
 
-  protected readonly expandedPeriods = linkedSignal({
-    source: this.detail,
-    computation: () => new Set<string>(),
-  });
+  protected readonly detail = computed(() => {
+    const state = this.loadedCategory();
+    if (state.status !== 'ready') return state;
 
-  protected readonly progress = computed(() => {
-    const detail = this.detail();
-    if (detail.status !== 'ready') return null;
-
-    return getCategoryProgress(detail.category, detail.entries, this.today());
-  });
-
-  protected readonly periods = computed(() => {
-    const detail = this.detail();
-    const current = this.progress();
-    if (detail.status !== 'ready' || !current) return [];
-
-    const today = this.today();
-    const activeKey = getCalendarPeriodKey(today, current.period);
-    const days = groupEntriesByDay(detail.entries, today);
-    return groupDaysByPeriod(days, current.period, today).map((period) => {
-      const entries = period.days.flatMap((day) => day.entries);
-      const totals = sumEntryAmounts(entries);
-      return {
-        ...period,
-        totals,
-        title: this.formatPeriodTitle(period.date, current.period),
-        progress: getHistoryPeriodProgress(current, entries, totals, period.key >= activeKey),
-      };
-    });
-  });
-
-  protected readonly historySummary = computed(() => {
-    const detail = this.detail();
+    const history = buildCategoryHistory(state.category, state.entries, this.today());
+    const periods = history.periods.map((period) => ({
+      ...period,
+      title: this.formatPeriodTitle(period.date, state.category.period),
+    }));
     return {
-      totals: detail.status === 'ready' ? sumEntryAmounts(detail.entries) : [],
-      dayCount: this.periods().reduce((count, period) => count + period.days.length, 0),
+      status: state.status,
+      category: state.category,
+      history: { ...history, periods },
     };
+  });
+
+  protected readonly expandedPeriods = linkedSignal({
+    source: this.loadedCategory,
+    computation: () => new Set<string>(),
   });
 
   protected togglePeriod(key: string): void {

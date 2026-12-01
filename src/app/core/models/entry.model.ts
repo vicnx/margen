@@ -54,6 +54,18 @@ export interface EntryPeriodProgress {
   readonly limitSource: 'recorded' | 'current' | 'unavailable';
 }
 
+export interface CategoryHistoryPeriod extends EntryPeriod {
+  readonly totals: readonly EntryTotal[];
+  readonly progress: readonly EntryPeriodProgress[];
+}
+
+export interface CategoryHistory {
+  readonly currentProgress: CategoryProgress;
+  readonly periods: readonly CategoryHistoryPeriod[];
+  readonly totals: readonly EntryTotal[];
+  readonly dayCount: number;
+}
+
 export interface EntryDraft {
   readonly date: string;
   readonly amount: number | null;

@@ -8,7 +8,7 @@ import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getCategoryProgress } from '../../core/utils/category-progress';
-import { getEntryDay, sumEntryAmounts } from '../../core/utils/entry-history';
+import { groupEntriesByDay, sumEntryAmounts } from '../../core/utils/entry-history';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
@@ -37,24 +37,25 @@ export class Dashboard implements OnInit {
   protected readonly saveError = signal('');
   protected readonly success = signal('');
 
-  private readonly entriesByCategory = computed(() => {
+  private readonly entriesByCategoryAndDay = computed(() => {
     const byCategory = new Map<string, Entry[]>();
     for (const entry of this.entries()) {
       const entries = byCategory.get(entry.categoryId);
       if (entries) entries.push(entry);
       else byCategory.set(entry.categoryId, [entry]);
     }
-    return byCategory;
+    return new Map(
+      Array.from(byCategory, ([categoryId, entries]) => [categoryId, groupEntriesByDay(entries)] as const),
+    );
   });
 
   protected readonly items = computed(() => {
     const today = this.today();
-    const byCategory = this.entriesByCategory();
+    const byCategory = this.entriesByCategoryAndDay();
     return this.categories().map((category) => {
-      const entries = byCategory.get(category.id) ?? [];
-      const progress = getCategoryProgress(category, entries, today);
-      const todaysEntries = entries.filter((entry) => getEntryDay(entry) === today);
-      const totals = sumEntryAmounts(todaysEntries);
+      const entriesByDay = byCategory.get(category.id) ?? new Map<string, readonly Entry[]>();
+      const progress = getCategoryProgress(category, entriesByDay, today);
+      const totals = sumEntryAmounts(entriesByDay.get(today) ?? []);
       if (totals.length === 0) {
         totals.push({ type: progress.type, unit: progress.unit, amount: 0 });
       }

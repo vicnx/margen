@@ -1,35 +1,31 @@
 import { Category } from '../models/category-data.model';
 import { CategoryProgress, PeriodType } from '../models/category.model';
 import { Entry, EntryPeriodProgress, EntryTotal } from '../models/entry.model';
-import { getCalendarPeriodKey, getPeriodKey } from './period';
+import { getEntryAmount } from './entry-history';
+import { getCalendarPeriodKey } from './period';
 
 export function getCategoryProgress(
   category: Category,
-  entries: readonly Entry[],
+  entriesByDay: ReadonlyMap<string, readonly Entry[]>,
   day: string,
 ): CategoryProgress {
   const activePeriodKey = getCalendarPeriodKey(day, category.period);
+  const unit = category.type === 'monetary' ? category.currency : category.unit;
   let consumed = 0;
-  for (const entry of entries) {
-    if (entry.categoryId !== category.id) continue;
+  for (const [date, entries] of entriesByDay) {
+    if (getCalendarPeriodKey(date, category.period) !== activePeriodKey) continue;
 
-    const periodKey = entry.period === category.period
-      ? entry.periodKey
-      : getPeriodKey(new Date(entry.occurredAt), category.period, entry.timeZone);
-    if (periodKey !== activePeriodKey) continue;
-
-    if (entry.type === 'monetary' && category.type === 'monetary' && entry.currency === category.currency) {
-      consumed += entry.amountMinorUnits;
-    }
-    if (entry.type === 'quantity' && category.type === 'quantity' && entry.unit === category.unit) {
-      consumed += entry.amount;
+    for (const entry of entries) {
+      if (entry.categoryId !== category.id || entry.type !== category.type) continue;
+      const entryAmount = getEntryAmount(entry);
+      if (entryAmount.unit === unit) consumed += entryAmount.amount;
     }
   }
 
   return {
     name: category.name,
     type: category.type,
-    unit: category.type === 'monetary' ? category.currency : category.unit,
+    unit,
     period: category.period,
     limit: category.type === 'monetary' ? category.limitMinorUnits : category.limit,
     consumed,
