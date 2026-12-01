@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Entry, EntryDraft } from '../models/entry.model';
+import { getEntryDay } from '../utils/entry-history';
 import { createId } from '../utils/id';
 import { getPeriodKey } from '../utils/period';
 import { MargenDatabase } from './margen-database';
@@ -9,16 +10,11 @@ import { MargenDatabase } from './margen-database';
 export class EntryDataService {
   private readonly database = inject(MargenDatabase);
 
-  async listForCategoryPeriod(categoryId: string, periodKey: string): Promise<Entry[]> {
-    return this.database.entries
-      .where('[categoryId+periodKey]')
-      .equals([categoryId, periodKey])
-      .toArray();
-  }
-
   async listForCategory(categoryId: string): Promise<Entry[]> {
     const entries = await this.database.entries.where('categoryId').equals(categoryId).toArray();
-    return entries.sort((first, second) => second.occurredAt.localeCompare(first.occurredAt));
+    return entries.sort((first, second) =>
+      (second.createdAt ?? second.occurredAt).localeCompare(first.createdAt ?? first.occurredAt),
+    );
   }
 
   listAll(): Promise<Entry[]> {
@@ -29,8 +25,8 @@ export class EntryDataService {
     return this.database.entries.where('categoryId').anyOf(categoryIds).toArray();
   }
 
-  async create(categoryId: string, draft: EntryDraft): Promise<void> {
-    await this.database.transaction('rw', this.database.categories, this.database.entries, async () => {
+  create(categoryId: string, draft: EntryDraft): Promise<Entry> {
+    return this.database.transaction('rw', this.database.categories, this.database.entries, async () => {
       const category = await this.database.categories.get(categoryId);
       if (!category || category.archived) {
         throw new Error('Selecciona una categoría activa para registrar.');
@@ -40,6 +36,7 @@ export class EntryDataService {
         id: createId(),
         categoryId,
         categoryNameSnapshot: category.name,
+        createdAt: new Date().toISOString(),
         period: category.period,
         occurredAt: date.occurredAt,
         timeZone: date.timeZone,
@@ -63,16 +60,16 @@ export class EntryDataService {
           };
       validateEntry(entry);
       await this.database.entries.add(entry);
+      return entry;
     });
   }
 
-  async correct(id: string, draft: EntryDraft): Promise<void> {
-    await this.database.transaction('rw', this.database.entries, async () => {
+  correct(id: string, draft: EntryDraft): Promise<Entry> {
+    return this.database.transaction('rw', this.database.entries, async () => {
       const existing = await this.database.entries.get(id);
       if (!existing) throw new Error('El registro ya no está disponible.');
 
-      const existingDate = new Date(existing.occurredAt);
-      const dateChanged = draft.date !== getPeriodKey(existingDate, 'daily', existing.timeZone);
+      const dateChanged = draft.date !== getEntryDay(existing);
       const date = dateChanged ? readDate(draft.date) : existing;
       const changes = {
         occurredAt: date.occurredAt,
@@ -87,11 +84,8 @@ export class EntryDataService {
         : { ...existing, ...changes, amount: readAmount(draft.amount, false) };
       validateEntry(entry);
       await this.database.entries.put(entry);
+      return entry;
     });
-  }
-
-  delete(id: string): Promise<void> {
-    return this.database.entries.delete(id);
   }
 }
 

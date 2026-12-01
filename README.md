@@ -30,6 +30,8 @@ npm start
 
 La aplicación quedará disponible en `http://localhost:4200/#/dashboard`.
 
+Al iniciar la aplicación con `npm start` o `npm run start:network`, abre **Ajustes → Datos de prueba → Cargar Comidas y Cigarros**. El bloque aparece al principio de Ajustes en el servidor de desarrollo. Puedes volver a pulsar **Cargar Comidas y Cigarros** para incorporar los meses nuevos a los ejemplos ya cargados. Para eliminarlas junto con sus registros, usa **Retirar datos de prueba**.
+
 ## Compilación
 
 ### Compilación de producción estándar

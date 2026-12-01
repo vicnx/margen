@@ -1,0 +1,22 @@
+@let record = entry();
+@let value = total();
+<p class="text-sm text-[var(--text-secondary)]">
+  <strong class="font-semibold text-[var(--text-primary)]">
+    {{ value.amount | entryAmount: value.type : value.unit }}
+  </strong>
+  @if (showDate()) {
+    · <time [attr.datetime]="date()">{{ date() | date: 'mediumDate' }}</time>
+  }
+  @if (showTime()) {
+    @let savedAt = recorded();
+    · <time [attr.datetime]="savedAt.timestamp">
+      @if (savedAt.day !== date()) {
+        Registrado el {{ savedAt.day | date: 'mediumDate' }} a las
+      }
+      {{ savedAt.hour }}
+    </time>
+  }
+</p>
+@if (record.note) {
+  <p class="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">{{ record.note }}</p>
+}

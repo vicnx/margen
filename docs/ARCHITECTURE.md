@@ -6,7 +6,7 @@
 - **Lenguaje**: TypeScript en modo estricto (`strict: true`, sin `any`).
 - **Estilos**: Tailwind CSS 4.x combinado con variables CSS semánticas (`--bg-*`, `--text-*`, `--accent-*`, `--status-*`) para soportar múltiples temas y colores de acento sin duplicar clases.
 - **Iconos**: `@lucide/angular`.
-- **Enrutamiento**: Angular Router con `withHashLocation()` (`/#/dashboard`, `/#/categories`, `/#/history`, `/#/settings`) para compatibilidad total con alojamiento estático en GitHub Pages sin depender de reescrituras del servidor ni trucos con `404.html`.
+- **Enrutamiento**: Angular Router con `withHashLocation()` (`/#/dashboard`, `/#/categories`, `/#/categories/:id`, `/#/history`, `/#/settings`) para compatibilidad total con alojamiento estático en GitHub Pages sin depender de reescrituras del servidor ni trucos con `404.html`.
 - **Alojamiento y CI/CD**: GitHub Pages mediante artefactos oficiales y GitHub Actions (`.github/workflows/deploy.yml`), compilando con `--base-href /margen/`.
 
 ## Estructura de carpetas (`src/app/`)
@@ -18,10 +18,10 @@ src/app/
 │   ├── models/      # Interfaces y tipos compartidos (temas, acentos, categorías)
 │   └── services/    # ThemeService, Dexie y servicios de datos locales
 ├── shared/
-│   └── ui/          # Componentes reutilizables (PageHeader, Card, ProgressBar, Button)
+│   └── ui/          # Componentes reutilizables (PageHeader, Card, Button, CategoryMargin, ProgressBar)
 └── features/
-    ├── dashboard/   # Vista principal con categorías activas y resumen de margen
-    ├── categories/  # Gestión de categorías persistidas
+    ├── dashboard/   # Inicio con registro rápido, totales de hoy y progreso del límite
+    ├── categories/  # Gestión, margen e historial por periodo con desglose diario
     ├── entries/     # Formulario de alta y corrección de gastos y consumos
     ├── history/     # Listado de registros para consulta y corrección
     └── settings/    # Selector de tema, acento, vista previa y créditos
@@ -31,5 +31,6 @@ src/app/
 
 1. **Angular 21 LTS frente a v22**: Se elige Angular 21 LTS (`v21-lts`) porque es compatible con Node.js 22 LTS y con el ecosistema actual de `@lucide/angular` y Tailwind CSS 4 sin conflictos de dependencias en `npm ci`.
 2. **Solo frontend**: No existe backend, SSR ni autenticación. El tema, el color de acento y los datos de negocio se guardan en IndexedDB mediante Dexie. El almacenamiento no está cifrado.
-3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Así se evitan clases condicionales repartidas por todos los componentes.
+3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Las muestras de Ajustes usan los mismos atributos y colores.
+4. **Carga inicial**: Inicio forma parte del paquete inicial. El formulario de registro se carga al abrirlo y el resto de pantallas se carga al navegar.
 

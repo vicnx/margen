@@ -1,13 +1,10 @@
-import { LucideIcon } from '@lucide/angular';
-
 export type CategoryType = 'monetary' | 'quantity';
 
 export type PeriodType = 'daily' | 'weekly' | 'monthly';
 
 export type LimitStatus = 'normal' | 'warning' | 'exceeded';
 
-export interface CategoryLimitPreview {
-  readonly id: string;
+export interface CategoryProgress {
   readonly name: string;
   readonly type: CategoryType;
   readonly unit: string;
@@ -18,20 +15,12 @@ export interface CategoryLimitPreview {
 
 export interface CategoryLimitMetrics {
   readonly percentage: number;
-  readonly clampedPercentage: number;
   /** Positivo si queda margen; negativo si se ha superado el límite. */
   readonly remaining: number;
   readonly status: LimitStatus;
 }
 
-export interface DashboardCategoryItem {
-  readonly category: CategoryLimitPreview;
-  readonly metrics: CategoryLimitMetrics;
-  readonly icon: LucideIcon;
-}
-
 export interface StatusPreview {
-  readonly label: string;
   readonly range: string;
   readonly percentage: number;
   readonly status: LimitStatus;
@@ -53,11 +42,10 @@ export const STATUS_LABELS: Readonly<Record<LimitStatus, string>> = {
  * Calcula porcentaje, margen restante y estado visual:
  * normal (< 80 %), aviso (80 %–99,9 %) y excedido (>= 100 %).
  */
-export function evaluateCategoryLimit(category: CategoryLimitPreview): CategoryLimitMetrics {
+export function evaluateCategoryLimit(category: CategoryProgress): CategoryLimitMetrics {
   if (category.limit <= 0) {
     return {
       percentage: 0,
-      clampedPercentage: 0,
       remaining: 0,
       status: 'normal',
     };
@@ -84,7 +72,6 @@ export function evaluateCategoryLimit(category: CategoryLimitPreview): CategoryL
 
   return {
     percentage,
-    clampedPercentage: Math.min(Math.max(percentage, 0), 100),
     remaining,
     status,
   };

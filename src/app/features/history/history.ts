@@ -1,17 +1,16 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 
 import { Entry } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
-import { getPeriodKey } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntryForm } from '../entries/entry-form';
+import { EntrySummary } from '../entries/entry-summary';
 
 @Component({
   selector: 'app-history',
-  imports: [PageHeader, Card, Button, CurrencyPipe, DatePipe, DecimalPipe, EntryForm],
+  imports: [PageHeader, Card, Button, EntryForm, EntrySummary],
   templateUrl: './history.html',
   styleUrl: './history.css',
 })
@@ -37,10 +36,6 @@ export class History implements OnInit {
     } finally {
       this.loading.set(false);
     }
-  }
-
-  protected localDate(entry: Entry): string {
-    return getPeriodKey(new Date(entry.occurredAt), 'daily', entry.timeZone);
   }
 
   protected startCorrection(entry: Entry): void {

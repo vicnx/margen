@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Category } from '../../core/models/category-data.model';
 import { Entry, EntryDraft } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
-import { getPeriodKey } from '../../core/utils/period';
+import { LocalDayService } from '../../core/services/local-day.service';
+import { getEntryDay } from '../../core/utils/entry-history';
 import { Button } from '../../shared/ui/button/button';
 
 @Component({
@@ -15,13 +16,15 @@ import { Button } from '../../shared/ui/button/button';
 })
 export class EntryForm implements OnChanges {
   private readonly entryData = inject(EntryDataService);
+  private readonly localDay = inject(LocalDayService);
   private readonly amountField = viewChild.required<ElementRef<HTMLInputElement>>('amountField');
   readonly target = input.required<Category | Entry>();
-  readonly saved = output<void>();
+  readonly saved = output<Entry>();
   readonly cancelled = output<void>();
   protected readonly saving = signal(false);
   protected readonly error = signal('');
-  protected date = '';
+  protected readonly today = this.localDay.today;
+  protected date: string | null = null;
   protected amount: number | null = null;
   protected note = '';
 
@@ -32,12 +35,11 @@ export class EntryForm implements OnChanges {
   ngOnChanges(): void {
     const target = this.target();
     if ('categoryId' in target) {
-      this.date = getPeriodKey(new Date(target.occurredAt), 'daily', target.timeZone);
+      this.date = getEntryDay(target);
       this.amount = target.type === 'monetary' ? target.amountMinorUnits / 100 : target.amount;
       this.note = target.note;
     } else {
-      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      this.date = getPeriodKey(new Date(), 'daily', timeZone);
+      this.date = null;
       this.amount = null;
       this.note = '';
     }
@@ -48,16 +50,14 @@ export class EntryForm implements OnChanges {
     if (this.saving()) return;
 
     const target = this.target();
-    const draft: EntryDraft = { date: this.date, amount: this.amount, note: this.note };
+    const draft: EntryDraft = { date: this.date ?? this.localDay.refresh(), amount: this.amount, note: this.note };
     this.saving.set(true);
     this.error.set('');
     try {
-      if ('categoryId' in target) {
-        await this.entryData.correct(target.id, draft);
-      } else {
-        await this.entryData.create(target.id, draft);
-      }
-      this.saved.emit();
+      const entry = 'categoryId' in target
+        ? await this.entryData.correct(target.id, draft)
+        : await this.entryData.create(target.id, draft);
+      this.saved.emit(entry);
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'No se pudo guardar el registro.');
     } finally {

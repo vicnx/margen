@@ -1,8 +1,7 @@
-import { CategoryLimitPreview, evaluateCategoryLimit } from './category.model';
+import { CategoryProgress, evaluateCategoryLimit } from './category.model';
 
 describe('evaluateCategoryLimit', () => {
-  const baseCategory: CategoryLimitPreview = {
-    id: 'test',
+  const baseCategory: CategoryProgress = {
     name: 'Categoría prueba',
     type: 'monetary',
     unit: '€',
@@ -25,7 +24,7 @@ describe('evaluateCategoryLimit', () => {
     expect(at99.status).toBe('warning');
   });
 
-  it('returns exceeded status at or above 100% and clamps progress bar width to 100', () => {
+  it('returns exceeded status at or above 100% and retains the actual percentage', () => {
     const at100 = evaluateCategoryLimit({ ...baseCategory, consumed: 100 });
     const over = evaluateCategoryLimit({ ...baseCategory, consumed: 112.5 });
 
@@ -34,7 +33,6 @@ describe('evaluateCategoryLimit', () => {
 
     expect(over.status).toBe('exceeded');
     expect(over.percentage).toBeCloseTo(112.5);
-    expect(over.clampedPercentage).toBe(100);
     expect(over.remaining).toBeCloseTo(-12.5);
   });
 

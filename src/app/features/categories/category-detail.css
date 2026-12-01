@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.period-toggle {
+  display: flex;
+  min-height: 2.5rem;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.period-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.period-title::first-letter {
+  text-transform: uppercase;
+}
+
+.period-chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.period-toggle[aria-expanded='true'] .period-chevron {
+  transform: rotate(180deg);
+}

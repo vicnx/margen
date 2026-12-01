@@ -1,17 +1,19 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
 
 import { Category, CategoryDefinition } from '../../core/models/category-data.model';
-import { PERIOD_LABELS, PeriodType } from '../../core/models/category.model';
+import { CategoryType, PERIOD_LABELS, PeriodType } from '../../core/models/category.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 @Component({
   selector: 'app-categories',
-  imports: [FormsModule, PageHeader, Card, Button, LucidePlus, LucidePencil, LucideArchive],
+  imports: [FormsModule, RouterLink, PageHeader, Card, Button, EntryAmountPipe, LucidePlus, LucidePencil, LucideArchive],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
@@ -27,10 +29,11 @@ export class Categories implements OnInit {
   protected readonly iconOptions = ['🍽️', '🚬', '🛒', '🏠', '🚗', '☕', '💊', '🎮', '✈️', '🐾'] as const;
   protected editingId: string | null = null;
 
-  protected type: 'monetary' | 'quantity' = 'monetary';
+  protected type: CategoryType = 'monetary';
   protected name = '';
   protected period: PeriodType = 'monthly';
-  protected limit = '';
+  protected limit: number | null = null;
+  protected currency = 'EUR';
   protected unit = '';
   protected icon: string = this.iconOptions[0];
 
@@ -39,21 +42,20 @@ export class Categories implements OnInit {
   }
 
   protected async saveCategory(): Promise<void> {
+    if (this.saving()) return;
+
     this.error.set('');
     this.success.set('');
-    const parsedLimit = Number(this.limit);
-    if (!this.name.trim() || !Number.isFinite(parsedLimit) || parsedLimit < 0) {
-      this.error.set('Indica un nombre y un límite igual o mayor que cero.');
-      return;
-    }
-    if (this.type === 'quantity' && !this.unit.trim()) {
-      this.error.set('Indica la unidad de medida.');
+    const limit = this.limit;
+    if (limit === null || !Number.isFinite(limit) || limit < 0) {
+      this.error.set('Indica un límite válido o escribe 0 si no quieres establecerlo.');
       return;
     }
 
+    const common = { name: this.name, period: this.period, icon: this.icon };
     const definition: CategoryDefinition = this.type === 'monetary'
-      ? { name: this.name, type: 'monetary', period: this.period, currency: 'EUR', limitMinorUnits: Math.round(parsedLimit * 100), icon: this.icon }
-      : { name: this.name, type: 'quantity', period: this.period, unit: this.unit, limit: parsedLimit, icon: this.icon };
+      ? { ...common, type: 'monetary', currency: this.currency, limitMinorUnits: Math.round(limit * 100) }
+      : { ...common, type: 'quantity', unit: this.unit, limit };
 
     this.saving.set(true);
     try {
@@ -78,9 +80,8 @@ export class Categories implements OnInit {
     this.type = category.type;
     this.name = category.name;
     this.period = category.period;
-    this.limit = category.type === 'monetary'
-      ? String(category.limitMinorUnits / 100)
-      : String(category.limit);
+    this.limit = category.type === 'monetary' ? category.limitMinorUnits / 100 : category.limit;
+    this.currency = category.type === 'monetary' ? category.currency : 'EUR';
     this.unit = category.type === 'quantity' ? category.unit : '';
     this.icon = category.icon ?? this.iconOptions[0];
     this.error.set('');
@@ -105,17 +106,11 @@ export class Categories implements OnInit {
     }
   }
 
-  protected formatLimit(category: Category): string {
-    if (category.type === 'monetary') {
-      return category.limitMinorUnits === 0 ? 'Sin límite' : `Límite: ${(category.limitMinorUnits / 100).toFixed(2)} €`;
-    }
-    return category.limit === 0 ? 'Sin límite' : `Límite: ${category.limit} ${category.unit}`;
-  }
-
   private resetForm(): void {
     this.editingId = null;
     this.name = '';
-    this.limit = '';
+    this.limit = null;
+    this.currency = 'EUR';
     this.unit = '';
     this.type = 'monetary';
     this.period = 'monthly';

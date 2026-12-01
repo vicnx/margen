@@ -4,6 +4,15 @@
    MARGEN — Design Tokens (Temas y Acentos)
    ========================================================================== */
 
+:root {
+  --track-bg: var(--bg-muted);
+  --status-normal: #34a87b;
+  --status-warning: #df9d3a;
+  --status-exceeded: #e05d5d;
+  --status-exceeded-text: #f48b8b;
+  --accent-contrast: #ffffff;
+}
+
 :root,
 [data-theme='graphite'] {
   color-scheme: dark;
@@ -16,19 +25,6 @@
   --text-primary: #f3f4f6;
   --text-secondary: #a8b0bd;
   --text-muted: #7c8594;
-  --track-bg: #272b33;
-
-  --status-normal: #34a87b;
-  --status-normal-soft: rgba(52, 168, 123, 0.14);
-  --status-normal-text: #65d3a7;
-
-  --status-warning: #df9d3a;
-  --status-warning-soft: rgba(223, 157, 58, 0.15);
-  --status-warning-text: #f3bd68;
-
-  --status-exceeded: #e05d5d;
-  --status-exceeded-soft: rgba(224, 93, 93, 0.15);
-  --status-exceeded-text: #f48b8b;
 }
 
 [data-theme='light'] {
@@ -45,15 +41,8 @@
   --track-bg: #e5e8e3;
 
   --status-normal: #1f8a5b;
-  --status-normal-soft: rgba(31, 138, 91, 0.11);
-  --status-normal-text: #166a45;
-
   --status-warning: #c27c13;
-  --status-warning-soft: rgba(194, 124, 19, 0.12);
-  --status-warning-text: #8f5807;
-
   --status-exceeded: #c93b3b;
-  --status-exceeded-soft: rgba(201, 59, 59, 0.11);
   --status-exceeded-text: #9d2424;
 }
 
@@ -68,19 +57,6 @@
   --text-primary: #eef2ff;
   --text-secondary: #9fb0cf;
   --text-muted: #7386a9;
-  --track-bg: #1e2a42;
-
-  --status-normal: #34a87b;
-  --status-normal-soft: rgba(52, 168, 123, 0.15);
-  --status-normal-text: #65d3a7;
-
-  --status-warning: #df9d3a;
-  --status-warning-soft: rgba(223, 157, 58, 0.16);
-  --status-warning-text: #f3bd68;
-
-  --status-exceeded: #e05d5d;
-  --status-exceeded-soft: rgba(224, 93, 93, 0.16);
-  --status-exceeded-text: #f48b8b;
 }
 
 [data-theme='forest'] {
@@ -94,19 +70,7 @@
   --text-primary: #eef5f2;
   --text-secondary: #a1b8ae;
   --text-muted: #759085;
-  --track-bg: #22342d;
-
   --status-normal: #3db382;
-  --status-normal-soft: rgba(61, 179, 130, 0.15);
-  --status-normal-text: #6edba9;
-
-  --status-warning: #df9d3a;
-  --status-warning-soft: rgba(223, 157, 58, 0.16);
-  --status-warning-text: #f3bd68;
-
-  --status-exceeded: #e05d5d;
-  --status-exceeded-soft: rgba(224, 93, 93, 0.16);
-  --status-exceeded-text: #f48b8b;
 }
 
 /* ==========================================================================
@@ -118,35 +82,30 @@
   --accent: #34a87b;
   --accent-solid: #238961;
   --accent-soft: rgba(52, 168, 123, 0.15);
-  --accent-contrast: #ffffff;
 }
 
 [data-accent='sky'] {
   --accent: #4aa3e8;
   --accent-solid: #2478bd;
   --accent-soft: rgba(74, 163, 232, 0.15);
-  --accent-contrast: #ffffff;
 }
 
 [data-accent='amber'] {
   --accent: #e09c34;
   --accent-solid: #b77412;
   --accent-soft: rgba(224, 156, 52, 0.16);
-  --accent-contrast: #ffffff;
 }
 
 [data-accent='rose'] {
   --accent: #e06b81;
   --accent-solid: #bd4259;
   --accent-soft: rgba(224, 107, 129, 0.15);
-  --accent-contrast: #ffffff;
 }
 
 [data-accent='violet'] {
   --accent: #9583eb;
   --accent-solid: #6a55cc;
   --accent-soft: rgba(149, 131, 235, 0.16);
-  --accent-contrast: #ffffff;
 }
 
 [data-theme='light'][data-accent='emerald'] {
@@ -203,6 +162,21 @@
 }
 
 @layer components {
+  .stretched-card-link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    content: '';
+  }
+
+  .stretched-card-link:hover {
+    color: var(--accent);
+  }
+
+  .stretched-card-link:focus-visible::after {
+    outline: 2px solid var(--accent);
+  }
+
   .field-label {
     display: grid;
     gap: 0.4rem;
@@ -226,8 +200,4 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
 }

@@ -19,7 +19,7 @@ import { NavItem } from '../../models/navigation.model';
 })
 export class AppShell {
   protected readonly navItems: readonly NavItem[] = [
-    { label: 'Dashboard', route: '/dashboard', icon: LucideLayoutDashboard },
+    { label: 'Inicio', route: '/dashboard', icon: LucideLayoutDashboard },
     { label: 'Categorías', route: '/categories', icon: LucideLayers },
     { label: 'Historial', route: '/history', icon: LucideClock },
     { label: 'Ajustes', route: '/settings', icon: LucideSlidersHorizontal },

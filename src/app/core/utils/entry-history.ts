@@ -1,0 +1,62 @@
+import { PeriodType } from '../models/category.model';
+import { Entry, EntryDay, EntryPeriod, EntryTotal } from '../models/entry.model';
+import { getCalendarPeriodKey, getPeriodKey } from './period';
+
+export function getEntryDay(entry: Entry): string {
+  return getPeriodKey(new Date(entry.occurredAt), 'daily', entry.timeZone);
+}
+
+export function getEntryAmount(entry: Entry): EntryTotal {
+  return entry.type === 'monetary'
+    ? { type: entry.type, unit: entry.currency, amount: entry.amountMinorUnits }
+    : { type: entry.type, unit: entry.unit, amount: entry.amount };
+}
+
+export function sumEntryAmounts(entries: readonly Entry[]): EntryTotal[] {
+  const totals = new Map<string, EntryTotal>();
+  for (const entry of entries) {
+    const entryAmount = getEntryAmount(entry);
+    const key = `${entryAmount.type}:${entryAmount.unit}`;
+    const previous = totals.get(key)?.amount ?? 0;
+    totals.set(key, { ...entryAmount, amount: previous + entryAmount.amount });
+  }
+  return Array.from(totals.values());
+}
+
+export function groupEntriesByDay(entries: readonly Entry[], today: string): EntryDay[] {
+  const byDay = new Map<string, Entry[]>();
+  for (const entry of entries) {
+    const date = getEntryDay(entry);
+    const dayEntries = byDay.get(date);
+    if (dayEntries) dayEntries.push(entry);
+    else byDay.set(date, [entry]);
+  }
+
+  return Array.from(byDay, ([date, dayEntries]) => ({
+    date,
+    entries: dayEntries,
+    totals: sumEntryAmounts(dayEntries),
+  })).sort((first, second) => compareHistoryKeys(first.date, second.date, today));
+}
+
+export function groupDaysByPeriod(days: readonly EntryDay[], period: PeriodType, today: string): EntryPeriod[] {
+  const grouped = new Map<string, { key: string; date: string; days: EntryDay[] }>();
+  const currentKey = getCalendarPeriodKey(today, period);
+  for (const day of days) {
+    const key = getCalendarPeriodKey(day.date, period);
+    const group = grouped.get(key);
+    if (group) group.days.push(day);
+    else grouped.set(key, { key, date: day.date, days: [day] });
+  }
+
+  return [...grouped.values()].sort((first, second) => compareHistoryKeys(first.key, second.key, currentKey));
+}
+
+/** Hoy y el pasado, del más reciente al más antiguo, seguidos de las fechas futuras. */
+function compareHistoryKeys(first: string, second: string, current: string): number {
+  const firstIsFuture = first > current;
+  const secondIsFuture = second > current;
+  if (firstIsFuture !== secondIsFuture) return firstIsFuture ? 1 : -1;
+
+  return firstIsFuture ? first.localeCompare(second) : second.localeCompare(first);
+}

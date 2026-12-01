@@ -46,39 +46,40 @@ export class CategoryDataService {
     const normalizedDefinition = normalizeDefinition(definition);
     validateDefinition(normalizedDefinition);
 
-    const existing = await this.database.categories.get(id);
-    if (!existing || existing.archived) {
-      throw new Error('No se puede actualizar una categoría inexistente o archivada.');
-    }
+    return this.database.transaction('rw', this.database.categories, async () => {
+      const existing = await this.database.categories.get(id);
+      if (!existing || existing.archived) {
+        throw new Error('No se puede actualizar una categoría inexistente o archivada.');
+      }
 
-    const category: Category = {
-      ...normalizedDefinition,
-      id: existing.id,
-      createdAt: existing.createdAt,
-      updatedAt: new Date().toISOString(),
-      archived: false,
-    };
-
-    await this.database.categories.put(category);
-    return category;
+      const category: Category = {
+        ...normalizedDefinition,
+        id: existing.id,
+        createdAt: existing.createdAt,
+        updatedAt: new Date().toISOString(),
+        archived: false,
+      };
+      await this.database.categories.put(category);
+      return category;
+    });
   }
 
-  async archive(id: string): Promise<void> {
-    const category = await this.database.categories.get(id);
-    if (!category || category.archived) {
-      return;
-    }
+  archive(id: string): Promise<void> {
+    return this.database.transaction('rw', this.database.categories, async () => {
+      const category = await this.database.categories.get(id);
+      if (!category || category.archived) return;
 
-    await this.database.categories.put({
-      ...category,
-      archived: true,
-      updatedAt: new Date().toISOString(),
+      await this.database.categories.put({
+        ...category,
+        archived: true,
+        updatedAt: new Date().toISOString(),
+      });
     });
   }
 }
 
 function validateDefinition(definition: CategoryDefinition): void {
-  if (!definition.name.trim() || definition.name.trim().length > 80) {
+  if (!definition.name || definition.name.length > 80) {
     throw new Error('El nombre debe tener entre 1 y 80 caracteres.');
   }
 
@@ -92,7 +93,7 @@ function validateDefinition(definition: CategoryDefinition): void {
     return;
   }
 
-  if (!definition.unit.trim() || definition.unit.trim().length > 30) {
+  if (!definition.unit || definition.unit.length > 30) {
     throw new Error('La unidad debe tener entre 1 y 30 caracteres.');
   }
   if (!Number.isFinite(definition.limit) || definition.limit < 0) {

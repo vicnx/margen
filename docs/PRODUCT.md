@@ -14,10 +14,11 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 ## Periodos y comportamiento
 
 - Periodos soportados: **diario** (`daily`), **semanal** (`weekly`) y **mensual** (`monthly`).
-- Cada categoría muestra: cantidad consumida, límite configurado, margen restante o exceso, porcentaje consumido, barra de progreso y periodo activo.
+- **Inicio** muestra lo registrado hoy en cada categoría activa y una barra de progreso del límite diario, semanal o mensual, según su configuración. Los contadores permiten sumar una unidad con un toque o introducir otra cantidad. Los gastos se registran por importe. El formulario permite cambiar la fecha y añadir una nota.
+- **Detalle de categoría** muestra el margen del periodo en curso. El historial resume el total acumulado y los días con registros. Presenta una fila con total y progreso por día, semana o mes, según la frecuencia configurada. Al abrir una fila se ven los registros por día y sus horas. Las categorías diarias usan Hoy, Ayer y Anteayer si hay registros en esos días. Los periodos futuros aparecen al final.
 - **Nunca se bloquean registros** por superar un límite; la interfaz informa mediante tres estados visuales coherentes en todos los temas:
   - `normal`: menos del 80 % consumido.
   - `aviso`: entre el 80 % y menos del 100 % consumido.
   - `excedido`: 100 % o más consumido.
-- El historial conservará los registros anteriores al cambiar de periodo, y modificar un límite futuro no alterará los registros pasados (previsto a partir de la Fase 2–4).
+- Cambiar la frecuencia conserva los registros anteriores. Cada registro guarda el límite configurado al anotarlo.
 

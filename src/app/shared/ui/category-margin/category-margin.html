@@ -1,0 +1,37 @@
+@let category = progress();
+@let limitMetrics = metrics();
+<div class="mt-2 space-y-2 text-sm text-[var(--text-secondary)]">
+  @if (!compact()) {
+    <p>
+      <strong class="font-semibold text-[var(--text-primary)]">
+        {{ category.consumed | entryAmount: category.type : category.unit }}
+      </strong>
+      {{ category.type === 'monetary' ? 'gastados' : 'consumidos' }}
+      @if (category.limit > 0) {
+        de {{ category.limit | entryAmount: category.type : category.unit }}
+      } @else {
+        · Sin límite
+      }
+    </p>
+  }
+  @if (category.limit > 0) {
+    @let title = limitTitle() || limitTitles[category.period];
+    <p class="flex flex-wrap justify-between gap-x-3">
+      <span>{{ compact() ? title : statusLabels[limitMetrics.status] }}</span>
+      <span class="tabular-nums">{{ limitMetrics.percentage | number: '1.0-2' }} %</span>
+    </p>
+    <app-progress-bar [percentage]="limitMetrics.percentage" [status]="limitMetrics.status"
+      [ariaLabel]="title + ' · ' + category.name" />
+    @if (!compact()) {
+      <p>
+        @if (limitMetrics.remaining < 0) {
+          {{ -limitMetrics.remaining | entryAmount: category.type : category.unit }} de exceso
+        } @else {
+          {{ limitMetrics.remaining | entryAmount: category.type : category.unit }} disponibles
+        }
+      </p>
+    }
+  } @else if (compact()) {
+    <p>Sin límite</p>
+  }
+</div>

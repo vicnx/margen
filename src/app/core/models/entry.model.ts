@@ -1,4 +1,4 @@
-import { PeriodType } from './category.model';
+import { CategoryProgress, CategoryType, PeriodType } from './category.model';
 
 interface EntryBase {
   readonly id: string;
@@ -10,6 +10,8 @@ interface EntryBase {
   readonly timeZone: string;
   /** Instante absoluto en formato ISO 8601 UTC. */
   readonly occurredAt: string;
+  /** Momento de alta en UTC, opcional para registros antiguos. */
+  readonly createdAt?: string;
   readonly note: string;
 }
 
@@ -28,6 +30,29 @@ export interface QuantityEntry extends EntryBase {
 }
 
 export type Entry = MonetaryEntry | QuantityEntry;
+
+export interface EntryTotal {
+  readonly type: CategoryType;
+  readonly unit: string;
+  readonly amount: number;
+}
+
+export interface EntryDay {
+  readonly date: string;
+  readonly entries: readonly Entry[];
+  readonly totals: readonly EntryTotal[];
+}
+
+export interface EntryPeriod {
+  readonly key: string;
+  readonly date: string;
+  readonly days: readonly EntryDay[];
+}
+
+export interface EntryPeriodProgress {
+  readonly progress: CategoryProgress;
+  readonly limitSource: 'recorded' | 'current' | 'unavailable';
+}
 
 export interface EntryDraft {
   readonly date: string;

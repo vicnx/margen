@@ -11,6 +11,23 @@
     </div>
   </app-page-header>
 
+  @if (demoAvailable) {
+    <app-card>
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">Datos de prueba</h2>
+      <p class="mt-1 text-sm text-[var(--text-secondary)]">
+        Al retirarlos, se borran las categorías de prueba y sus registros.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <app-button size="sm" variant="primary" [disabled]="demoBusy()" (click)="changeDemoData(true)">Cargar Comidas y Cigarros</app-button>
+        <app-button size="sm" [disabled]="demoBusy()" (click)="changeDemoData(false)">Retirar datos de prueba</app-button>
+      </div>
+      <p role="status" class="mt-2 text-sm text-[var(--accent)]" [class.sr-only]="!demoMessage()">{{ demoMessage() }}</p>
+      @if (demoError()) {
+        <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">{{ demoError() }}</p>
+      }
+    </app-card>
+  }
+
   <!-- Selector de tema -->
   <section aria-labelledby="themes-heading" class="space-y-4">
     <div class="flex items-center gap-2">
@@ -25,30 +42,20 @@
         @let isSelected = themeService.theme() === option.id;
 
         <button
+          class="theme-option flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left"
           type="button"
           [attr.aria-pressed]="isSelected"
           (click)="selectTheme(option.id)"
-          [class]="
-            isSelected
-              ? 'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-left transition-all duration-150'
-              : 'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left transition-all duration-150 hover:border-[var(--border-strong)]'
-          "
         >
           <div class="flex min-w-0 items-center gap-3.5">
             <!-- Mini muestra del tema -->
             <div
-              class="flex h-12 w-16 shrink-0 flex-col justify-between rounded-xl border border-white/10 p-2"
-              [style.background-color]="option.previewBg"
+              class="flex h-12 w-16 shrink-0 flex-col justify-between rounded-xl border border-white/10 bg-[var(--bg-app)] p-2"
+              [attr.data-theme]="option.id"
               aria-hidden="true"
             >
-              <span
-                class="h-2 w-8 rounded-full opacity-85"
-                [style.background-color]="option.previewText"
-              ></span>
-              <span
-                class="h-3 w-full rounded-md"
-                [style.background-color]="option.previewSurface"
-              ></span>
+              <span class="h-2 w-8 rounded-full bg-[var(--text-primary)] opacity-85"></span>
+              <span class="h-3 w-full rounded-md bg-[var(--bg-surface)]"></span>
             </div>
 
             <div class="min-w-0 space-y-0.5">
@@ -56,7 +63,7 @@
                 <span class="text-sm font-semibold text-[var(--text-primary)]">
                   {{ option.label }}
                 </span>
-                @if (option.id === 'graphite') {
+                @if (option.id === defaultTheme) {
                   <span class="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                     Predeterminado
                   </span>
@@ -69,11 +76,7 @@
           </div>
 
           <span
-            [class]="
-              isSelected
-                ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--accent-solid)] text-[var(--accent-contrast)] transition-colors'
-                : 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent text-transparent transition-colors'
-            "
+            class="theme-check flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors"
             aria-hidden="true"
           >
             <svg lucideCheck [size]="14" [strokeWidth]="2.5"></svg>
@@ -102,18 +105,14 @@
           @let isSelected = themeService.accent() === accent.id;
 
           <button
+            class="accent-option inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium"
             type="button"
             [attr.aria-pressed]="isSelected"
             (click)="selectAccent(accent.id)"
-            [class]="
-              isSelected
-                ? 'inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all duration-150'
-                : 'inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-all duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-            "
           >
             <span
-              class="h-3.5 w-3.5 shrink-0 rounded-full"
-              [style.background-color]="accent.swatch"
+              class="h-3.5 w-3.5 shrink-0 rounded-full bg-[var(--accent)]"
+              [attr.data-accent]="accent.id"
               aria-hidden="true"
             ></span>
             <span>{{ accent.label }}</span>
@@ -137,13 +136,13 @@
         @for (preview of statusPreviews; track preview.status) {
           <div class="space-y-2.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-medium text-[var(--text-primary)]">{{ preview.label }}</span>
+              <span class="font-medium text-[var(--text-primary)]">{{ statusLabels[preview.status] }}</span>
               <span class="tabular-nums text-[var(--text-muted)]">{{ preview.range }}</span>
             </div>
             <app-progress-bar
               [percentage]="preview.percentage"
               [status]="preview.status"
-              [ariaLabel]="'Ejemplo estado ' + preview.label"
+              ariaLabel="Ejemplo de progreso"
             />
           </div>
         }

@@ -1,4 +1,4 @@
-export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
+export type CardPadding = 'sm' | 'md';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 

@@ -31,7 +31,7 @@
             <option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option>
           </select>
         </label>
-        <label class="field-label">{{ type === 'monetary' ? 'Límite (€)' : 'Límite de consumo' }}
+        <label class="field-label">@if (type === 'monetary') { Límite ({{ currency === 'EUR' ? '€' : currency }}) } @else { Límite de consumo }
           <input name="limit" [(ngModel)]="limit" type="number" min="0" step="any" required class="field-input" placeholder="0" />
         </label>
         @if (type === 'quantity') {
@@ -41,13 +41,13 @@
         }
       </div>
 
-      @if (error()) { <p class="text-sm text-[var(--status-exceeded)]" role="alert">{{ error() }}</p> }
+      @if (error()) { <p class="text-sm text-[var(--status-exceeded-text)]" role="alert">{{ error() }}</p> }
       @if (success()) { <p class="text-sm text-[var(--accent)]" role="status">{{ success() }}</p> }
 
       <app-button type="submit" variant="primary" [disabled]="saving()">
         <svg lucidePlus [size]="16"></svg><span>{{ saving() ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear categoría' }}</span>
       </app-button>
-      @if (editingId) { <app-button type="button" variant="secondary" (click)="cancelEdit()">Cancelar</app-button> }
+      @if (editingId) { <app-button (click)="cancelEdit()">Cancelar</app-button> }
     </form>
   </app-card>
 
@@ -58,14 +58,27 @@
     @else {
       <div class="grid gap-3 md:grid-cols-2">
         @for (category of categories(); track category.id) {
-          <app-card>
+          <app-card class="relative" [interactive]="true">
             <div class="flex items-start gap-3">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-xl" aria-hidden="true">{{ category.icon ?? '🍽️' }}</span>
               <div class="min-w-0 flex-1">
-                <h3 class="font-semibold text-[var(--text-primary)]">{{ category.name }}</h3>
-                <p class="mt-1 text-sm text-[var(--text-secondary)]">{{ formatLimit(category) }} · {{ periodLabels[category.period] }}</p>
-                <div class="mt-3 flex gap-2">
-                  <app-button size="sm" variant="secondary" (click)="editCategory(category)"><svg lucidePencil [size]="14"></svg><span>Editar</span></app-button>
+                <h3 class="break-words font-semibold text-[var(--text-primary)]">
+                  <a [routerLink]="['/categories', category.id]" class="stretched-card-link">
+                    {{ category.name }}
+                  </a>
+                </h3>
+                @let limit = category.type === 'monetary' ? category.limitMinorUnits : category.limit;
+                @let unit = category.type === 'monetary' ? category.currency : category.unit;
+                <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                  @if (limit > 0) {
+                    Límite de {{ limit | entryAmount: category.type : unit }}
+                  } @else {
+                    Sin límite
+                  }
+                  · {{ periodLabels[category.period] }}
+                </p>
+                <div class="relative z-10 mt-3 flex w-fit flex-wrap gap-2">
+                  <app-button size="sm" (click)="editCategory(category)"><svg lucidePencil [size]="14"></svg><span>Editar</span></app-button>
                   <app-button size="sm" variant="ghost" (click)="archiveCategory(category)"><svg lucideArchive [size]="14"></svg><span>Archivar</span></app-button>
                 </div>
               </div>

@@ -1,0 +1,108 @@
+@let state = detail();
+<div class="space-y-6">
+  <a [routerLink]="fromDashboard() ? '/dashboard' : '/categories'"
+    class="inline-flex py-2 text-sm font-medium text-[var(--accent)] hover:underline">
+    ← {{ fromDashboard() ? 'Inicio' : 'Categorías' }}
+  </a>
+
+  @if (state.status === 'ready') {
+    <app-page-header [title]="state.category.name" [subtitle]="state.category.archived ? 'Categoría archivada' : ''" />
+
+    @if (progress(); as currentProgress) {
+      <app-card>
+        <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ marginTitles[currentProgress.period] }}</h2>
+        <app-category-margin [progress]="currentProgress" />
+      </app-card>
+    }
+
+    <section aria-labelledby="category-history-title" class="space-y-3">
+      <h2 id="category-history-title" class="text-lg font-semibold text-[var(--text-primary)]">Historial</h2>
+      @let history = periods();
+      @if (history.length === 0) {
+        <p class="text-sm text-[var(--text-secondary)]">Esta categoría aún no tiene registros.</p>
+      } @else {
+        @let summary = historySummary();
+        <dl class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+          <div>
+            <dt class="text-[var(--text-secondary)]">Total del historial</dt>
+            <dd class="flex flex-wrap gap-x-3 font-semibold text-[var(--text-primary)]">
+              @for (total of summary.totals; track total.type + ':' + total.unit) {
+                <span class="break-words">{{ total.amount | entryAmount: total.type : total.unit }}</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[var(--text-secondary)]">Días con registros</dt>
+            <dd class="font-semibold text-[var(--text-primary)]">{{ summary.dayCount }}</dd>
+          </div>
+        </dl>
+        <ol class="space-y-3">
+          @for (period of history; track period.key) {
+            @let expanded = expandedPeriods().has(period.key);
+            <li>
+              <app-card padding="sm">
+                <button type="button" class="period-toggle" [attr.aria-expanded]="expanded"
+                  [attr.aria-controls]="'history-period-' + period.key" (click)="togglePeriod(period.key)">
+                  <svg lucideChevronDown [size]="17" aria-hidden="true" class="period-chevron"></svg>
+                  <span class="period-title">{{ period.title }}</span>
+                  @for (total of period.totals; track total.type + ':' + total.unit) {
+                    <span class="break-words text-sm tabular-nums text-[var(--text-secondary)]">
+                      {{ total.amount | entryAmount: total.type : total.unit }}
+                    </span>
+                  }
+                </button>
+
+                @for (limit of period.progress; track limit.progress.type + ':' + limit.progress.unit) {
+                  @if (limit.limitSource === 'unavailable') {
+                    <p class="mt-2 text-sm text-[var(--text-secondary)]">Sin límite registrado para {{ limit.progress.unit }}</p>
+                  } @else {
+                    @let title = limit.limitSource === 'recorded' ? 'Límite del periodo' : 'Límite actual';
+                    <app-category-margin [progress]="limit.progress" [compact]="true"
+                      [limitTitle]="period.totals.length > 1 ? title + ' · ' + limit.progress.unit : title" />
+                  }
+                }
+
+                <div [id]="'history-period-' + period.key" [hidden]="!expanded">
+                  @if (expanded) {
+                    <ul class="mt-3 space-y-3 border-t pt-3">
+                      @for (day of period.days; track day.date) {
+                        <li>
+                          @if (state.category.period !== 'daily') {
+                            <p class="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                              <time class="font-semibold text-[var(--text-primary)]" [attr.datetime]="day.date">
+                                {{ relativeDays().get(day.date) ?? (day.date | date: 'EEEE, d \'de\' MMMM \'de\' y') }}
+                              </time>
+                              @if (day.entries.length > 1) {
+                                @for (total of day.totals; track total.type + ':' + total.unit) {
+                                  <span class="break-words tabular-nums text-[var(--text-secondary)]">
+                                    {{ total.amount | entryAmount: total.type : total.unit }}
+                                  </span>
+                                }
+                              }
+                            </p>
+                          }
+                          <ul class="space-y-2">
+                            @for (entry of day.entries; track entry.id) {
+                              <li><app-entry-summary [entry]="entry" [showDate]="false" [showTime]="true" /></li>
+                            }
+                          </ul>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              </app-card>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  } @else if (state.status === 'loading') {
+    <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando categoría…</p>
+  } @else {
+    <app-page-header title="Detalle de categoría" />
+    <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">
+      {{ state.status === 'missing' ? 'No se encontró la categoría.' : 'No se pudo cargar la categoría.' }}
+    </p>
+  }
+</div>

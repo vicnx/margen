@@ -9,28 +9,17 @@
     <p class="text-sm text-[var(--text-secondary)]">Cargando registros…</p>
   } @else if (entries().length === 0) {
     <app-card>
-      <p class="text-sm text-[var(--text-secondary)]">Tus gastos y consumos aparecerán aquí cuando los añadas desde el Dashboard.</p>
+      <p class="text-sm text-[var(--text-secondary)]">Tus gastos y consumos aparecerán aquí cuando los añadas desde Inicio.</p>
     </app-card>
   } @else {
     <ul class="space-y-3">
       @for (entry of entries(); track entry.id) {
         <li>
           <app-card>
-            @let date = localDate(entry);
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="break-words font-semibold text-[var(--text-primary)]">{{ entry.categoryNameSnapshot }}</h2>
-                <p class="mt-1 text-sm text-[var(--text-secondary)]">
-                  @if (entry.type === 'monetary') {
-                    {{ entry.amountMinorUnits / 100 | currency: entry.currency : 'symbol' : '1.2-2' }}
-                  } @else {
-                    {{ entry.amount | number: '1.0-10' }} {{ entry.unit }}
-                  }
-                  · <time [attr.datetime]="date">{{ date | date: 'mediumDate' }}</time>
-                </p>
-                @if (entry.note) {
-                  <p class="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">{{ entry.note }}</p>
-                }
+                <app-entry-summary class="mt-1" [entry]="entry" />
               </div>
               @if (editingId() !== entry.id) {
                 <app-button size="sm" [disabled]="editingId() !== null" (click)="startCorrection(entry)">Corregir</app-button>

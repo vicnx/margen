@@ -5,6 +5,7 @@
   [attr.aria-valuemin]="0"
   [attr.aria-valuemax]="100"
   [attr.aria-valuenow]="clampedWidth()"
+  [attr.aria-valuetext]="(percentage() | number: '1.0-2') + ' % · ' + statusLabels[status()]"
 >
   <div
     class="h-full rounded-full transition-[width,background-color] duration-300 ease-out"
