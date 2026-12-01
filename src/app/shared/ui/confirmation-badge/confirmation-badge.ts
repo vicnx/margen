@@ -11,6 +11,7 @@ import { ConfirmationNotice } from '../../../core/models/confirmation.model';
 })
 export class ConfirmationBadge {
   readonly notice = input<ConfirmationNotice | null>(null);
+  readonly persistent = input(false);
   protected readonly visible = signal<(ConfirmationNotice & { sequence: number }) | null>(null);
   private sequence = 0;
 
@@ -18,7 +19,7 @@ export class ConfirmationBadge {
     effect((onCleanup) => {
       const notice = this.notice();
       this.visible.set(notice ? { ...notice, sequence: ++this.sequence } : null);
-      if (!notice) return;
+      if (!notice || this.persistent()) return;
 
       const timer = globalThis.setTimeout(() => this.visible.set(null), 2000);
       onCleanup(() => globalThis.clearTimeout(timer));

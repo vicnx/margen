@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
+import { DOCUMENT, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Category, QuantityCategory } from '../../core/models/category-data.model';
-import { Entry } from '../../core/models/entry.model';
+import { Entry, QuantityEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
@@ -24,6 +24,7 @@ import { EntryForm } from '../entries/entry-form';
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
+  private readonly document = inject(DOCUMENT);
   private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);
   private readonly localDay = inject(LocalDayService);
@@ -32,11 +33,15 @@ export class Dashboard implements OnInit {
 
   protected readonly today = this.localDay.today;
   protected readonly addingToId = signal<string | null>(null);
-  protected readonly savingQuickEntry = signal(false);
+  protected readonly quickEntryPending = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly quickEntryError = signal<{ categoryId: string; message: string } | null>(null);
-  protected readonly lastSavedEntry = signal<Entry | null>(null);
+  protected readonly entryFeedback = signal<
+    | { kind: 'quick'; entry: QuantityEntry }
+    | { kind: 'saved' | 'undone'; entry: Entry }
+    | null
+  >(null);
 
   private readonly entriesByCategoryAndDay = computed(() => {
     const byCategory = new Map<string, Entry[]>();
@@ -85,38 +90,72 @@ export class Dashboard implements OnInit {
   }
 
   protected startEntry(category: Category): void {
-    this.lastSavedEntry.set(null);
+    if (this.entryFeedback()?.kind !== 'quick') this.entryFeedback.set(null);
     this.quickEntryError.set(null);
     this.addingToId.set(category.id);
   }
 
   protected async addOne(category: QuantityCategory): Promise<void> {
-    if (this.savingQuickEntry() || this.addingToId()) return;
+    if (this.quickEntryPending() || this.addingToId()) return;
 
-    this.savingQuickEntry.set(true);
+    this.quickEntryPending.set(true);
     this.quickEntryError.set(null);
     try {
       const entry = await this.entryData.create(category.id, {
         date: this.localDay.refresh(),
         amount: 1,
         note: '',
-      });
-      this.entrySaved(entry);
+      }, 'quantity');
+      this.entrySaved(entry, true);
     } catch (error) {
-      this.lastSavedEntry.set(null);
       this.quickEntryError.set({
         categoryId: category.id,
         message: error instanceof Error ? error.message : 'No se pudo guardar el registro.',
       });
     } finally {
-      this.savingQuickEntry.set(false);
+      this.quickEntryPending.set(false);
     }
   }
 
-  protected entrySaved(entry: Entry): void {
+  protected entrySaved(entry: Entry, quick = false): void {
     this.localDay.refresh();
     this.entries.update((entries) => [...entries, entry]);
     this.addingToId.set(null);
-    this.lastSavedEntry.set(entry);
+    this.entryFeedback.set(quick && entry.type === 'quantity'
+      ? { kind: 'quick', entry }
+      : { kind: 'saved', entry });
+  }
+
+  protected async undoQuickEntry(event: Event): Promise<void> {
+    const feedback = this.entryFeedback();
+    if (this.quickEntryPending() || this.addingToId() || feedback?.kind !== 'quick') return;
+
+    const entry = feedback.entry;
+    const trigger = event.currentTarget;
+    this.quickEntryPending.set(true);
+    this.quickEntryError.set(null);
+    try {
+      const result = await this.entryData.undoQuickEntry(entry);
+      this.localDay.refresh();
+      if (trigger instanceof HTMLElement && trigger.contains(this.document.activeElement)) {
+        this.document.getElementById(`quick-add-${entry.categoryId}`)?.querySelector('button')?.focus();
+      }
+
+      if (result.status === 'changed') {
+        this.entries.update((entries) => entries.map((current) => current.id === entry.id ? result.entry : current));
+        this.entryFeedback.set(null);
+        this.quickEntryError.set({
+          categoryId: entry.categoryId,
+          message: 'El registro cambió en otra pestaña. Se ha conservado la versión actual.',
+        });
+      } else {
+        this.entries.update((entries) => entries.filter((current) => current.id !== entry.id));
+        this.entryFeedback.set({ kind: 'undone', entry });
+      }
+    } catch {
+      this.quickEntryError.set({ categoryId: entry.categoryId, message: 'No se pudo deshacer el registro. Inténtalo de nuevo.' });
+    } finally {
+      this.quickEntryPending.set(false);
+    }
   }
 }

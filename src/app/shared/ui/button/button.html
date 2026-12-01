@@ -1,11 +1,13 @@
 <button
-  class="inline-flex cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-xl border text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-45"
+  class="inline-flex cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-xl border text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-45 aria-disabled:cursor-default aria-disabled:opacity-45"
   [type]="type()"
-  [disabled]="disabled()"
+  [disabled]="disabled() && !focusableWhenDisabled()"
+  [attr.aria-disabled]="disabled() && focusableWhenDisabled() ? true : null"
   [attr.aria-label]="ariaLabel() || null"
   [attr.aria-expanded]="ariaExpanded()"
   [attr.aria-controls]="ariaControls() || null"
   [class]="buttonClasses()"
+  (click)="preventDisabledClick($event)"
 >
   <ng-content />
 </button>

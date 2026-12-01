@@ -26,7 +26,7 @@
 | Bloque | Estado | Alcance |
 |---|---|---|
 | 1. Margen y cantidades | Completado | Sumar cantidades decimales con precisión y usar los mismos avisos en Inicio y el detalle. |
-| 2. Registro rápido | Pendiente | Deshacer un `+1` accidental y conservar el foco al guardar con teclado. |
+| 2. Registro rápido | Completado | Deshacer un `+1` accidental y conservar el foco al guardar con teclado. |
 | 3. Fecha y recuperación de datos | Pendiente | Actualizar el día al volver a la app y conservar la lista de Historial si falla una recarga. |
 | 4. Contraste | Pendiente | Mejorar la legibilidad de botones y enlaces en los acentos afectados. |
 | 5. Consultas y pruebas de datos | Pendiente | Acotar las lecturas, paginar Historial y cubrir altas, correcciones, archivado y fallos con pruebas de integración. Revisar la separación de los datos de prueba si siguen en uso. |

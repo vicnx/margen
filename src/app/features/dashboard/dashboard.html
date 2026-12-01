@@ -14,11 +14,12 @@
       </a>
     </app-card>
   } @else {
-    @let saved = lastSavedEntry();
+  @let feedback = entryFeedback();
     @let saveError = quickEntryError();
     <section aria-label="Registros de hoy" class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
       @for (item of items(); track item.category.id) {
         @let category = item.category;
+        @let notice = feedback && feedback.entry.categoryId === category.id ? feedback : null;
         <app-card class="relative" [interactive]="true">
           <div class="flex items-start gap-2">
             @if (category.icon) {
@@ -29,11 +30,18 @@
                 class="stretched-card-link">{{ category.name }}</a>
             </h2>
           </div>
-          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]">
+          <div class="mt-3 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]">
             @for (total of item.totals; track total.type + ':' + total.unit) {
               <span class="break-words">{{ total.amount | entryAmount: total.type : total.unit }}</span>
             }
-            <app-entry-confirmation [entry]="saved?.categoryId === category.id ? saved : null" [today]="today()" />
+            <app-entry-confirmation [entry]="notice?.entry ?? null" [today]="today()"
+              [action]="notice?.kind === 'undone' ? 'undone' : 'saved'" [persistent]="notice?.kind === 'quick'" />
+            @if (notice?.kind === 'quick') {
+              <app-button class="relative z-10" size="sm" variant="ghost"
+                [ariaLabel]="'Deshacer la última unidad de ' + category.name"
+                [disabled]="quickEntryPending() || addingToId() !== null" [focusableWhenDisabled]="true"
+                (click)="undoQuickEntry($event)">Deshacer</app-button>
+            }
           </div>
           <app-category-margin [progress]="item.progress" [compact]="true" />
 
@@ -49,10 +57,11 @@
                 }
             </div>
           } @else {
-            @let busy = addingToId() !== null || savingQuickEntry();
+            @let busy = addingToId() !== null || quickEntryPending();
             <div class="relative z-10 mt-4 flex w-fit flex-wrap gap-2">
               @if (category.type === 'quantity') {
-                <app-button variant="primary" [disabled]="busy" [ariaLabel]="'Sumar 1 a ' + category.name"
+                <app-button [id]="'quick-add-' + category.id" variant="primary" [disabled]="busy"
+                  [focusableWhenDisabled]="quickEntryPending()" [ariaLabel]="'Sumar 1 a ' + category.name"
                   (click)="addOne(category)">+1</app-button>
                 <app-button [disabled]="busy" (click)="startEntry(category)">Otra cantidad</app-button>
               } @else {

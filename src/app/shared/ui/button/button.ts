@@ -23,9 +23,17 @@ export class Button {
   readonly size = input<ButtonSize>('md');
   readonly type = input<'button' | 'submit'>('button');
   readonly disabled = input(false);
+  readonly focusableWhenDisabled = input(false);
   readonly ariaLabel = input('');
   readonly ariaExpanded = input<boolean | null>(null);
   readonly ariaControls = input('');
 
   protected readonly buttonClasses = computed(() => `${variantClasses[this.variant()]} ${sizeClasses[this.size()]}`);
+
+  protected preventDisabledClick(event: Event): void {
+    if (!this.disabled()) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+  }
 }

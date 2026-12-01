@@ -69,4 +69,24 @@ describe('EntryConfirmation', () => {
     fixture.detectChanges();
     expect(element.querySelector('.confirmation')?.textContent).toContain('Registro corregido');
   });
+
+  it('keeps a quick confirmation visible until it is replaced by the undo result', () => {
+    const fixture = TestBed.createComponent(EntryConfirmation);
+    const element = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('entry', entry);
+    fixture.componentRef.setInput('persistent', true);
+    fixture.detectChanges();
+
+    vi.advanceTimersByTime(6000);
+    fixture.detectChanges();
+    expect(element.querySelector('.confirmation')?.textContent).toContain('+1 guardado');
+
+    fixture.componentRef.setInput('action', 'undone');
+    fixture.componentRef.setInput('persistent', false);
+    fixture.detectChanges();
+    expect(element.querySelector('[role=status]')?.textContent).toContain('Registro deshecho');
+    vi.advanceTimersByTime(2000);
+    fixture.detectChanges();
+    expect(element.querySelector('.confirmation')).toBeNull();
+  });
 });

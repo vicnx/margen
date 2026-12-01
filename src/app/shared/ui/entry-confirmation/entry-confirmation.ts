@@ -17,8 +17,9 @@ export class EntryConfirmation {
   private readonly locale = inject(LOCALE_ID);
   private readonly entryAmount = inject(EntryAmountPipe);
   readonly entry = input<Entry | null>(null);
-  readonly action = input<'saved' | 'corrected'>('saved');
+  readonly action = input<'saved' | 'corrected' | 'undone'>('saved');
   readonly today = input<string | null>(null);
+  readonly persistent = input(false);
 
   protected readonly notice = computed(() => {
     const saved = this.entry();
@@ -30,6 +31,7 @@ export class EntryConfirmation {
 
   private getMessage(saved: Entry): string {
     if (this.action() === 'corrected') return 'Registro corregido';
+    if (this.action() === 'undone') return 'Registro deshecho';
     const today = this.today();
     if (today) {
       const day = getEntryDay(saved);

@@ -31,6 +31,10 @@ export interface QuantityEntry extends EntryBase {
 
 export type Entry = MonetaryEntry | QuantityEntry;
 
+export type QuickEntryUndoResult =
+  | { readonly status: 'removed' }
+  | { readonly status: 'changed'; readonly entry: Entry };
+
 export interface EntryTotal {
   readonly type: CategoryType;
   readonly unit: string;

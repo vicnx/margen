@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
-import { Entry, EntryDraft } from '../models/entry.model';
+import { CategoryType } from '../models/category.model';
+import { Entry, EntryDraft, QuantityEntry, QuickEntryUndoResult } from '../models/entry.model';
 import { FieldValidationError } from '../models/field-error.model';
 import { getEntryDay } from '../utils/entry-history';
 import { createId } from '../utils/id';
@@ -27,11 +28,14 @@ export class EntryDataService {
     return this.database.entries.where('categoryId').anyOf(categoryIds).toArray();
   }
 
-  create(categoryId: string, draft: EntryDraft): Promise<Entry> {
+  create(categoryId: string, draft: EntryDraft, expectedType?: CategoryType): Promise<Entry> {
     return this.database.transaction('rw', this.database.categories, this.database.entries, async () => {
       const category = await this.database.categories.get(categoryId);
       if (!category || category.archived) {
         throw new Error('Selecciona una categoría activa para registrar.');
+      }
+      if (expectedType && category.type !== expectedType) {
+        throw new Error('La categoría cambió de tipo. Vuelve a abrir Inicio para actualizarla.');
       }
       const date = readDate(draft.date);
       const entryBase = {
@@ -87,6 +91,27 @@ export class EntryDataService {
       validateEntry(entry);
       await this.database.entries.put(entry);
       return entry;
+    });
+  }
+
+  undoQuickEntry(expected: QuantityEntry): Promise<QuickEntryUndoResult> {
+    const entries = this.database.entries;
+    return this.database.transaction('rw', entries, async () => {
+      const current = await entries.get(expected.id);
+      if (!current) return { status: 'removed' };
+
+      // Si se corrigió en otra pestaña, conserva el registro y devuelve su versión actual.
+      if (
+        expected.amount !== 1 || current.type !== 'quantity' || current.amount !== expected.amount ||
+        current.categoryId !== expected.categoryId || current.createdAt !== expected.createdAt ||
+        current.occurredAt !== expected.occurredAt || current.timeZone !== expected.timeZone ||
+        current.note !== expected.note || current.unit !== expected.unit
+      ) {
+        return { status: 'changed', entry: current };
+      }
+
+      await entries.delete(expected.id);
+      return { status: 'removed' };
     });
   }
 }
