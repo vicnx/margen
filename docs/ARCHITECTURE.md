@@ -16,11 +16,11 @@ src/app/
 ├── core/
 │   ├── layout/      # AppShell y navegación responsive (barra lateral en escritorio, inferior en móvil)
 │   ├── models/      # Interfaces y tipos compartidos (temas, acentos, categorías)
-│   └── services/    # Servicios globales (ThemeService en Fase 1)
+│   └── services/    # ThemeService, Dexie y servicios de datos locales
 ├── shared/
 │   └── ui/          # Componentes reutilizables (PageHeader, Card, ProgressBar, Button)
 └── features/
-    ├── dashboard/   # Vista principal con resumen y tarjetas de margen (datos demo en Fase 1)
+    ├── dashboard/   # Vista principal con categorías activas y resumen de margen
     ├── categories/  # Vista preparatoria de categorías (implementación en Fase 3)
     ├── history/     # Vista preparatoria de historial (implementación en Fase 5)
     └── settings/    # Selector de tema, color de acento y vista previa de estado
@@ -29,6 +29,6 @@ src/app/
 ## Decisiones técnicas clave
 
 1. **Angular 21 LTS frente a v22**: Se elige Angular 21 LTS (`v21-lts`) porque es compatible con Node.js 22 LTS y con el ecosistema actual de `@lucide/angular` y Tailwind CSS 4 sin conflictos de dependencias en `npm ci`.
-2. **Solo frontend**: No existe backend, SSR ni autenticación. En la Fase 1 las preferencias visuales se guardan en `localStorage` (sin datos sensibles). A partir de la Fase 2 los datos de negocio se guardarán localmente en IndexedDB mediante Dexie.
+2. **Solo frontend**: No existe backend, SSR ni autenticación. Las preferencias visuales se guardan en `localStorage` y los datos de negocio en IndexedDB mediante Dexie. Ninguno de estos almacenamientos está cifrado.
 3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Así se evitan clases condicionales repartidas por todos los componentes.
 

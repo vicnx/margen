@@ -75,6 +75,8 @@ Al finalizar cada tarea, responde de forma concisa con las secciones:
 - **Revisión Guardian**
 - **Para aprender**
 - **Comprobaciones**
+- Al completar una funcionalidad, añade también **Cómo probarla visualmente**, con la ruta o pantalla que abrir, las acciones que realizar y el resultado esperado. Si la comprobación visual no se ha ejecutado, presenta estos pasos como instrucciones manuales, no como una validación ya realizada.
+- En **cada respuesta sobre cambios de la aplicación**, incluye siempre cómo probarlos visualmente y las dos direcciones locales: ordenador (`http://localhost:4200/`) e iPhone (`http://<IP-LOCAL-DEL-ORDENADOR>:4200/`). Indica que para acceder desde el iPhone ambos dispositivos deben estar en la misma Wi-Fi y que la aplicación debe iniciarse con `npm run start:network`; este comando muestra la IP local actual. Si el servidor no está iniciado o no se ha verificado, dilo claramente y presenta las direcciones como instrucciones, no como enlaces comprobados. Si la IP actual se conoce, incluye también la URL completa del iPhone.
 
 Tras completar una funcionalidad grande o una fase, incluye además una sección o bloque final recomendando únicamente el mensaje de commit con emojis (sin comandos Git alrededor ni ejecutar el commit/push).
 

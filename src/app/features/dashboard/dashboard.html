@@ -15,132 +15,31 @@
     </div>
   </app-page-header>
 
-  <!-- Resumen rápido -->
-  <section aria-label="Resumen de margen" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-    <app-card padding="sm">
-      <p class="text-xs font-medium tracking-wide text-[var(--text-muted)] uppercase">
-        Categorías activas
-      </p>
-      <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
-        {{ summary().total }}
-      </p>
-      <p class="mt-1 text-xs text-[var(--text-secondary)]">
-        2 presupuestos · 1 contador
-      </p>
-    </app-card>
-
-    <app-card padding="sm">
-      <p class="text-xs font-medium tracking-wide text-[var(--text-muted)] uppercase">
-        Estado de límites
-      </p>
-      <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
-        {{ summary().normal }} en margen
-      </p>
-      <p class="mt-1 text-xs text-[var(--text-secondary)]">
-        {{ summary().exceeded }} excedido · {{ summary().warning }} en aviso
-      </p>
-    </app-card>
-
-    <app-card padding="sm">
-      <p class="text-xs font-medium tracking-wide text-[var(--text-muted)] uppercase">
-        Entorno actual
-      </p>
-      <p class="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-        Fase 1
-      </p>
-      <p class="mt-1 text-xs text-[var(--text-secondary)]">
-        Vista demostrativa sin persistencia
-      </p>
-    </app-card>
-  </section>
-
-  <!-- Tarjetas de categorías -->
-  <section aria-label="Límites y consumos" class="space-y-4">
-    <div class="flex items-center justify-between">
-      <h2 class="text-base font-semibold text-[var(--text-primary)]">Tus márgenes</h2>
-      <span class="text-xs text-[var(--text-muted)]">Datos de demostración</span>
-    </div>
-
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-      @for (item of items; track item.category.id) {
-        @let cat = item.category;
-        @let metrics = item.metrics;
-        @let numberFormat = cat.type === 'monetary' ? '1.2-2' : '1.0-0';
-
-        <app-card [interactive]="true">
-          <div class="flex h-full flex-col justify-between gap-5">
-            <!-- Cabecera de categoría -->
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex min-w-0 items-center gap-3">
-                <span
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--accent)]"
-                  aria-hidden="true"
-                >
-                  <svg [lucideIcon]="item.icon" [size]="19" [strokeWidth]="1.9"></svg>
-                </span>
-                <div class="min-w-0">
-                  <h3 class="truncate text-base font-semibold text-[var(--text-primary)]">
-                    {{ cat.name }}
-                  </h3>
-                  <p class="whitespace-nowrap text-xs text-[var(--text-muted)]">
-                    Periodo {{ periodLabels[cat.period].toLowerCase() }}
-                  </p>
-                </div>
-              </div>
-
-              <span
-                class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                [style]="statusBadgeStyle(metrics.status)"
-              >
-                {{ statusLabels[metrics.status] }}
-              </span>
-            </div>
-
-            <!-- Cifras destacadas -->
-            <div class="space-y-3">
-              <div class="flex items-baseline justify-between gap-2">
-                <p class="text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
-                  {{ cat.consumed | number: numberFormat }} {{ cat.unit }}
-                </p>
-                <p class="text-xs tabular-nums text-[var(--text-secondary)]">
-                  de {{ cat.limit | number: (cat.type === 'monetary' ? '1.0-2' : '1.0-0') }}
-                  {{ cat.unit }}
-                </p>
-              </div>
-
-              <app-progress-bar
-                [percentage]="metrics.percentage"
-                [status]="metrics.status"
-                [ariaLabel]="'Consumo de ' + cat.name"
-              />
-            </div>
-
-            <!-- Pie de estado restante o exceso -->
-            <div class="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
-              <span class="font-medium tabular-nums text-[var(--text-secondary)]">
-                {{ metrics.percentage | number: '1.0-1' }} % consumido
-              </span>
-
-              @if (metrics.remaining > 0) {
-                <span class="tabular-nums text-[var(--text-primary)]">
-                  Quedan {{ metrics.remaining | number: numberFormat }} {{ cat.unit }}
-                </span>
-              } @else if (metrics.remaining === 0) {
-                <span class="font-medium" [style.color]="'var(--status-exceeded-text)'">
-                  Límite alcanzado
-                </span>
+  <section aria-label="Categorías" class="space-y-4">
+    <h2 class="text-base font-semibold text-[var(--text-primary)]">Tus categorías</h2>
+    @if (categories().length === 0) {
+      <app-card>
+        <p class="text-sm text-[var(--text-secondary)]">Crea tu primera categoría para empezar a controlar tus gastos o consumos.</p>
+        <div class="mt-4"><app-button variant="primary" size="sm" (click)="navigateTo('/categories')">Crear categoría</app-button></div>
+      </app-card>
+    } @else {
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @for (category of categories(); track category.id) {
+          <app-card [interactive]="true">
+            <h3 class="font-semibold text-[var(--text-primary)]">{{ category.name }}</h3>
+            <p class="mt-2 text-sm text-[var(--text-secondary)]">
+              @if (category.type === 'monetary') {
+                @if (category.limitMinorUnits === 0) { Sin límite } @else { Límite: {{ category.limitMinorUnits / 100 | number:'1.2-2' }} € }
               } @else {
-                <span class="font-medium tabular-nums" [style.color]="'var(--status-exceeded-text)'">
-                  Excedido en {{ abs(metrics.remaining) | number: numberFormat }} {{ cat.unit }}
-                </span>
+                @if (category.limit === 0) { Sin límite } @else { Límite: {{ category.limit }} {{ category.unit }} }
               }
-            </div>
-          </div>
-        </app-card>
-      }
-    </div>
+              · {{ periodLabels[category.period] }}
+            </p>
+          </app-card>
+        }
+      </div>
+    }
   </section>
-
   <!-- Accesos preparados para siguientes fases -->
   <section aria-label="Accesos rápidos" class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <app-card [elevated]="true" [interactive]="true">

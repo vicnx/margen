@@ -1,0 +1,30 @@
+import { PeriodType } from './category.model';
+
+interface CategoryBase {
+  readonly id: string;
+  readonly name: string;
+  readonly period: PeriodType;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly archived: boolean;
+}
+
+export interface MonetaryCategory extends CategoryBase {
+  readonly type: 'monetary';
+  /** Código ISO 4217, por ejemplo EUR. */
+  readonly currency: string;
+  /** Importe expresado en céntimos para evitar decimales binarios. */
+  readonly limitMinorUnits: number;
+}
+
+export interface QuantityCategory extends CategoryBase {
+  readonly type: 'quantity';
+  readonly unit: string;
+  readonly limit: number;
+}
+
+export type Category = MonetaryCategory | QuantityCategory;
+
+export type CategoryDefinition =
+  | Omit<MonetaryCategory, 'id' | 'createdAt' | 'updatedAt' | 'archived'>
+  | Omit<QuantityCategory, 'id' | 'createdAt' | 'updatedAt' | 'archived'>;
