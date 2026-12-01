@@ -13,10 +13,11 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
+import { SettingsCredits } from './settings-credits';
 
 @Component({
   selector: 'app-settings',
-  imports: [PageHeader, Card, ProgressBar, Button, LucidePalette, LucideSparkles, LucideCheck, LucideRotateCcw],
+  imports: [PageHeader, Card, ProgressBar, Button, SettingsCredits, LucidePalette, LucideSparkles, LucideCheck, LucideRotateCcw],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })

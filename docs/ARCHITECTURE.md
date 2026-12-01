@@ -21,9 +21,9 @@ src/app/
 │   └── ui/          # Componentes reutilizables (PageHeader, Card, ProgressBar, Button)
 └── features/
     ├── dashboard/   # Vista principal con categorías activas y resumen de margen
-    ├── categories/  # Vista preparatoria de categorías (implementación en Fase 3)
+    ├── categories/  # Gestión de categorías persistidas
     ├── history/     # Vista preparatoria de historial (implementación en Fase 5)
-    └── settings/    # Selector de tema, color de acento y vista previa de estado
+    └── settings/    # Selector de tema, acento, vista previa y créditos
 ```
 
 ## Decisiones técnicas clave
