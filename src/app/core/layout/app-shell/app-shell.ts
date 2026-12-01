@@ -3,7 +3,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideClock,
   LucideDynamicIcon,
-  LucideGauge,
   LucideLayers,
   LucideLayoutDashboard,
   LucideSlidersHorizontal,
@@ -13,7 +12,7 @@ import { NavItem } from '../../models/navigation.model';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, LucideGauge],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })
