@@ -19,6 +19,7 @@ export class ProgressBar {
   readonly percentage = input.required<number>();
   readonly status = input<LimitStatus>('normal');
   readonly ariaLabel = input('Progreso del límite');
+  readonly ariaStatus = input<string | null>(null);
 
   protected readonly clampedWidth = computed(() =>
     Math.min(Math.max(this.percentage(), 0), 100),

@@ -1,0 +1,14 @@
+@let confirmation = visible();
+<span class="sr-only" role="status" aria-atomic="true">
+  <!-- El contador renueva el anuncio incluso cuando el mensaje se repite. -->
+  @for (notice of confirmation ? [confirmation] : []; track notice.sequence) {
+    <span>{{ notice.announcement ?? notice.message }}</span>
+  }
+</span>
+
+@if (confirmation) {
+  <span class="confirmation" aria-hidden="true">
+    <svg lucideCheck [size]="14" class="confirmation-icon"></svg>
+    <span>{{ confirmation.message }}</span>
+  </span>
+}

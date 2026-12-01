@@ -1,128 +1,190 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, DestroyRef, Injector, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
 
-import { Category, CategoryDefinition } from '../../core/models/category-data.model';
-import { CategoryType, PERIOD_LABELS, PeriodType } from '../../core/models/category.model';
+import { Category, CategoryDefinition, CategoryDraft } from '../../core/models/category-data.model';
+import { PERIOD_LABELS } from '../../core/models/category.model';
+import { ConfirmationNotice } from '../../core/models/confirmation.model';
+import { FieldValidationError, FormField } from '../../core/models/field-error.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { toMinorUnits } from '../../core/utils/money';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 @Component({
   selector: 'app-categories',
-  imports: [FormsModule, RouterLink, PageHeader, Card, Button, EntryAmountPipe, LucidePlus, LucidePencil, LucideArchive],
+  imports: [
+    FormsModule, RouterLink, PageHeader, Card, Button, ConfirmationBadge,
+    EntryAmountPipe, LucidePlus, LucidePencil, LucideArchive,
+  ],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
 export class Categories implements OnInit {
   private readonly categoryData = inject(CategoryDataService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
-  protected readonly error = signal('');
-  protected readonly success = signal('');
+  protected readonly listError = signal('');
+  protected readonly formError = signal('');
+  protected readonly fieldError = signal<FieldValidationError | null>(null);
+  protected readonly categoryNotice = signal<{ id: string; notice: ConfirmationNotice } | null>(null);
+  protected readonly archivedNotice = signal<ConfirmationNotice | null>(null);
+  protected readonly archiveTargetId = signal<string | null>(null);
+  protected readonly archiving = signal(false);
+  protected readonly archiveError = signal('');
+  protected readonly busy = computed(() => this.loading() || this.saving() || this.archiving());
   protected readonly periodLabels = PERIOD_LABELS;
   protected readonly iconOptions = ['🍽️', '🚬', '🛒', '🏠', '🚗', '☕', '💊', '🎮', '✈️', '🐾'] as const;
   protected editingId: string | null = null;
 
-  protected type: CategoryType = 'monetary';
-  protected name = '';
-  protected period: PeriodType = 'monthly';
-  protected limit: number | null = null;
-  protected currency = 'EUR';
-  protected unit = '';
-  protected icon: string = this.iconOptions[0];
+  protected draft = this.emptyDraft();
 
   async ngOnInit(): Promise<void> {
     await this.loadCategories();
   }
 
   protected async saveCategory(): Promise<void> {
-    if (this.saving()) return;
+    if (this.busy()) return;
 
-    this.error.set('');
-    this.success.set('');
-    const limit = this.limit;
-    if (limit === null || !Number.isFinite(limit) || limit < 0) {
-      this.error.set('Indica un límite válido o escribe 0 si no quieres establecerlo.');
-      return;
-    }
-
+    this.formError.set('');
+    this.fieldError.set(null);
+    this.archiveTargetId.set(null);
+    this.categoryNotice.set(null);
     this.saving.set(true);
     try {
-      const common = { name: this.name, period: this.period, icon: this.icon };
-      const definition: CategoryDefinition = this.type === 'monetary'
-        ? { ...common, type: 'monetary', currency: this.currency, limitMinorUnits: toMinorUnits(limit) }
-        : { ...common, type: 'quantity', unit: this.unit, limit };
-
-      if (this.editingId) {
-        await this.categoryData.update(this.editingId, definition);
-        this.success.set('Categoría actualizada.');
-      } else {
-        await this.categoryData.create(definition);
-        this.success.set('Categoría creada.');
+      const { name, period, icon, type, currency, unit, limit } = this.draft;
+      if (limit === null || !Number.isFinite(limit) || limit < 0) {
+        throw new FieldValidationError('limit', 'Indica un límite válido o escribe 0 si no quieres establecerlo.');
       }
+
+      const common = { name, period, icon };
+      const definition: CategoryDefinition = type === 'monetary'
+        ? { ...common, type, currency, limitMinorUnits: toMinorUnits(limit, 'limit') }
+        : { ...common, type, unit, limit };
+      const editingId = this.editingId;
+      const saved = editingId
+        ? await this.categoryData.update(editingId, definition)
+        : await this.categoryData.create(definition);
       this.resetForm();
       await this.loadCategories();
+      this.categoryNotice.set({
+        id: saved.id,
+        notice: {
+          message: editingId ? 'Actualizada' : 'Creada',
+          announcement: editingId ? `Categoría ${saved.name} actualizada.` : `Categoría ${saved.name} creada.`,
+        },
+      });
+      this.focusResult(`category-link-${saved.id}`);
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'No se pudo guardar la categoría.');
+      if (error instanceof FieldValidationError) {
+        this.fieldError.set(error);
+      } else {
+        this.formError.set(error instanceof Error ? error.message : 'No se pudo guardar la categoría.');
+      }
     } finally {
       this.saving.set(false);
     }
   }
 
   protected editCategory(category: Category): void {
+    if (this.busy()) return;
+
     this.editingId = category.id;
-    this.type = category.type;
-    this.name = category.name;
-    this.period = category.period;
-    this.limit = category.type === 'monetary' ? category.limitMinorUnits / 100 : category.limit;
-    this.currency = category.type === 'monetary' ? category.currency : 'EUR';
-    this.unit = category.type === 'quantity' ? category.unit : '';
-    this.icon = category.icon ?? this.iconOptions[0];
-    this.error.set('');
-    this.success.set('');
+    this.draft = {
+      type: category.type,
+      name: category.name,
+      period: category.period,
+      limit: category.type === 'monetary' ? category.limitMinorUnits / 100 : category.limit,
+      currency: category.type === 'monetary' ? category.currency : 'EUR',
+      unit: category.type === 'quantity' ? category.unit : '',
+      icon: category.icon ?? this.iconOptions[0],
+    };
+    this.fieldError.set(null);
+    this.formError.set('');
+    this.categoryNotice.set(null);
+    this.archiveTargetId.set(null);
     globalThis.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   protected cancelEdit(): void {
     this.resetForm();
-    this.error.set('');
+    this.formError.set('');
+    this.fieldError.set(null);
+  }
+
+  protected clearFieldError(field: FormField): void {
+    if (this.fieldError()?.field === field) this.fieldError.set(null);
+  }
+
+  protected toggleArchive(category: Category): void {
+    if (this.busy()) return;
+    const closing = this.archiveTargetId() === category.id;
+    this.archiveError.set('');
+    this.archiveTargetId.set(closing ? null : category.id);
+    if (closing) this.focusResult(`archive-trigger-${category.id}`);
   }
 
   protected async archiveCategory(category: Category): Promise<void> {
-    if (!globalThis.confirm(`¿Archivar “${category.name}”? Se conservarán sus registros anteriores.`)) return;
+    if (this.busy() || this.archiveTargetId() !== category.id) return;
+
+    this.archiving.set(true);
+    this.archiveError.set('');
     try {
       await this.categoryData.archive(category.id);
-      this.success.set('Categoría archivada.');
+      this.archiveTargetId.set(null);
+      if (this.editingId === category.id) this.cancelEdit();
       await this.loadCategories();
-      if (this.editingId === category.id) this.resetForm();
+      this.archivedNotice.set({ message: `Se archivó «${category.name}»` });
+      this.focusResult('category-list-title');
     } catch {
-      this.error.set('No se pudo archivar la categoría.');
+      this.archiveError.set('No se pudo archivar la categoría.');
+    } finally {
+      this.archiving.set(false);
     }
   }
 
   private resetForm(): void {
     this.editingId = null;
-    this.name = '';
-    this.limit = null;
-    this.currency = 'EUR';
-    this.unit = '';
-    this.type = 'monetary';
-    this.period = 'monthly';
-    this.icon = this.iconOptions[0];
+    this.draft = this.emptyDraft();
   }
 
-  private async loadCategories(): Promise<void> {
+  private emptyDraft(): CategoryDraft {
+    return {
+      name: '',
+      limit: null,
+      currency: 'EUR',
+      unit: '',
+      type: 'monetary',
+      period: 'monthly',
+      icon: this.iconOptions[0],
+    };
+  }
+
+  private focusResult(id: string): void {
+    if (this.destroyRef.destroyed) return;
+    afterNextRender(() => {
+      const target = this.document.getElementById(id);
+      (target?.querySelector('button') ?? target)?.focus();
+    }, { injector: this.injector });
+  }
+
+  protected async loadCategories(): Promise<void> {
+    this.loading.set(true);
+    this.listError.set('');
     try {
-      this.categories.set((await this.categoryData.listActive()));
+      this.categories.set(await this.categoryData.listActive());
     } catch {
-      this.error.set('No se pudieron cargar las categorías.');
+      this.listError.set('No se pudieron cargar las categorías.');
     } finally {
       this.loading.set(false);
     }

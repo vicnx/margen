@@ -1,10 +1,6 @@
 <div class="space-y-5">
   <app-page-header title="Hoy" [subtitle]="(today() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''" />
 
-  <p role="status" class="text-sm text-[var(--accent)]" [class.sr-only]="!success()">{{ success() }}</p>
-  @if (saveError()) {
-    <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ saveError() }}</p>
-  }
   @if (error()) {
     <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
     <app-button size="sm" (click)="load()">Reintentar</app-button>
@@ -18,6 +14,8 @@
       </a>
     </app-card>
   } @else {
+    @let saved = lastSavedEntry();
+    @let saveError = quickEntryError();
     <section aria-label="Registros de hoy" class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
       @for (item of items(); track item.category.id) {
         @let category = item.category;
@@ -31,12 +29,13 @@
                 class="stretched-card-link">{{ category.name }}</a>
             </h2>
           </div>
-          <p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]">
+          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]">
             @for (total of item.totals; track total.type + ':' + total.unit) {
               <span class="break-words">{{ total.amount | entryAmount: total.type : total.unit }}</span>
             }
-          </p>
-          <app-category-margin [progress]="item.progress" [compact]="true" />
+            <app-entry-confirmation [entry]="saved?.categoryId === category.id ? saved : null" [today]="today()" />
+          </div>
+          <app-category-margin [progress]="item.progress" [compact]="true" [showLimitStatus]="true" />
 
           @if (addingToId() === category.id) {
             <div class="relative z-10 mt-4 border-t pt-4">
@@ -60,6 +59,9 @@
                 <app-button variant="primary" [disabled]="busy" (click)="startEntry(category)">Añadir gasto</app-button>
               }
             </div>
+            @if (saveError && saveError.categoryId === category.id) {
+              <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">{{ saveError.message }}</p>
+            }
           }
         </app-card>
       }

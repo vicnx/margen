@@ -51,6 +51,38 @@ describe('ThemeService', () => {
     expect(preferences.bulkPut).toHaveBeenCalledWith([{ id: 'accent', value: 'amber' }]);
   });
 
+  it('reports the preference that failed to save and clears it after a successful retry', async () => {
+    const service = TestBed.inject(ThemeService);
+    preferences.bulkPut.mockRejectedValueOnce(new Error('Storage unavailable'));
+
+    service.setTheme('forest');
+    await vi.waitFor(() => expect(service.unsavedPreferences()).toEqual(['theme']));
+    expect(service.theme()).toBe('forest');
+
+    service.setAccent('sky');
+    await Promise.resolve();
+    expect(service.unsavedPreferences()).toEqual(['theme']);
+
+    service.setTheme(service.theme());
+    await vi.waitFor(() => expect(service.unsavedPreferences()).toEqual([]));
+  });
+
+  it('ignores a failed save that belongs to an older selection', async () => {
+    let rejectOlder!: (error: Error) => void;
+    const olderSave = new Promise<string>((_, reject) => { rejectOlder = reject; });
+    preferences.bulkPut.mockReturnValueOnce(olderSave);
+
+    const service = TestBed.inject(ThemeService);
+    service.setTheme('forest');
+    service.setTheme('light');
+    await Promise.resolve();
+    rejectOlder(new Error('Older save failed'));
+    await olderSave.catch(() => {});
+
+    expect(service.theme()).toBe('light');
+    expect(service.unsavedPreferences()).toEqual([]);
+  });
+
   it('migrates both legacy preferences and removes the old key', async () => {
     localStorage.setItem('margen.preferences.v1', JSON.stringify({ theme: 'forest', accent: 'sky' }));
 

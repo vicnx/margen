@@ -16,12 +16,18 @@
   }
   @if (category.limit > 0) {
     @let title = limitTitle() || limitTitles[category.period];
+    @let label = showLimitStatus() ? limitStatus() : null;
     <p class="flex flex-wrap justify-between gap-x-3">
-      <span>{{ compact() ? title : statusLabels[limitMetrics.status] }}</span>
+      <span>
+        {{ compact() ? title : statusLabels[limitMetrics.status] }}
+        @if (label) {
+          <span class="font-medium text-[var(--text-primary)]"> · {{ label }}</span>
+        }
+      </span>
       <span class="tabular-nums">{{ limitMetrics.percentage | number: '1.0-2' }} %</span>
     </p>
     <app-progress-bar [percentage]="limitMetrics.percentage" [status]="limitMetrics.status"
-      [ariaLabel]="title + ' · ' + category.name" />
+      [ariaLabel]="title + ' · ' + category.name" [ariaStatus]="label" />
     @if (!compact()) {
       <p>
         @if (limitMetrics.remaining < 0) {

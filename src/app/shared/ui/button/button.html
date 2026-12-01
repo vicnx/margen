@@ -3,6 +3,8 @@
   [type]="type()"
   [disabled]="disabled()"
   [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-expanded]="ariaExpanded()"
+  [attr.aria-controls]="ariaControls() || null"
   [class]="buttonClasses()"
 >
   <ng-content />

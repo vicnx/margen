@@ -3,71 +3,109 @@
 
   <app-card>
     <form class="space-y-5" (ngSubmit)="saveCategory()">
+      @let validation = fieldError();
+  @let nameError = validation && validation.field === 'name' ? validation.message : null;
+  @let limitError = validation && validation.field === 'limit' ? validation.message : null;
+  @let unitError = validation && validation.field === 'unit' ? validation.message : null;
       <div>
         <h2 class="text-lg font-semibold text-[var(--text-primary)]">{{ editingId ? 'Editar categoría' : 'Nueva categoría' }}</h2>
         <p class="mt-1 text-sm text-[var(--text-secondary)]">Elige qué quieres controlar. Usa 0 si no quieres establecer un límite.</p>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <fieldset [disabled]="busy()" class="grid min-w-0 gap-4 sm:grid-cols-2">
         <label class="field-label">Tipo
-          <select name="type" [(ngModel)]="type" class="field-input">
+          <select name="type" [(ngModel)]="draft.type" (ngModelChange)="clearFieldError('unit'); clearFieldError('limit')" class="field-input">
             <option value="monetary">Gasto monetario (€)</option>
             <option value="quantity">Consumo cuantificable</option>
           </select>
         </label>
-        <label class="field-label">Nombre
-          <input name="name" [(ngModel)]="name" maxlength="80" required class="field-input" placeholder="Ej. Cafés" />
-        </label>
+        <div class="field-label">
+          <label for="category-name">Nombre</label>
+          <input id="category-name" name="name" [(ngModel)]="draft.name" (ngModelChange)="clearFieldError('name')"
+            [attr.aria-invalid]="nameError ? true : null" [attr.aria-describedby]="nameError ? 'category-name-error' : null"
+            maxlength="80" required class="field-input" placeholder="Ej. Cafés" />
+          @if (nameError) {
+            <p id="category-name-error" role="alert" class="field-error">{{ nameError }}</p>
+          }
+        </div>
         <fieldset class="field-label sm:col-span-2">
           <legend>Icono</legend>
           <div class="flex flex-wrap gap-2">
             @for (option of iconOptions; track option) {
-              <button type="button" class="icon-option" [class.icon-option-selected]="icon === option" [attr.aria-label]="'Elegir icono ' + option" [attr.aria-pressed]="icon === option" (click)="icon = option">{{ option }}</button>
+              <button type="button" class="icon-option" [class.icon-option-selected]="draft.icon === option"
+                [attr.aria-label]="'Elegir icono ' + option" [attr.aria-pressed]="draft.icon === option"
+                (click)="draft.icon = option">{{ option }}</button>
             }
           </div>
         </fieldset>
         <label class="field-label">Periodo
-          <select name="period" [(ngModel)]="period" class="field-input">
+          <select name="period" [(ngModel)]="draft.period" class="field-input">
             <option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option>
           </select>
         </label>
-        <label class="field-label">@if (type === 'monetary') { Límite ({{ currency === 'EUR' ? '€' : currency }}) } @else { Límite de consumo }
-          <input name="limit" [(ngModel)]="limit" type="number" inputmode="decimal" min="0"
-            [step]="type === 'monetary' ? '0.01' : 'any'" required class="field-input" placeholder="0" />
-        </label>
-        @if (type === 'quantity') {
-          <label class="field-label sm:col-span-2">Unidad
-            <input name="unit" [(ngModel)]="unit" maxlength="30" required class="field-input" placeholder="Ej. cafés, km, horas" />
+        <div class="field-label">
+          <label for="category-limit">
+            @if (draft.type === 'monetary') { Límite ({{ draft.currency === 'EUR' ? '€' : draft.currency }}) }
+            @else { Límite de consumo }
           </label>
+          <input id="category-limit" name="limit" [(ngModel)]="draft.limit" (ngModelChange)="clearFieldError('limit')"
+            [attr.aria-invalid]="limitError ? true : null" [attr.aria-describedby]="limitError ? 'category-limit-error' : null"
+            type="number" inputmode="decimal" min="0" [step]="draft.type === 'monetary' ? '0.01' : 'any'"
+            required class="field-input" placeholder="0" />
+          @if (limitError) {
+            <p id="category-limit-error" role="alert" class="field-error">{{ limitError }}</p>
+          }
+        </div>
+        @if (draft.type === 'quantity') {
+          <div class="field-label sm:col-span-2">
+            <label for="category-unit">Unidad</label>
+            <input id="category-unit" name="unit" [(ngModel)]="draft.unit" (ngModelChange)="clearFieldError('unit')"
+              [attr.aria-invalid]="unitError ? true : null" [attr.aria-describedby]="unitError ? 'category-unit-error' : null"
+              maxlength="30" required class="field-input" placeholder="Ej. cafés, km, horas" />
+            @if (unitError) {
+              <p id="category-unit-error" role="alert" class="field-error">{{ unitError }}</p>
+            }
+          </div>
         }
-      </div>
+      </fieldset>
 
-      @if (error()) { <p class="text-sm text-[var(--status-exceeded-text)]" role="alert">{{ error() }}</p> }
-      @if (success()) { <p class="text-sm text-[var(--accent)]" role="status">{{ success() }}</p> }
-
-      <app-button type="submit" variant="primary" [disabled]="saving()">
+      @if (formError()) { <p class="field-error" role="alert">{{ formError() }}</p> }
+      <app-button type="submit" variant="primary" [disabled]="busy()">
         <svg lucidePlus [size]="16"></svg><span>{{ saving() ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear categoría' }}</span>
       </app-button>
-      @if (editingId) { <app-button (click)="cancelEdit()">Cancelar</app-button> }
+      @if (editingId) { <app-button [disabled]="busy()" (click)="cancelEdit()">Cancelar</app-button> }
     </form>
   </app-card>
 
   <section class="space-y-3" aria-labelledby="category-list-title">
-    <h2 id="category-list-title" class="text-lg font-semibold text-[var(--text-primary)]">Tus categorías</h2>
-    @if (loading()) { <p class="text-sm text-[var(--text-secondary)]">Cargando…</p> }
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <h2 id="category-list-title" tabindex="-1" class="text-lg font-semibold text-[var(--text-primary)]">Tus categorías</h2>
+      <app-confirmation-badge [notice]="archivedNotice()" />
+    </div>
+    @if (listError()) {
+      <p class="field-error" role="alert">{{ listError() }}</p>
+      <app-button size="sm" [disabled]="busy()" (click)="loadCategories()">Reintentar</app-button>
+    } @else if (loading() && categories().length === 0) {
+      <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando…</p>
+    }
     @else if (categories().length === 0) { <app-card><p class="text-sm text-[var(--text-secondary)]">Aún no tienes categorías. Crea la primera arriba.</p></app-card> }
     @else {
       <div class="grid gap-3 md:grid-cols-2">
+        @let confirmation = categoryNotice();
         @for (category of categories(); track category.id) {
+          @let confirmArchive = archiveTargetId() === category.id;
           <app-card class="relative" [interactive]="true">
             <div class="flex items-start gap-3">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-xl" aria-hidden="true">{{ category.icon ?? '🍽️' }}</span>
               <div class="min-w-0 flex-1">
-                <h3 class="break-words font-semibold text-[var(--text-primary)]">
-                  <a [routerLink]="['/categories', category.id]" class="stretched-card-link">
-                    {{ category.name }}
-                  </a>
-                </h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
+                    <a [id]="'category-link-' + category.id" [routerLink]="['/categories', category.id]" class="stretched-card-link">
+                      {{ category.name }}
+                    </a>
+                  </h3>
+                  <app-confirmation-badge [notice]="confirmation && confirmation.id === category.id ? confirmation.notice : null" />
+                </div>
                 @let limit = category.type === 'monetary' ? category.limitMinorUnits : category.limit;
                 @let unit = category.type === 'monetary' ? category.currency : category.unit;
                 <p class="mt-1 text-sm text-[var(--text-secondary)]">
@@ -79,8 +117,31 @@
                   · {{ periodLabels[category.period] }}
                 </p>
                 <div class="relative z-10 mt-3 flex w-fit flex-wrap gap-2">
-                  <app-button size="sm" (click)="editCategory(category)"><svg lucidePencil [size]="14"></svg><span>Editar</span></app-button>
-                  <app-button size="sm" variant="ghost" (click)="archiveCategory(category)"><svg lucideArchive [size]="14"></svg><span>Archivar</span></app-button>
+                  <app-button size="sm" [disabled]="busy()" (click)="editCategory(category)">
+                    <svg lucidePencil [size]="14"></svg><span>Editar</span>
+                  </app-button>
+                  <app-button [id]="'archive-trigger-' + category.id" size="sm" variant="ghost"
+                    [disabled]="busy()" [ariaExpanded]="confirmArchive" [ariaControls]="'archive-panel-' + category.id"
+                    (click)="toggleArchive(category)">
+                    <svg lucideArchive [size]="14"></svg><span>Archivar</span>
+                  </app-button>
+                </div>
+                <div [id]="'archive-panel-' + category.id" [hidden]="!confirmArchive" class="relative z-10">
+                  @if (confirmArchive) {
+                    <div class="mt-3 space-y-2 border-t pt-3">
+                      <p class="text-sm text-[var(--text-primary)]">¿Archivar «{{ category.name }}»?</p>
+                      <p class="text-sm text-[var(--text-secondary)]">Sus registros seguirán en el historial.</p>
+                      @if (archiveError()) {
+                        <p class="field-error" role="alert">{{ archiveError() }}</p>
+                      }
+                      <div class="flex flex-wrap gap-2">
+                        <app-button size="sm" [disabled]="busy()" (click)="archiveCategory(category)">
+                          {{ archiving() ? 'Archivando…' : 'Confirmar archivado' }}
+                        </app-button>
+                        <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="toggleArchive(category)">Cancelar</app-button>
+                      </div>
+                    </div>
+                  }
                 </div>
               </div>
             </div>

@@ -1,36 +1,58 @@
 @let entryTarget = target();
 @let monetary = entryTarget.type === 'monetary';
+@let inputId = 'entry-' + entryTarget.id;
+@let validation = fieldError();
+@let amountError = validation && validation.field === 'amount' ? validation.message : null;
+@let dateError = validation && validation.field === 'date' ? validation.message : null;
+@let noteError = validation && validation.field === 'note' ? validation.message : null;
 <form (ngSubmit)="save()" class="space-y-4">
   @if ('categoryId' in entryTarget) {
     <h3 class="font-semibold text-[var(--text-primary)]">Corregir registro</h3>
   }
   <fieldset [disabled]="saving()" class="min-w-0 space-y-3">
-    <label class="field-label">
-      @if (entryTarget.type === 'monetary') {
-        Importe ({{ entryTarget.currency }})
-      } @else {
-        Cantidad ({{ entryTarget.unit }})
+    <div class="field-label">
+      <label [for]="inputId + '-amount'">
+        @if (entryTarget.type === 'monetary') {
+          Importe ({{ entryTarget.currency }})
+        } @else {
+          Cantidad ({{ entryTarget.unit }})
+        }
+      </label>
+      <input #amountField [id]="inputId + '-amount'" name="amount" type="number" inputmode="decimal" min="0"
+        [step]="monetary ? '0.01' : 'any'" required [(ngModel)]="amount" (ngModelChange)="clearFieldError('amount')"
+        [attr.aria-invalid]="amountError ? true : null" [attr.aria-describedby]="amountError ? inputId + '-amount-error' : null"
+        class="field-input" />
+      @if (amountError) {
+        <p [id]="inputId + '-amount-error'" role="alert" class="field-error">{{ amountError }}</p>
       }
-      <input #amountField name="amount" type="number" inputmode="decimal" min="0"
-        [step]="monetary ? '0.01' : 'any'" required [(ngModel)]="amount" class="field-input" />
-    </label>
-    <details [open]="'categoryId' in entryTarget">
+    </div>
+    <details #optionalFields [open]="'categoryId' in entryTarget">
       <summary class="cursor-pointer py-1 text-sm text-[var(--text-secondary)]">Fecha y nota</summary>
       <div class="mt-2 grid gap-3">
-        <label class="field-label min-w-0">
-          Fecha
-          <input name="date" type="date" required [ngModel]="date ?? today()"
-            (ngModelChange)="date = $event" class="field-input min-w-0" />
-        </label>
-        <label class="field-label">
-          Nota (opcional)
-          <textarea name="note" rows="2" maxlength="500" [(ngModel)]="note" class="field-input"></textarea>
-        </label>
+        <div class="field-label min-w-0">
+          <label [for]="inputId + '-date'">Fecha</label>
+          <input [id]="inputId + '-date'" name="date" type="date" required [ngModel]="date ?? today()"
+            (ngModelChange)="date = $event; clearFieldError('date')"
+            [attr.aria-invalid]="dateError ? true : null" [attr.aria-describedby]="dateError ? inputId + '-date-error' : null"
+            class="field-input min-w-0" />
+          @if (dateError) {
+            <p [id]="inputId + '-date-error'" role="alert" class="field-error">{{ dateError }}</p>
+          }
+        </div>
+        <div class="field-label">
+          <label [for]="inputId + '-note'">Nota (opcional)</label>
+          <textarea [id]="inputId + '-note'" name="note" rows="2" maxlength="500" [(ngModel)]="note"
+            (ngModelChange)="clearFieldError('note')" [attr.aria-invalid]="noteError ? true : null"
+            [attr.aria-describedby]="noteError ? inputId + '-note-error' : null" class="field-input"></textarea>
+          @if (noteError) {
+            <p [id]="inputId + '-note-error'" role="alert" class="field-error">{{ noteError }}</p>
+          }
+        </div>
       </div>
     </details>
   </fieldset>
   @if (error()) {
-    <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
+    <p role="alert" class="field-error">{{ error() }}</p>
   }
   <div class="flex flex-wrap gap-2">
     <app-button type="submit" variant="primary" [disabled]="saving()">

@@ -1,0 +1,28 @@
+:host {
+  display: contents;
+}
+
+.confirmation {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--status-normal) 16%, var(--bg-surface));
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.confirmation-icon {
+  flex-shrink: 0;
+  color: var(--status-normal);
+}
+
+.confirmation > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

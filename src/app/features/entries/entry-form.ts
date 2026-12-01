@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { Category } from '../../core/models/category-data.model';
 import { Entry, EntryDraft } from '../../core/models/entry.model';
+import { FieldValidationError, FormField } from '../../core/models/field-error.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getEntryDay } from '../../core/utils/entry-history';
@@ -18,11 +19,13 @@ export class EntryForm implements OnChanges {
   private readonly entryData = inject(EntryDataService);
   private readonly localDay = inject(LocalDayService);
   private readonly amountField = viewChild.required<ElementRef<HTMLInputElement>>('amountField');
+  private readonly optionalFields = viewChild<ElementRef<HTMLDetailsElement>>('optionalFields');
   readonly target = input.required<Category | Entry>();
   readonly saved = output<Entry>();
   readonly cancelled = output<void>();
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+  protected readonly fieldError = signal<FieldValidationError | null>(null);
   protected readonly today = this.localDay.today;
   protected date: string | null = null;
   protected amount: number | null = null;
@@ -44,6 +47,11 @@ export class EntryForm implements OnChanges {
       this.note = '';
     }
     this.error.set('');
+    this.fieldError.set(null);
+  }
+
+  protected clearFieldError(field: FormField): void {
+    if (this.fieldError()?.field === field) this.fieldError.set(null);
   }
 
   protected async save(): Promise<void> {
@@ -53,13 +61,22 @@ export class EntryForm implements OnChanges {
     const draft: EntryDraft = { date: this.date ?? this.localDay.refresh(), amount: this.amount, note: this.note };
     this.saving.set(true);
     this.error.set('');
+    this.fieldError.set(null);
     try {
       const entry = 'categoryId' in target
         ? await this.entryData.correct(target.id, draft)
         : await this.entryData.create(target.id, draft);
       this.saved.emit(entry);
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'No se pudo guardar el registro.');
+      if (error instanceof FieldValidationError) {
+        this.fieldError.set(error);
+        if (error.field === 'date' || error.field === 'note') {
+          const details = this.optionalFields()?.nativeElement;
+          if (details) details.open = true;
+        }
+      } else {
+        this.error.set(error instanceof Error ? error.message : 'No se pudo guardar el registro.');
+      }
     } finally {
       this.saving.set(false);
     }

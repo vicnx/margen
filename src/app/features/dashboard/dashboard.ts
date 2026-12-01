@@ -13,12 +13,13 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
+import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntryForm } from '../entries/entry-form';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, RouterLink, PageHeader, Card, Button, CategoryMargin, EntryAmountPipe, EntryForm],
+  imports: [DatePipe, RouterLink, PageHeader, Card, Button, CategoryMargin, EntryAmountPipe, EntryConfirmation, EntryForm],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -34,8 +35,8 @@ export class Dashboard implements OnInit {
   protected readonly savingQuickEntry = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
-  protected readonly saveError = signal('');
-  protected readonly success = signal('');
+  protected readonly quickEntryError = signal<{ categoryId: string; message: string } | null>(null);
+  protected readonly lastSavedEntry = signal<Entry | null>(null);
 
   private readonly entriesByCategoryAndDay = computed(() => {
     const byCategory = new Map<string, Entry[]>();
@@ -84,8 +85,8 @@ export class Dashboard implements OnInit {
   }
 
   protected startEntry(category: Category): void {
-    this.success.set('');
-    this.saveError.set('');
+    this.lastSavedEntry.set(null);
+    this.quickEntryError.set(null);
     this.addingToId.set(category.id);
   }
 
@@ -93,8 +94,7 @@ export class Dashboard implements OnInit {
     if (this.savingQuickEntry() || this.addingToId()) return;
 
     this.savingQuickEntry.set(true);
-    this.success.set('');
-    this.saveError.set('');
+    this.quickEntryError.set(null);
     try {
       const entry = await this.entryData.create(category.id, {
         date: this.localDay.refresh(),
@@ -103,7 +103,11 @@ export class Dashboard implements OnInit {
       });
       this.entrySaved(entry);
     } catch (error) {
-      this.saveError.set(error instanceof Error ? error.message : 'No se pudo guardar el registro.');
+      this.lastSavedEntry.set(null);
+      this.quickEntryError.set({
+        categoryId: category.id,
+        message: error instanceof Error ? error.message : 'No se pudo guardar el registro.',
+      });
     } finally {
       this.savingQuickEntry.set(false);
     }
@@ -113,6 +117,6 @@ export class Dashboard implements OnInit {
     this.localDay.refresh();
     this.entries.update((entries) => [...entries, entry]);
     this.addingToId.set(null);
-    this.success.set(`${entry.categoryNameSnapshot}: registro guardado.`);
+    this.lastSavedEntry.set(entry);
   }
 }

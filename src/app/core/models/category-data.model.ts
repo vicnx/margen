@@ -1,4 +1,4 @@
-import { PeriodType } from './category.model';
+import { CategoryType, PeriodType } from './category.model';
 
 interface CategoryBase {
   readonly id: string;
@@ -29,3 +29,13 @@ export type Category = MonetaryCategory | QuantityCategory;
 export type CategoryDefinition =
   | Omit<MonetaryCategory, 'id' | 'createdAt' | 'updatedAt' | 'archived'>
   | Omit<QuantityCategory, 'id' | 'createdAt' | 'updatedAt' | 'archived'>;
+
+export interface CategoryDraft {
+  type: CategoryType;
+  name: string;
+  period: PeriodType;
+  limit: number | null;
+  currency: string;
+  unit: string;
+  icon: string;
+}

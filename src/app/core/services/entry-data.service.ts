@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Entry, EntryDraft } from '../models/entry.model';
+import { FieldValidationError } from '../models/field-error.model';
 import { getEntryDay } from '../utils/entry-history';
 import { createId } from '../utils/id';
 import { toMinorUnits } from '../utils/money';
@@ -95,7 +96,7 @@ function readDate(value: string) {
   const selectedDate = new Date(`${value}T12:00:00`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(selectedDate.getTime())
     || getPeriodKey(selectedDate, 'daily', timeZone) !== value) {
-    throw new Error('Indica una fecha válida.');
+    throw new FieldValidationError('date', 'Indica una fecha válida.');
   }
 
   const now = new Date();
@@ -105,7 +106,7 @@ function readDate(value: string) {
 
 function readAmount(amount: number | null, monetary: boolean): number {
   if (amount === null || !Number.isFinite(amount) || amount <= 0) {
-    throw new Error(monetary ? 'Indica un importe positivo.' : 'Indica una cantidad positiva.');
+    throw new FieldValidationError('amount', monetary ? 'Indica un importe positivo.' : 'Indica una cantidad positiva.');
   }
   return monetary ? toMinorUnits(amount) : amount;
 }
@@ -124,7 +125,7 @@ function validateEntry(entry: Entry): void {
     throw new Error('El registro debe incluir una fecha, zona horaria y periodo válidos.');
   }
   if (entry.note.length > 500) {
-    throw new Error('La nota no puede superar los 500 caracteres.');
+    throw new FieldValidationError('note', 'La nota no puede superar los 500 caracteres.');
   }
 
   if (entry.type === 'monetary') {

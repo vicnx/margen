@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { LucideCheck, LucidePalette, LucideRotateCcw, LucideSparkles } from '@lucide/angular';
 
 import { STATUS_LABELS } from '../../core/models/category.model';
+import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import {
   ACCENT_OPTIONS,
   AccentId,
@@ -13,6 +14,7 @@ import { MargenDatabase } from '../../core/services/margen-database';
 import { ThemeService } from '../../core/services/theme.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
 import { loadDemoData } from './demo-data.loader';
@@ -21,7 +23,10 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
 
 @Component({
   selector: 'app-settings',
-  imports: [PageHeader, Card, ProgressBar, Button, SettingsCredits, LucidePalette, LucideSparkles, LucideCheck, LucideRotateCcw],
+  imports: [
+    PageHeader, Card, ConfirmationBadge, ProgressBar, Button, SettingsCredits,
+    LucidePalette, LucideSparkles, LucideCheck, LucideRotateCcw,
+  ],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
@@ -30,7 +35,7 @@ export class Settings {
   protected readonly themeService = inject(ThemeService);
   protected readonly demoAvailable = loadDemoData !== null;
   protected readonly demoBusy = signal(false);
-  protected readonly demoMessage = signal('');
+  protected readonly demoNotice = signal<ConfirmationNotice | null>(null);
   protected readonly demoError = signal('');
 
   protected readonly themes = THEME_OPTIONS;
@@ -55,12 +60,12 @@ export class Settings {
     if (!loadDemoData || this.demoBusy()) return;
 
     this.demoBusy.set(true);
-    this.demoMessage.set('');
+    this.demoNotice.set(null);
     this.demoError.set('');
     try {
       const { updateDemoData } = await loadDemoData();
       await updateDemoData(this.database, enabled);
-      this.demoMessage.set(enabled ? 'Datos de prueba cargados.' : 'Datos de prueba retirados.');
+      this.demoNotice.set({ message: enabled ? 'Datos de prueba cargados' : 'Datos de prueba retirados' });
     } catch {
       this.demoError.set('No se pudieron actualizar los datos de prueba.');
     } finally {

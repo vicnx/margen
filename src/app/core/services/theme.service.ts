@@ -23,9 +23,12 @@ export class ThemeService {
   private readonly initialPreferences = this.loadPreferences();
   private readonly themeSignal = signal<ThemeId>(this.initialPreferences.theme);
   private readonly accentSignal = signal<AccentId>(this.initialPreferences.accent);
+  private readonly failedPreferences = signal<readonly StoredThemePreference['id'][]>([]);
+  private readonly saveVersions = { theme: 0, accent: 0 };
 
   readonly theme = this.themeSignal.asReadonly();
   readonly accent = this.accentSignal.asReadonly();
+  readonly unsavedPreferences = this.failedPreferences.asReadonly();
 
   constructor() {
     effect(() => {
@@ -106,13 +109,24 @@ export class ThemeService {
   }
 
   private async savePreferences(preferences: StoredThemePreference[]): Promise<void> {
+    const attempts = preferences.map(({ id }) => ({ id, version: ++this.saveVersions[id] }));
+    let failed = false;
     try {
       await this.database.transaction('rw', this.database.preferences, () =>
         this.database.preferences.bulkPut(preferences),
       );
     } catch {
-      // La selección sigue activa durante la sesión.
+      failed = true;
     }
+
+    // Una operación anterior no debe actualizar el aviso de una selección más reciente.
+    const latest = attempts
+      .filter(({ id, version }) => this.saveVersions[id] === version)
+      .map(({ id }) => id);
+    this.failedPreferences.update((current) => [
+      ...current.filter((id) => !latest.includes(id)),
+      ...(failed ? latest : []),
+    ]);
   }
 }
 

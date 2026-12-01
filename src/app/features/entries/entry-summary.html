@@ -1,22 +1,23 @@
 @let record = entry();
 @let value = total();
-<p class="text-sm text-[var(--text-secondary)]">
+<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-[var(--text-secondary)]">
   <strong class="font-semibold text-[var(--text-primary)]">
     {{ value.amount | entryAmount: value.type : value.unit }}
   </strong>
+  <ng-content select="[entry-confirmation]" />
   @if (showDate()) {
-    · <time [attr.datetime]="date()">{{ date() | date: 'mediumDate' }}</time>
+    <span>· <time [attr.datetime]="date()">{{ date() | date: 'mediumDate' }}</time></span>
   }
   @if (showTime()) {
     @let savedAt = recorded();
-    · <time [attr.datetime]="savedAt.timestamp">
-      @if (savedAt.day !== date()) {
-        Registrado el {{ savedAt.day | date: 'mediumDate' }} a las
-      }
-      {{ savedAt.hour }}
-    </time>
+    <span>· <time [attr.datetime]="savedAt.timestamp">
+        @if (savedAt.day !== date()) {
+          Registrado el {{ savedAt.day | date: 'mediumDate' }} a las
+        }
+        {{ savedAt.hour }}
+      </time></span>
   }
-</p>
+</div>
 @if (record.note) {
   <p class="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">{{ record.note }}</p>
 }

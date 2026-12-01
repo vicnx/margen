@@ -15,8 +15,15 @@ export class CategoryMargin {
   readonly progress = input.required<CategoryProgress>();
   readonly compact = input(false);
   readonly limitTitle = input('');
+  readonly showLimitStatus = input(false);
   protected readonly metrics = computed(() => evaluateCategoryLimit(this.progress()));
   protected readonly statusLabels = STATUS_LABELS;
+  protected readonly limitStatus = computed(() => {
+    const metrics = this.metrics();
+    if (metrics.status === 'normal') return '';
+    if (metrics.status === 'warning') return 'Cerca del límite';
+    return metrics.remaining < 0 ? STATUS_LABELS.exceeded : 'Límite alcanzado';
+  });
   protected readonly limitTitles = {
     daily: 'Límite de hoy',
     weekly: 'Límite de esta semana',

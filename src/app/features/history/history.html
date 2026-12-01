@@ -1,17 +1,17 @@
 <div class="space-y-6">
   <app-page-header title="Historial" subtitle="Consulta y corrige tus gastos y consumos." />
 
-  <p role="status" class="text-sm text-[var(--accent)]" [class.sr-only]="!success()">{{ success() }}</p>
   @if (error()) {
     <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
     <app-button size="sm" (click)="load()">Reintentar</app-button>
-  } @else if (loading()) {
+  } @else if (loading() && entries().length === 0) {
     <p class="text-sm text-[var(--text-secondary)]">Cargando registros…</p>
   } @else if (entries().length === 0) {
     <app-card>
       <p class="text-sm text-[var(--text-secondary)]">Tus gastos y consumos aparecerán aquí cuando los añadas desde Inicio.</p>
     </app-card>
   } @else {
+    @let corrected = correctedEntry();
     <ul class="space-y-3">
       @for (entry of entries(); track entry.id) {
         <li>
@@ -19,15 +19,18 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="break-words font-semibold text-[var(--text-primary)]">{{ entry.categoryNameSnapshot }}</h2>
-                <app-entry-summary class="mt-1" [entry]="entry" />
+                <app-entry-summary class="mt-1" [entry]="entry">
+                  <app-entry-confirmation entry-confirmation [entry]="corrected?.id === entry.id ? corrected : null"
+                    action="corrected" />
+                </app-entry-summary>
               </div>
               @if (editingId() !== entry.id) {
-                <app-button size="sm" [disabled]="editingId() !== null" (click)="startCorrection(entry)">Corregir</app-button>
+                <app-button size="sm" [disabled]="loading() || editingId() !== null" (click)="startCorrection(entry)">Corregir</app-button>
               }
             </div>
             @if (editingId() === entry.id) {
               <div class="mt-4 border-t pt-4">
-                <app-entry-form [target]="entry" (saved)="correctionSaved()" (cancelled)="editingId.set(null)" />
+                <app-entry-form [target]="entry" (saved)="correctionSaved($event)" (cancelled)="editingId.set(null)" />
               </div>
             }
           </app-card>

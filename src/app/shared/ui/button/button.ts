@@ -24,6 +24,8 @@ export class Button {
   readonly type = input<'button' | 'submit'>('button');
   readonly disabled = input(false);
   readonly ariaLabel = input('');
+  readonly ariaExpanded = input<boolean | null>(null);
+  readonly ariaControls = input('');
 
   protected readonly buttonClasses = computed(() => `${variantClasses[this.variant()]} ${sizeClasses[this.size()]}`);
 }
