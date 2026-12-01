@@ -1,5 +1,6 @@
-import { MonetaryCategory } from '../models/category-data.model';
-import { MonetaryEntry } from '../models/entry.model';
+import { MonetaryCategory, QuantityCategory } from '../models/category-data.model';
+import { evaluateCategoryLimit } from '../models/category.model';
+import { MonetaryEntry, QuantityEntry } from '../models/entry.model';
 import { buildCategoryHistory } from './category-history';
 import { getCategoryProgress } from './category-progress';
 import { groupEntriesByDay } from './entry-history';
@@ -65,5 +66,26 @@ describe('buildCategoryHistory', () => {
 
     expect(history.currentProgress).toMatchObject({ consumed: 0, limit: 20_000 });
     expect(history).toMatchObject({ periods: [], totals: [], dayCount: 0 });
+  });
+
+  it('reaches the same exact limit in current progress and period totals after many decimal entries', () => {
+    const quantity: QuantityCategory = {
+      ...category, type: 'quantity', unit: 'unidades', limit: 10,
+    };
+    const entry: QuantityEntry = {
+      ...expense, type: 'quantity', unit: quantity.unit, amount: 0.1, limitSnapshot: quantity.limit,
+    };
+    const entries = Array.from({ length: 100 }, (_, index) => ({
+      ...entry,
+      id: `${index}`,
+      occurredAt: index < 50 ? '2026-01-01T10:00:00Z' : '2026-01-02T10:00:00Z',
+    }));
+
+    const history = buildCategoryHistory(quantity, entries, '2026-01-02');
+    expect(history.totals[0]!.amount).toBe(10);
+    expect(history.periods[0]!.days.map((day) => day.totals[0]!.amount)).toEqual([5, 5]);
+    for (const progress of [history.currentProgress, history.periods[0]!.progress[0]!.progress]) {
+      expect(evaluateCategoryLimit(progress)).toEqual({ status: 'exceeded', percentage: 100, remaining: 0 });
+    }
   });
 });

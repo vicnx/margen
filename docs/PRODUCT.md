@@ -18,7 +18,7 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 - **Detalle de categoría** muestra el margen del periodo en curso. El historial resume el total acumulado y los días con registros. Presenta una fila con total y progreso por día, semana o mes, según la frecuencia configurada. Al abrir una fila se ven los registros por día y sus horas. Las categorías diarias usan Hoy, Ayer y Anteayer si hay registros en esos días. Los periodos futuros aparecen al final.
 - Al guardar un registro en Inicio o corregirlo en Historial, aparece una confirmación breve junto a su cantidad o importe. Para los registros de otra fecha, Inicio indica el día guardado.
 - Los avisos de alta y edición de categorías aparecen en la tarjeta. El archivado se confirma en esa tarjeta y se comunica junto a la lista. Los errores de validación se muestran debajo del campo que se puede corregir.
-- En Ajustes se puede reintentar el guardado de un tema o color de acento aplicado para la sesión. Inicio señala junto a la barra cuando una categoría se acerca al límite, lo alcanza o lo supera.
+- En Ajustes se puede reintentar el guardado de un tema o color de acento aplicado para la sesión. Inicio y las barras del detalle de categoría usan los mismos avisos al acercarse al límite, alcanzarlo o superarlo.
 - **Nunca se bloquean registros** por superar un límite; la interfaz informa mediante tres estados visuales coherentes en todos los temas:
   - `normal`: menos del 80 % consumido.
   - `aviso`: entre el 80 % y menos del 100 % consumido.

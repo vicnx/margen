@@ -21,3 +21,14 @@
 | 5. Documentación y despliegue | Completado | Alinear el README con la rama `master` y ejecutar las pruebas antes de compilar para Pages. |
 | 6. Formato | Pendiente | Revisar el formato con la configuración de Prettier en un cambio separado. |
 
+## Mejoras de la revisión de código
+
+| Bloque | Estado | Alcance |
+|---|---|---|
+| 1. Margen y cantidades | Completado | Sumar cantidades decimales con precisión y usar los mismos avisos en Inicio y el detalle. |
+| 2. Registro rápido | Pendiente | Deshacer un `+1` accidental y conservar el foco al guardar con teclado. |
+| 3. Fecha y recuperación de datos | Pendiente | Actualizar el día al volver a la app y conservar la lista de Historial si falla una recarga. |
+| 4. Contraste | Pendiente | Mejorar la legibilidad de botones y enlaces en los acentos afectados. |
+| 5. Consultas y pruebas de datos | Pendiente | Acotar las lecturas, paginar Historial y cubrir altas, correcciones, archivado y fallos con pruebas de integración. Revisar la separación de los datos de prueba si siguen en uso. |
+| 6. Formato | Pendiente | Aplicar el paso de Prettier en un cambio dedicado. |
+

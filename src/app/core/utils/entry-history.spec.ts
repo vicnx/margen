@@ -46,6 +46,14 @@ describe('summarizeEntryDays', () => {
 });
 
 describe('sumEntryAmounts', () => {
+  it('keeps small stored decimals that are represented in scientific notation', () => {
+    const quantity: QuantityEntry = {
+      ...expense, id: 'quantity', type: 'quantity', unit: 'kg', amount: 1e-8, limitSnapshot: 1,
+    };
+
+    expect(sumEntryAmounts([quantity, { ...quantity, id: 'other' }])[0]!.amount).toBe(2e-8);
+  });
+
   it('preserves separate totals when previous records used a different type, currency or unit', () => {
     const quantity: QuantityEntry = {
       ...expense, id: 'quantity', type: 'quantity', unit: 'cajas', amount: 2, limitSnapshot: 10,

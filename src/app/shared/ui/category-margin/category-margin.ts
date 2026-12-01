@@ -1,5 +1,5 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { formatNumber } from '@angular/common';
+import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
 
 import { CategoryProgress, STATUS_LABELS, evaluateCategoryLimit } from '../../../core/models/category.model';
 import { EntryAmountPipe } from '../entry-amount.pipe';
@@ -7,22 +7,32 @@ import { ProgressBar } from '../progress-bar/progress-bar';
 
 @Component({
   selector: 'app-category-margin',
-  imports: [DecimalPipe, EntryAmountPipe, ProgressBar],
+  imports: [EntryAmountPipe, ProgressBar],
   templateUrl: './category-margin.html',
   styleUrl: './category-margin.css',
 })
 export class CategoryMargin {
+  private readonly locale = inject(LOCALE_ID);
+
   readonly progress = input.required<CategoryProgress>();
   readonly compact = input(false);
   readonly limitTitle = input('');
-  readonly showLimitStatus = input(false);
   protected readonly metrics = computed(() => evaluateCategoryLimit(this.progress()));
-  protected readonly statusLabels = STATUS_LABELS;
-  protected readonly limitStatus = computed(() => {
-    const metrics = this.metrics();
-    if (metrics.status === 'normal') return '';
-    if (metrics.status === 'warning') return 'Cerca del límite';
-    return metrics.remaining < 0 ? STATUS_LABELS.exceeded : 'Límite alcanzado';
+  protected readonly statusLabel = computed(() => {
+    const { status, remaining } = this.metrics();
+    return status === 'exceeded' && remaining === 0 ? 'Límite alcanzado' : STATUS_LABELS[status];
+  });
+  protected readonly percentageLabel = computed(() => {
+    const { percentage, remaining, status } = this.metrics();
+    const formatted = formatNumber(percentage, this.locale, '1.0-2');
+
+    // El redondeo del porcentaje puede caer sobre un umbral que el consumo aún no ha cruzado.
+    if (status === 'normal' && formatted === '80') return '< 80 %';
+    if (formatted === '100') {
+      if (remaining > 0) return '< 100 %';
+      if (remaining < 0) return '> 100 %';
+    }
+    return `${formatted} %`;
   });
   protected readonly limitTitles = {
     daily: 'Límite de hoy',

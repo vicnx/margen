@@ -1,3 +1,5 @@
+import { isAtLeastFraction } from '../utils/decimal-amount';
+
 export type CategoryType = 'monetary' | 'quantity';
 
 export type PeriodType = 'daily' | 'weekly' | 'monthly';
@@ -34,13 +36,13 @@ export const PERIOD_LABELS: Readonly<Record<PeriodType, string>> = {
 
 export const STATUS_LABELS: Readonly<Record<LimitStatus, string>> = {
   normal: 'En margen',
-  warning: 'Aviso',
+  warning: 'Cerca del límite',
   exceeded: 'Límite excedido',
 };
 
 /**
  * Calcula porcentaje, margen restante y estado visual:
- * normal (< 80 %), aviso (80 %–99,9 %) y excedido (>= 100 %).
+ * normal (< 80 %), aviso (80 % a menos de 100 %) y excedido (>= 100 %).
  */
 export function evaluateCategoryLimit(category: CategoryProgress): CategoryLimitMetrics {
   if (category.limit <= 0) {
@@ -51,22 +53,12 @@ export function evaluateCategoryLimit(category: CategoryProgress): CategoryLimit
     };
   }
 
-  const rawPercentage = (category.consumed / category.limit) * 100;
-  let percentage = rawPercentage;
-  let remaining = category.limit - category.consumed;
-  if (category.type === 'quantity') {
-    // Corrige el error de coma flotante al sumar cantidades como 0,1 + 0,7.
-    if (Math.abs(rawPercentage - 80) <= 80 * Number.EPSILON) percentage = 80;
-    if (Math.abs(rawPercentage - 100) <= 100 * Number.EPSILON) {
-      percentage = 100;
-      remaining = 0;
-    }
-  }
-
+  const percentage = (category.consumed / category.limit) * 100;
+  const remaining = category.limit - category.consumed;
   let status: LimitStatus = 'normal';
-  if (percentage >= 100) {
+  if (remaining <= 0) {
     status = 'exceeded';
-  } else if (percentage >= 80) {
+  } else if (isAtLeastFraction(category.consumed, category.limit, 4n, 5n)) {
     status = 'warning';
   }
 

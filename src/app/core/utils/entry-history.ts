@@ -1,5 +1,6 @@
-import { PeriodType } from '../models/category.model';
+import { CategoryType, PeriodType } from '../models/category.model';
 import { Entry, EntryDay, EntryPeriod, EntryTotal } from '../models/entry.model';
+import { sumDecimalAmounts } from './decimal-amount';
 import { getCalendarPeriodKey, getPeriodKey } from './period';
 
 export function getEntryDay(entry: Entry): string {
@@ -13,14 +14,23 @@ export function getEntryAmount(entry: Entry): EntryTotal {
 }
 
 export function sumEntryAmounts(entries: readonly Entry[]): EntryTotal[] {
-  const totals = new Map<string, EntryTotal>();
+  const groups = new Map<string, { type: CategoryType; unit: string; amounts: number[] }>();
   for (const entry of entries) {
-    const entryAmount = getEntryAmount(entry);
-    const key = `${entryAmount.type}:${entryAmount.unit}`;
-    const previous = totals.get(key)?.amount ?? 0;
-    totals.set(key, { ...entryAmount, amount: previous + entryAmount.amount });
+    const { type, unit, amount } = getEntryAmount(entry);
+    const key = `${type}:${unit}`;
+    const group = groups.get(key);
+    if (group) group.amounts.push(amount);
+    else groups.set(key, { type, unit, amounts: [amount] });
   }
-  return Array.from(totals.values());
+  return Array.from(groups.values(), ({ type, unit, amounts }) => ({
+    type, unit, amount: sumAmounts(type, amounts),
+  }));
+}
+
+export function sumAmounts(type: CategoryType, amounts: readonly number[]): number {
+  return type === 'quantity'
+    ? sumDecimalAmounts(amounts)
+    : amounts.reduce((total, amount) => total + amount, 0);
 }
 
 export function groupEntriesByDay(entries: readonly Entry[]): ReadonlyMap<string, readonly Entry[]> {
