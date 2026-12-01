@@ -17,7 +17,7 @@
 | 1. Conversión a céntimos | Completado | Validar límites e importes monetarios con una función compartida y distinguir cuándo se acepta el cero. |
 | 2. Cálculo del historial | Completado | Extraer una función pura para agrupar periodos y calcular sus resúmenes. Compartir la regla que asigna un registro a un periodo. |
 | 3. Formulario de categorías | Completado | Agrupar los campos en un borrador tipado y distinguir el error de carga de una lista vacía. |
-| 4. Preferencias visuales | Pendiente | Restaurar tema y acento juntos al completar la transacción. |
+| 4. Preferencias visuales | Completado | Restaurar tema y acento juntos al completar la transacción. |
 | 5. Documentación y despliegue | Pendiente | Alinear el README con la rama `master` y ejecutar las pruebas antes de compilar para Pages. |
 | 6. Formato | Pendiente | Revisar el formato con la configuración de Prettier en un cambio separado. |
 

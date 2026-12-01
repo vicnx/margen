@@ -31,6 +31,6 @@ src/app/
 
 1. **Angular 21 LTS frente a v22**: Se elige Angular 21 LTS (`v21-lts`) porque es compatible con Node.js 22 LTS y con el ecosistema actual de `@lucide/angular` y Tailwind CSS 4 sin conflictos de dependencias en `npm ci`.
 2. **Solo frontend**: No existe backend, SSR ni autenticación. El tema, el color de acento y los datos de negocio se guardan en IndexedDB mediante Dexie. El almacenamiento no está cifrado.
-3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Las muestras de Ajustes usan los mismos atributos y colores.
+3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Las muestras de Ajustes usan los mismos atributos y colores. Al arrancar, tema y acento se aplican juntos cuando termina la transacción de IndexedDB. Si falla, se conserva la apariencia inicial y se puede reintentar la migración en el siguiente arranque.
 4. **Carga inicial**: Inicio forma parte del paquete inicial. El formulario de registro se carga al abrirlo y el resto de pantallas se carga al navegar.
 

@@ -17,7 +17,7 @@ registerLocaleData(localeEs);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideAppInitializer(() => inject(ThemeService).restoreTheme()),
+    provideAppInitializer(() => inject(ThemeService).restorePreferences()),
     provideRouter(routes, withHashLocation()),
     { provide: LOCALE_ID, useValue: 'es-ES' },
   ],

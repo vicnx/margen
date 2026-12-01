@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
 import {
   AccentId,
@@ -14,88 +14,87 @@ import {
 import { MargenDatabase } from './margen-database';
 
 const STORAGE_KEY = 'margen.preferences.v1';
+const DEFAULT_PREFERENCES: ThemePreferences = { theme: DEFAULT_THEME, accent: DEFAULT_ACCENT };
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly database = inject(MargenDatabase);
 
-  private readonly initialPreferences = this.loadPreferences();
-  private readonly themeSignal = signal<ThemeId>(this.initialPreferences.theme);
-  private readonly accentSignal = signal<AccentId>(this.initialPreferences.accent);
+  private readonly initialPreferences = this.loadLegacyPreferences();
+  private readonly preferences = signal(this.initialPreferences);
   private readonly failedPreferences = signal<readonly StoredThemePreference['id'][]>([]);
   private readonly saveVersions = { theme: 0, accent: 0 };
 
-  readonly theme = this.themeSignal.asReadonly();
-  readonly accent = this.accentSignal.asReadonly();
+  readonly theme = computed(() => this.preferences().theme);
+  readonly accent = computed(() => this.preferences().accent);
   readonly unsavedPreferences = this.failedPreferences.asReadonly();
 
   constructor() {
     effect(() => {
-      const currentTheme = this.themeSignal();
-      const currentAccent = this.accentSignal();
+      const { theme, accent } = this.preferences();
 
       const root = this.document.documentElement;
-      root.dataset['theme'] = currentTheme;
-      root.dataset['accent'] = currentAccent;
+      root.dataset['theme'] = theme;
+      root.dataset['accent'] = accent;
     });
   }
 
-  async restoreTheme(): Promise<void> {
+  async restorePreferences(): Promise<void> {
     try {
-      await this.database.transaction('rw', this.database.preferences, async () => {
-        const [theme, accent] = await this.database.preferences.bulkGet(['theme', 'accent']);
-        if (isThemeId(theme?.value)) {
-          this.themeSignal.set(theme.value);
-        } else {
-          await this.database.preferences.put({ id: 'theme', value: this.initialPreferences.theme });
-        }
+      const restored = await this.database.transaction('rw', this.database.preferences, async () => {
+        const [storedTheme, storedAccent] = await this.database.preferences.bulkGet(['theme', 'accent']);
+        const theme = isThemeId(storedTheme?.value) ? storedTheme.value : this.initialPreferences.theme;
+        const accent = isAccentId(storedAccent?.value) ? storedAccent.value : this.initialPreferences.accent;
 
-        if (isAccentId(accent?.value)) {
-          this.accentSignal.set(accent.value);
-        } else {
-          await this.database.preferences.put({ id: 'accent', value: this.initialPreferences.accent });
+        const preferencesToMigrate: StoredThemePreference[] = [];
+        if (theme !== storedTheme?.value) preferencesToMigrate.push({ id: 'theme', value: theme });
+        if (accent !== storedAccent?.value) preferencesToMigrate.push({ id: 'accent', value: accent });
+        if (preferencesToMigrate.length > 0) {
+          await this.database.preferences.bulkPut(preferencesToMigrate);
         }
+        return { theme, accent };
       });
+
+      this.preferences.set(restored);
       this.document.defaultView?.localStorage?.removeItem(STORAGE_KEY);
     } catch {
-      // Conserva los valores anteriores si la migración falla.
+      // Si falla la transacción, la apariencia inicial y la copia antigua siguen disponibles.
     }
   }
 
   setTheme(theme: ThemeId): void {
     if (!isThemeId(theme)) return;
 
-    this.themeSignal.set(theme);
+    this.preferences.update((current) => ({ ...current, theme }));
     void this.savePreferences([{ id: 'theme', value: theme }]);
   }
 
   setAccent(accent: AccentId): void {
     if (!isAccentId(accent)) return;
 
-    this.accentSignal.set(accent);
+    this.preferences.update((current) => ({ ...current, accent }));
     void this.savePreferences([{ id: 'accent', value: accent }]);
   }
 
   resetDefaults(): void {
-    this.themeSignal.set(DEFAULT_THEME);
-    this.accentSignal.set(DEFAULT_ACCENT);
+    this.preferences.set(DEFAULT_PREFERENCES);
     void this.savePreferences([
       { id: 'theme', value: DEFAULT_THEME },
       { id: 'accent', value: DEFAULT_ACCENT },
     ]);
   }
 
-  private loadPreferences(): ThemePreferences {
+  private loadLegacyPreferences(): ThemePreferences {
     try {
       const raw = this.document.defaultView?.localStorage?.getItem(STORAGE_KEY);
       if (!raw) {
-        return { theme: DEFAULT_THEME, accent: DEFAULT_ACCENT };
+        return DEFAULT_PREFERENCES;
       }
 
       const parsed: unknown = JSON.parse(raw);
       if (typeof parsed !== 'object' || parsed === null) {
-        return { theme: DEFAULT_THEME, accent: DEFAULT_ACCENT };
+        return DEFAULT_PREFERENCES;
       }
 
       const record = parsed as Record<string, unknown>;
@@ -104,7 +103,7 @@ export class ThemeService {
         accent: isAccentId(record['accent']) ? record['accent'] : DEFAULT_ACCENT,
       };
     } catch {
-      return { theme: DEFAULT_THEME, accent: DEFAULT_ACCENT };
+      return DEFAULT_PREFERENCES;
     }
   }
 

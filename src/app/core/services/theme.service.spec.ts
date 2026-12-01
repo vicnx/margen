@@ -5,12 +5,14 @@ import { MargenDatabase } from './margen-database';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
-  const preferences = { bulkGet: vi.fn(), put: vi.fn(), bulkPut: vi.fn() };
+  const preferences = { bulkGet: vi.fn(), bulkPut: vi.fn() };
+  const runTransaction = (_mode: string, _table: typeof preferences, work: () => Promise<unknown>) => work();
+  const transaction = vi.fn(runTransaction);
 
   beforeEach(() => {
     preferences.bulkGet.mockReset().mockResolvedValue([undefined, undefined]);
-    preferences.put.mockReset().mockResolvedValue('theme');
     preferences.bulkPut.mockReset().mockResolvedValue('accent');
+    transaction.mockReset().mockImplementation(runTransaction);
     localStorage.clear();
     document.documentElement.dataset['theme'] = '';
     document.documentElement.dataset['accent'] = '';
@@ -18,11 +20,7 @@ describe('ThemeService', () => {
       providers: [
         {
           provide: MargenDatabase,
-          useValue: {
-            preferences,
-            transaction: (_mode: string, _table: typeof preferences, work: () => Promise<void>) =>
-              work(),
-          },
+          useValue: { preferences, transaction },
         },
       ],
     });
@@ -86,10 +84,12 @@ describe('ThemeService', () => {
   it('migrates both legacy preferences and removes the old key', async () => {
     localStorage.setItem('margen.preferences.v1', JSON.stringify({ theme: 'forest', accent: 'sky' }));
 
-    await TestBed.inject(ThemeService).restoreTheme();
+    await TestBed.inject(ThemeService).restorePreferences();
 
-    expect(preferences.put).toHaveBeenCalledWith({ id: 'theme', value: 'forest' });
-    expect(preferences.put).toHaveBeenCalledWith({ id: 'accent', value: 'sky' });
+    expect(preferences.bulkPut).toHaveBeenCalledExactlyOnceWith([
+      { id: 'theme', value: 'forest' },
+      { id: 'accent', value: 'sky' },
+    ]);
     expect(localStorage.getItem('margen.preferences.v1')).toBeNull();
   });
 
@@ -98,25 +98,62 @@ describe('ThemeService', () => {
     localStorage.setItem('margen.preferences.v1', JSON.stringify({ accent: 'amber' }));
     const service = TestBed.inject(ThemeService);
 
-    await service.restoreTheme();
+    await service.restorePreferences();
 
     expect(service.theme()).toBe('light');
     expect(service.accent()).toBe('amber');
-    expect(preferences.put).toHaveBeenCalledExactlyOnceWith({ id: 'accent', value: 'amber' });
+    expect(preferences.bulkPut).toHaveBeenCalledExactlyOnceWith([{ id: 'accent', value: 'amber' }]);
   });
 
-  it('prefers the accent already saved in IndexedDB', async () => {
+  it('applies both IndexedDB values only after the transaction completes', async () => {
+    const legacy = JSON.stringify({ theme: 'forest', accent: 'amber' });
+    localStorage.setItem('margen.preferences.v1', legacy);
     preferences.bulkGet.mockResolvedValue([
       { id: 'theme', value: 'light' },
       { id: 'accent', value: 'violet' },
     ]);
-    localStorage.setItem('margen.preferences.v1', JSON.stringify({ accent: 'amber' }));
+    const service = TestBed.inject(ThemeService);
+    const beforeCommit = vi.fn();
+    transaction.mockImplementationOnce(async (_mode, _table, work) => {
+      const restored = await work();
+      beforeCommit(service.theme(), service.accent(), localStorage.getItem('margen.preferences.v1'));
+      return restored;
+    });
+
+    await service.restorePreferences();
+    TestBed.flushEffects();
+
+    expect(beforeCommit).toHaveBeenCalledExactlyOnceWith('forest', 'amber', legacy);
+    expect(service.theme()).toBe('light');
+    expect(service.accent()).toBe('violet');
+    expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(document.documentElement.dataset['accent']).toBe('violet');
+    expect(preferences.bulkPut).not.toHaveBeenCalled();
+    expect(localStorage.getItem('margen.preferences.v1')).toBeNull();
+  });
+
+  it('keeps both initial values and the legacy copy if the transaction aborts', async () => {
+    const legacy = JSON.stringify({ theme: 'forest', accent: 'sky' });
+    localStorage.setItem('margen.preferences.v1', legacy);
+    preferences.bulkGet.mockResolvedValue([
+      { id: 'theme', value: 'light' },
+      { id: 'accent', value: 'invalid' },
+    ]);
+    transaction.mockImplementationOnce(async (_mode, _table, work) => {
+      await work();
+      throw new Error('Transaction aborted');
+    });
     const service = TestBed.inject(ThemeService);
 
-    await service.restoreTheme();
+    await service.restorePreferences();
+    TestBed.flushEffects();
 
-    expect(service.accent()).toBe('violet');
-    expect(preferences.put).not.toHaveBeenCalled();
+    expect(preferences.bulkPut).toHaveBeenCalledExactlyOnceWith([{ id: 'accent', value: 'sky' }]);
+    expect(service.theme()).toBe('forest');
+    expect(service.accent()).toBe('sky');
+    expect(document.documentElement.dataset['theme']).toBe('forest');
+    expect(document.documentElement.dataset['accent']).toBe('sky');
+    expect(localStorage.getItem('margen.preferences.v1')).toBe(legacy);
   });
 
   it('ignores invalid persisted values safely', () => {
