@@ -148,7 +148,8 @@
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    /* Recorta el desbordamiento horizontal sin crear un contenedor de scroll. */
+    overflow-x: clip;
   }
 
   * {
