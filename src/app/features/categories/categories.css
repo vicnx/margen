@@ -26,3 +26,20 @@
   outline-offset: 2px;
 }
 
+.icon-option {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-surface-elevated);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.icon-option-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+

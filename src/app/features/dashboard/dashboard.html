@@ -26,7 +26,7 @@
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         @for (category of categories(); track category.id) {
           <app-card [interactive]="true">
-            <h3 class="font-semibold text-[var(--text-primary)]">{{ category.name }}</h3>
+            <div class="flex items-center gap-2"><span class="text-xl" aria-hidden="true">{{ category.icon ?? '🍽️' }}</span><h3 class="font-semibold text-[var(--text-primary)]">{{ category.name }}</h3></div>
             <p class="mt-2 text-sm text-[var(--text-secondary)]">
               @if (category.type === 'monetary') {
                 @if (category.limitMinorUnits === 0) { Sin límite } @else { Límite: {{ category.limitMinorUnits / 100 | number:'1.2-2' }} € }

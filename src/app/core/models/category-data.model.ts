@@ -7,6 +7,7 @@ interface CategoryBase {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly archived: boolean;
+  readonly icon?: string;
 }
 
 export interface MonetaryCategory extends CategoryBase {

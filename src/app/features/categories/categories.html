@@ -18,6 +18,14 @@
         <label class="field-label">Nombre
           <input name="name" [(ngModel)]="name" maxlength="80" required class="field-input" placeholder="Ej. Cafés" />
         </label>
+        <fieldset class="field-label sm:col-span-2">
+          <legend>Icono</legend>
+          <div class="flex flex-wrap gap-2">
+            @for (option of iconOptions; track option) {
+              <button type="button" class="icon-option" [class.icon-option-selected]="icon === option" [attr.aria-label]="'Elegir icono ' + option" [attr.aria-pressed]="icon === option" (click)="icon = option">{{ option }}</button>
+            }
+          </div>
+        </fieldset>
         <label class="field-label">Periodo
           <select name="period" [(ngModel)]="period" class="field-input">
             <option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option>
@@ -52,7 +60,7 @@
         @for (category of categories(); track category.id) {
           <app-card>
             <div class="flex items-start gap-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"><svg lucideLayers [size]="19"></svg></span>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-xl" aria-hidden="true">{{ category.icon ?? '🍽️' }}</span>
               <div class="min-w-0 flex-1">
                 <h3 class="font-semibold text-[var(--text-primary)]">{{ category.name }}</h3>
                 <p class="mt-1 text-sm text-[var(--text-secondary)]">{{ formatLimit(category) }} · {{ periodLabels[category.period] }}</p>

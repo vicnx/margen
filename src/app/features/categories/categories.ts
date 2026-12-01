@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucidePlus, LucideLayers, LucidePencil, LucideArchive } from '@lucide/angular';
+import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
 
 import { Category, CategoryDefinition } from '../../core/models/category-data.model';
 import { PERIOD_LABELS, PeriodType } from '../../core/models/category.model';
@@ -11,7 +11,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 @Component({
   selector: 'app-categories',
-  imports: [FormsModule, PageHeader, Card, Button, LucidePlus, LucideLayers, LucidePencil, LucideArchive],
+  imports: [FormsModule, PageHeader, Card, Button, LucidePlus, LucidePencil, LucideArchive],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
@@ -24,6 +24,7 @@ export class Categories implements OnInit {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly periodLabels = PERIOD_LABELS;
+  protected readonly iconOptions = ['🍽️', '🚬', '🛒', '🏠', '🚗', '☕', '💊', '🎮', '✈️', '🐾'] as const;
   protected editingId: string | null = null;
 
   protected type: 'monetary' | 'quantity' = 'monetary';
@@ -31,6 +32,7 @@ export class Categories implements OnInit {
   protected period: PeriodType = 'monthly';
   protected limit = '';
   protected unit = '';
+  protected icon: string = this.iconOptions[0];
 
   async ngOnInit(): Promise<void> {
     await this.loadCategories();
@@ -50,8 +52,8 @@ export class Categories implements OnInit {
     }
 
     const definition: CategoryDefinition = this.type === 'monetary'
-      ? { name: this.name, type: 'monetary', period: this.period, currency: 'EUR', limitMinorUnits: Math.round(parsedLimit * 100) }
-      : { name: this.name, type: 'quantity', period: this.period, unit: this.unit, limit: parsedLimit };
+      ? { name: this.name, type: 'monetary', period: this.period, currency: 'EUR', limitMinorUnits: Math.round(parsedLimit * 100), icon: this.icon }
+      : { name: this.name, type: 'quantity', period: this.period, unit: this.unit, limit: parsedLimit, icon: this.icon };
 
     this.saving.set(true);
     try {
@@ -80,6 +82,7 @@ export class Categories implements OnInit {
       ? String(category.limitMinorUnits / 100)
       : String(category.limit);
     this.unit = category.type === 'quantity' ? category.unit : '';
+    this.icon = category.icon ?? this.iconOptions[0];
     this.error.set('');
     this.success.set('');
     globalThis.scrollTo({ top: 0, behavior: 'smooth' });
@@ -116,6 +119,7 @@ export class Categories implements OnInit {
     this.unit = '';
     this.type = 'monetary';
     this.period = 'monthly';
+    this.icon = this.iconOptions[0];
   }
 
   private async loadCategories(): Promise<void> {
