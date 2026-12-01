@@ -32,7 +32,8 @@
           </select>
         </label>
         <label class="field-label">@if (type === 'monetary') { Límite ({{ currency === 'EUR' ? '€' : currency }}) } @else { Límite de consumo }
-          <input name="limit" [(ngModel)]="limit" type="number" min="0" step="any" required class="field-input" placeholder="0" />
+          <input name="limit" [(ngModel)]="limit" type="number" inputmode="decimal" min="0"
+            [step]="type === 'monetary' ? '0.01' : 'any'" required class="field-input" placeholder="0" />
         </label>
         @if (type === 'quantity') {
           <label class="field-label sm:col-span-2">Unidad

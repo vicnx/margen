@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Entry, EntryDraft } from '../models/entry.model';
 import { getEntryDay } from '../utils/entry-history';
 import { createId } from '../utils/id';
+import { toMinorUnits } from '../utils/money';
 import { getPeriodKey } from '../utils/period';
 import { MargenDatabase } from './margen-database';
 
@@ -106,14 +107,7 @@ function readAmount(amount: number | null, monetary: boolean): number {
   if (amount === null || !Number.isFinite(amount) || amount <= 0) {
     throw new Error(monetary ? 'Indica un importe positivo.' : 'Indica una cantidad positiva.');
   }
-  if (monetary) {
-    const cents = Math.round(amount * 100);
-    if (!Number.isSafeInteger(cents) || cents / 100 !== amount) {
-      throw new Error('Indica un importe válido con un máximo de dos decimales.');
-    }
-    return cents;
-  }
-  return amount;
+  return monetary ? toMinorUnits(amount) : amount;
 }
 
 function validateEntry(entry: Entry): void {

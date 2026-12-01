@@ -6,6 +6,7 @@ import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
 import { Category, CategoryDefinition } from '../../core/models/category-data.model';
 import { CategoryType, PERIOD_LABELS, PeriodType } from '../../core/models/category.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
+import { toMinorUnits } from '../../core/utils/money';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
@@ -52,13 +53,13 @@ export class Categories implements OnInit {
       return;
     }
 
-    const common = { name: this.name, period: this.period, icon: this.icon };
-    const definition: CategoryDefinition = this.type === 'monetary'
-      ? { ...common, type: 'monetary', currency: this.currency, limitMinorUnits: Math.round(limit * 100) }
-      : { ...common, type: 'quantity', unit: this.unit, limit };
-
     this.saving.set(true);
     try {
+      const common = { name: this.name, period: this.period, icon: this.icon };
+      const definition: CategoryDefinition = this.type === 'monetary'
+        ? { ...common, type: 'monetary', currency: this.currency, limitMinorUnits: toMinorUnits(limit) }
+        : { ...common, type: 'quantity', unit: this.unit, limit };
+
       if (this.editingId) {
         await this.categoryData.update(this.editingId, definition);
         this.success.set('Categoría actualizada.');

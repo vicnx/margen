@@ -22,6 +22,7 @@ Los datos de negocio y las preferencias visuales se guardan en IndexedDB mediant
 
 - Identificador UUID, referencia de categoría, nombre de categoría al registrar, tipo, cantidad y límite vigente como snapshot.
 - Los importes monetarios se guardan en céntimos enteros; las cantidades conservan decimales cuando la unidad los requiere.
+- Los límites y los importes monetarios admiten hasta dos decimales. El límite admite cero para indicar que la categoría no tiene límite. El importe de un registro debe ser mayor que cero.
 - `occurredAt` guarda el instante ISO 8601 en UTC. `timeZone` y `periodKey` guardan la zona y el periodo local al registrar.
 - `createdAt` guarda el instante de alta en UTC y se conserva al corregir. Dentro de cada día, el detalle de categoría muestra la hora de alta del registro y ordena del último añadido al primero. Si el día de alta difiere del día asociado al registro, muestra también su fecha. Para registros antiguos sin `createdAt` usa `occurredAt` como referencia.
 - Las claves de periodo son `YYYY-MM-DD` para diario, `YYYY-Www` para semana ISO (lunes como primer día) y `YYYY-MM` para mensual.
