@@ -22,6 +22,10 @@ export interface ThemePreferences {
   readonly accent: AccentId;
 }
 
+export type StoredThemePreference =
+  | { readonly id: 'theme'; readonly value: ThemeId }
+  | { readonly id: 'accent'; readonly value: AccentId };
+
 export const DEFAULT_THEME: ThemeId = 'graphite';
 export const DEFAULT_ACCENT: AccentId = 'emerald';
 

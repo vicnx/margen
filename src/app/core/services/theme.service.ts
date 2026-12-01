@@ -5,17 +5,20 @@ import {
   AccentId,
   DEFAULT_ACCENT,
   DEFAULT_THEME,
+  StoredThemePreference,
   ThemeId,
   ThemePreferences,
   isAccentId,
   isThemeId,
 } from '../models/theme.model';
+import { MargenDatabase } from './margen-database';
 
 const STORAGE_KEY = 'margen.preferences.v1';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
+  private readonly database = inject(MargenDatabase);
 
   private readonly initialPreferences = this.loadPreferences();
   private readonly themeSignal = signal<ThemeId>(this.initialPreferences.theme);
@@ -32,22 +35,52 @@ export class ThemeService {
       const root = this.document.documentElement;
       root.dataset['theme'] = currentTheme;
       root.dataset['accent'] = currentAccent;
-
-      this.savePreferences({ theme: currentTheme, accent: currentAccent });
     });
   }
 
+  async restoreTheme(): Promise<void> {
+    try {
+      await this.database.transaction('rw', this.database.preferences, async () => {
+        const [theme, accent] = await this.database.preferences.bulkGet(['theme', 'accent']);
+        if (isThemeId(theme?.value)) {
+          this.themeSignal.set(theme.value);
+        } else {
+          await this.database.preferences.put({ id: 'theme', value: this.initialPreferences.theme });
+        }
+
+        if (isAccentId(accent?.value)) {
+          this.accentSignal.set(accent.value);
+        } else {
+          await this.database.preferences.put({ id: 'accent', value: this.initialPreferences.accent });
+        }
+      });
+      this.document.defaultView?.localStorage?.removeItem(STORAGE_KEY);
+    } catch {
+      // Conserva los valores anteriores si la migración falla.
+    }
+  }
+
   setTheme(theme: ThemeId): void {
+    if (!isThemeId(theme)) return;
+
     this.themeSignal.set(theme);
+    void this.savePreferences([{ id: 'theme', value: theme }]);
   }
 
   setAccent(accent: AccentId): void {
+    if (!isAccentId(accent)) return;
+
     this.accentSignal.set(accent);
+    void this.savePreferences([{ id: 'accent', value: accent }]);
   }
 
   resetDefaults(): void {
     this.themeSignal.set(DEFAULT_THEME);
     this.accentSignal.set(DEFAULT_ACCENT);
+    void this.savePreferences([
+      { id: 'theme', value: DEFAULT_THEME },
+      { id: 'accent', value: DEFAULT_ACCENT },
+    ]);
   }
 
   private loadPreferences(): ThemePreferences {
@@ -72,14 +105,13 @@ export class ThemeService {
     }
   }
 
-  private savePreferences(preferences: ThemePreferences): void {
+  private async savePreferences(preferences: StoredThemePreference[]): Promise<void> {
     try {
-      this.document.defaultView?.localStorage?.setItem(
-        STORAGE_KEY,
-        JSON.stringify(preferences),
+      await this.database.transaction('rw', this.database.preferences, () =>
+        this.database.preferences.bulkPut(preferences),
       );
     } catch {
-      // Ignora fallos de cuota o modo privado sin bloquear la interfaz.
+      // La selección sigue activa durante la sesión.
     }
   }
 }

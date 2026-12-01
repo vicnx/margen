@@ -2,14 +2,14 @@
 
 ## Persistencia actual
 
-Los datos de negocio se guardan en IndexedDB mediante Dexie (`margen`, versión 1). El almacenamiento es local a este navegador y no está cifrado.
+Los datos de negocio y las preferencias visuales se guardan en IndexedDB mediante Dexie (`margen`, versión 2). El almacenamiento es local a este navegador y no está cifrado.
 
-### Preferencias visuales (`localStorage`)
+### Preferencias visuales
 
 - `ThemeId`: `'graphite' | 'light' | 'midnight' | 'forest'` (predeterminado: `'graphite'`).
 - `AccentId`: identificador del color de acento elegido por el usuario (por ejemplo `'emerald' | 'sky' | 'amber' | 'rose' | 'violet'`).
-- Clave de almacenamiento: `margen.preferences.v1`.
-- No se duplica esta preferencia en IndexedDB ni hay tabla de ajustes de negocio hasta que exista una preferencia persistente que la necesite.
+- El tema y el acento se guardan en la tabla `preferences` con los identificadores `theme` y `accent`. Cada fila guarda la opción elegida en `value`.
+- Al iniciar, se recupera cada preferencia de IndexedDB. Si falta o es inválida, se recupera de la antigua clave `margen.preferences.v1` de `localStorage` o se usa el valor predeterminado. La clave antigua se elimina después de confirmar la transacción.
 
 ### Categorías (`Category`)
 

@@ -29,6 +29,6 @@ src/app/
 ## Decisiones técnicas clave
 
 1. **Angular 21 LTS frente a v22**: Se elige Angular 21 LTS (`v21-lts`) porque es compatible con Node.js 22 LTS y con el ecosistema actual de `@lucide/angular` y Tailwind CSS 4 sin conflictos de dependencias en `npm ci`.
-2. **Solo frontend**: No existe backend, SSR ni autenticación. Las preferencias visuales se guardan en `localStorage` y los datos de negocio en IndexedDB mediante Dexie. Ninguno de estos almacenamientos está cifrado.
+2. **Solo frontend**: No existe backend, SSR ni autenticación. El tema, el color de acento y los datos de negocio se guardan en IndexedDB mediante Dexie. El almacenamiento no está cifrado.
 3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Así se evitan clases condicionales repartidas por todos los componentes.
 
