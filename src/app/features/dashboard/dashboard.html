@@ -1,0 +1,183 @@
+<div class="space-y-8">
+  <app-page-header
+    title="Dashboard"
+    subtitle="Controla lo que gastas. Controla lo que consumes. Conoce siempre tu margen."
+  >
+    <div actions class="flex items-center gap-2">
+      <app-button variant="secondary" size="sm" (click)="navigateTo('/categories')">
+        <svg lucideLayers [size]="15"></svg>
+        <span>Categorías</span>
+      </app-button>
+      <app-button variant="primary" size="sm" (click)="navigateTo('/settings')">
+        <span>Apariencia</span>
+        <svg lucideArrowRight [size]="15"></svg>
+      </app-button>
+    </div>
+  </app-page-header>
+
+  <!-- Resumen rápido -->
+  <section aria-label="Resumen de margen" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <app-card padding="sm">
+      <p class="text-xs font-medium tracking-wide text-[var(--text-muted)] uppercase">
+        Categorías activas
+      </p>
+      <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
+        {{ summary().total }}
+      </p>
+      <p class="mt-1 text-xs text-[var(--text-secondary)]">
+        2 presupuestos · 1 contador
+      </p>
+    </app-card>
+
+    <app-card padding="sm">
+      <p class="text-xs font-medium tracking-wide text-[var(--text-muted)] uppercase">
+        Estado de límites
+      </p>
+      <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
+        {{ summary().normal }} en margen
+      </p>
+      <p class="mt-1 text-xs text-[var(--text-secondary)]">
+        {{ summary().exceeded }} excedido · {{ summary().warning }} en aviso
+      </p>
+    </app-card>
+
+    <app-card padding="sm">
+      <p class="text-xs font-medium tracking-wide text-[var(--text-muted)] uppercase">
+        Entorno actual
+      </p>
+      <p class="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+        Fase 1
+      </p>
+      <p class="mt-1 text-xs text-[var(--text-secondary)]">
+        Vista demostrativa sin persistencia
+      </p>
+    </app-card>
+  </section>
+
+  <!-- Tarjetas de categorías -->
+  <section aria-label="Límites y consumos" class="space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">Tus márgenes</h2>
+      <span class="text-xs text-[var(--text-muted)]">Datos de demostración</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      @for (item of items; track item.category.id) {
+        @let cat = item.category;
+        @let metrics = item.metrics;
+        @let numberFormat = cat.type === 'monetary' ? '1.2-2' : '1.0-0';
+
+        <app-card [interactive]="true">
+          <div class="flex h-full flex-col justify-between gap-5">
+            <!-- Cabecera de categoría -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-3">
+                <span
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--accent)]"
+                  aria-hidden="true"
+                >
+                  <svg [lucideIcon]="item.icon" [size]="19" [strokeWidth]="1.9"></svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="truncate text-base font-semibold text-[var(--text-primary)]">
+                    {{ cat.name }}
+                  </h3>
+                  <p class="whitespace-nowrap text-xs text-[var(--text-muted)]">
+                    Periodo {{ periodLabels[cat.period].toLowerCase() }}
+                  </p>
+                </div>
+              </div>
+
+              <span
+                class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                [style]="statusBadgeStyle(metrics.status)"
+              >
+                {{ statusLabels[metrics.status] }}
+              </span>
+            </div>
+
+            <!-- Cifras destacadas -->
+            <div class="space-y-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
+                  {{ cat.consumed | number: numberFormat }} {{ cat.unit }}
+                </p>
+                <p class="text-xs tabular-nums text-[var(--text-secondary)]">
+                  de {{ cat.limit | number: (cat.type === 'monetary' ? '1.0-2' : '1.0-0') }}
+                  {{ cat.unit }}
+                </p>
+              </div>
+
+              <app-progress-bar
+                [percentage]="metrics.percentage"
+                [status]="metrics.status"
+                [ariaLabel]="'Consumo de ' + cat.name"
+              />
+            </div>
+
+            <!-- Pie de estado restante o exceso -->
+            <div class="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+              <span class="font-medium tabular-nums text-[var(--text-secondary)]">
+                {{ metrics.percentage | number: '1.0-1' }} % consumido
+              </span>
+
+              @if (metrics.remaining > 0) {
+                <span class="tabular-nums text-[var(--text-primary)]">
+                  Quedan {{ metrics.remaining | number: numberFormat }} {{ cat.unit }}
+                </span>
+              } @else if (metrics.remaining === 0) {
+                <span class="font-medium" [style.color]="'var(--status-exceeded-text)'">
+                  Límite alcanzado
+                </span>
+              } @else {
+                <span class="font-medium tabular-nums" [style.color]="'var(--status-exceeded-text)'">
+                  Excedido en {{ abs(metrics.remaining) | number: numberFormat }} {{ cat.unit }}
+                </span>
+              }
+            </div>
+          </div>
+        </app-card>
+      }
+    </div>
+  </section>
+
+  <!-- Accesos preparados para siguientes fases -->
+  <section aria-label="Accesos rápidos" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <app-card [elevated]="true" [interactive]="true">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <svg lucideLayers [size]="17" class="text-[var(--accent)]"></svg>
+            <span>Gestión de categorías</span>
+          </div>
+          <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+            Configuración de presupuestos monetarios, contadores y periodos (Fase 3).
+          </p>
+        </div>
+        <app-button variant="ghost" size="sm" (click)="navigateTo('/categories')">
+          <span>Abrir</span>
+          <svg lucideArrowRight [size]="15"></svg>
+        </app-button>
+      </div>
+    </app-card>
+
+    <app-card [elevated]="true" [interactive]="true">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <svg lucideClock [size]="17" class="text-[var(--accent)]"></svg>
+            <span>Historial de registros</span>
+          </div>
+          <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+            Consulta de movimientos y periodos pasados sin alterar límites históricos (Fase 5).
+          </p>
+        </div>
+        <app-button variant="ghost" size="sm" (click)="navigateTo('/history')">
+          <span>Abrir</span>
+          <svg lucideArrowRight [size]="15"></svg>
+        </app-button>
+      </div>
+    </app-card>
+  </section>
+</div>
+

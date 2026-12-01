@@ -1,0 +1,153 @@
+<div class="space-y-8">
+  <app-page-header
+    title="Ajustes"
+    subtitle="Personaliza el tema y el color de acento. Tus preferencias se guardan automáticamente en este navegador."
+  >
+    <div actions>
+      <app-button variant="ghost" size="sm" (click)="resetPreferences()">
+        <svg lucideRotateCcw [size]="15"></svg>
+        <span>Restablecer</span>
+      </app-button>
+    </div>
+  </app-page-header>
+
+  <!-- Selector de tema -->
+  <section aria-labelledby="themes-heading" class="space-y-4">
+    <div class="flex items-center gap-2">
+      <svg lucidePalette [size]="18" class="text-[var(--accent)]"></svg>
+      <h2 id="themes-heading" class="text-base font-semibold text-[var(--text-primary)]">
+        Tema visual
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      @for (option of themes; track option.id) {
+        @let isSelected = themeService.theme() === option.id;
+
+        <button
+          type="button"
+          [attr.aria-pressed]="isSelected"
+          (click)="selectTheme(option.id)"
+          [class]="
+            isSelected
+              ? 'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-left transition-all duration-150'
+              : 'group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left transition-all duration-150 hover:border-[var(--border-strong)]'
+          "
+        >
+          <div class="flex min-w-0 items-center gap-3.5">
+            <!-- Mini muestra del tema -->
+            <div
+              class="flex h-12 w-16 shrink-0 flex-col justify-between rounded-xl border border-white/10 p-2"
+              [style.background-color]="option.previewBg"
+              aria-hidden="true"
+            >
+              <span
+                class="h-2 w-8 rounded-full opacity-85"
+                [style.background-color]="option.previewText"
+              ></span>
+              <span
+                class="h-3 w-full rounded-md"
+                [style.background-color]="option.previewSurface"
+              ></span>
+            </div>
+
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-semibold text-[var(--text-primary)]">
+                  {{ option.label }}
+                </span>
+                @if (option.id === 'graphite') {
+                  <span class="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                    Predeterminado
+                  </span>
+                }
+              </div>
+              <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+                {{ option.description }}
+              </p>
+            </div>
+          </div>
+
+          <span
+            [class]="
+              isSelected
+                ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--accent-solid)] text-[var(--accent-contrast)] transition-colors'
+                : 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent text-transparent transition-colors'
+            "
+            aria-hidden="true"
+          >
+            <svg lucideCheck [size]="14" [strokeWidth]="2.5"></svg>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Selector de color de acento -->
+  <section aria-labelledby="accents-heading" class="space-y-4">
+    <div class="flex items-center gap-2">
+      <svg lucideSparkles [size]="18" class="text-[var(--accent)]"></svg>
+      <h2 id="accents-heading" class="text-base font-semibold text-[var(--text-primary)]">
+        Color de acento
+      </h2>
+    </div>
+
+    <app-card>
+      <p class="mb-4 text-xs text-[var(--text-secondary)]">
+        El color de acento se combina libremente con cualquier tema sin alterar los colores semánticos de estado.
+      </p>
+
+      <div class="flex flex-wrap gap-3">
+        @for (accent of accents; track accent.id) {
+          @let isSelected = themeService.accent() === accent.id;
+
+          <button
+            type="button"
+            [attr.aria-pressed]="isSelected"
+            (click)="selectAccent(accent.id)"
+            [class]="
+              isSelected
+                ? 'inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all duration-150'
+                : 'inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-all duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+            "
+          >
+            <span
+              class="h-3.5 w-3.5 shrink-0 rounded-full"
+              [style.background-color]="accent.swatch"
+              aria-hidden="true"
+            ></span>
+            <span>{{ accent.label }}</span>
+            @if (isSelected) {
+              <svg lucideCheck [size]="14" class="shrink-0 text-[var(--accent)]"></svg>
+            }
+          </button>
+        }
+      </div>
+    </app-card>
+  </section>
+
+  <!-- Vista previa de estados semánticos -->
+  <section aria-labelledby="states-heading" class="space-y-4">
+    <h2 id="states-heading" class="text-base font-semibold text-[var(--text-primary)]">
+      Coherencia de estados
+    </h2>
+
+    <app-card>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+        @for (preview of statusPreviews; track preview.status) {
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[var(--text-primary)]">{{ preview.label }}</span>
+              <span class="tabular-nums text-[var(--text-muted)]">{{ preview.range }}</span>
+            </div>
+            <app-progress-bar
+              [percentage]="preview.percentage"
+              [status]="preview.status"
+              [ariaLabel]="'Ejemplo estado ' + preview.label"
+            />
+          </div>
+        }
+      </div>
+    </app-card>
+  </section>
+</div>

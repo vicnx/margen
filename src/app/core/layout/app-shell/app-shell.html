@@ -1,0 +1,101 @@
+<div class="flex min-h-screen flex-col bg-[var(--bg-app)] text-[var(--text-primary)] md:flex-row">
+  <!-- Barra superior móvil -->
+  <header
+    class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-sm md:hidden"
+  >
+    <a routerLink="/dashboard" class="flex items-center gap-2.5">
+      <span
+        class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-solid)] text-[var(--accent-contrast)]"
+        aria-hidden="true"
+      >
+        <svg lucideGauge [size]="18" [strokeWidth]="2.1"></svg>
+      </span>
+      <span class="text-base font-semibold tracking-tight">MARGEN</span>
+    </a>
+
+    <a
+      routerLink="/settings"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]"
+      aria-label="Tema actual y ajustes de apariencia"
+    >
+      <svg lucidePalette [size]="14" class="text-[var(--accent)]"></svg>
+      <span>{{ activeThemeLabel() }}</span>
+    </a>
+  </header>
+
+  <!-- Barra lateral escritorio -->
+  <aside
+    class="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:justify-between md:border-r md:border-[var(--border-subtle)] md:bg-[var(--bg-surface)] md:px-4 md:py-6"
+  >
+    <div class="space-y-8">
+      <a routerLink="/dashboard" class="flex items-center gap-3 px-2">
+        <span
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-solid)] text-[var(--accent-contrast)]"
+          aria-hidden="true"
+        >
+          <svg lucideGauge [size]="20" [strokeWidth]="2.1"></svg>
+        </span>
+        <div>
+          <span class="block text-base font-semibold tracking-tight text-[var(--text-primary)]">
+            MARGEN
+          </span>
+          <span class="block text-xs text-[var(--text-muted)]">Control de gasto y consumo</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navegación principal" class="space-y-1">
+        @for (item of navItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="bg-[var(--accent-soft)] !text-[var(--accent)] font-medium"
+            [routerLinkActiveOptions]="{ exact: false }"
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+          >
+            <svg [lucideIcon]="item.icon" [size]="18" [strokeWidth]="1.9" class="shrink-0"></svg>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    </div>
+
+    <a
+      routerLink="/settings"
+      class="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3.5 py-3 text-xs transition-colors duration-150 hover:border-[var(--border-strong)]"
+    >
+      <div class="space-y-0.5">
+        <span class="block text-[var(--text-muted)]">Tema activo</span>
+        <span class="block font-medium text-[var(--text-primary)]">{{ activeThemeLabel() }}</span>
+      </div>
+      <span
+        class="h-3.5 w-3.5 rounded-full border border-white/20"
+        [style.background-color]="'var(--accent)'"
+        aria-hidden="true"
+      ></span>
+    </a>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="min-w-0 flex-1 px-4 pt-6 pb-24 sm:px-8 sm:pt-8 md:pb-10">
+    <div class="mx-auto w-full max-w-5xl">
+      <ng-content />
+    </div>
+  </main>
+
+  <!-- Navegación inferior móvil -->
+  <nav
+    aria-label="Navegación inferior"
+    class="fixed right-0 bottom-0 left-0 z-20 grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
+  >
+    @for (item of navItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="!text-[var(--accent)] font-medium"
+        class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[11px] text-[var(--text-secondary)] transition-colors duration-150"
+      >
+        <svg [lucideIcon]="item.icon" [size]="19" [strokeWidth]="1.9" class="shrink-0"></svg>
+        <span class="truncate">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</div>
+
