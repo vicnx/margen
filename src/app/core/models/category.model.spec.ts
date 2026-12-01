@@ -37,5 +37,13 @@ describe('evaluateCategoryLimit', () => {
     expect(over.clampedPercentage).toBe(100);
     expect(over.remaining).toBeCloseTo(-12.5);
   });
+
+  it('uses the correct thresholds when adding decimal quantities', () => {
+    const category = { ...baseCategory, type: 'quantity', limit: 1 } as const;
+    expect(evaluateCategoryLimit({ ...category, consumed: 0.1 + 0.7 }).status).toBe('warning');
+    const atLimit = evaluateCategoryLimit({ ...category, consumed: 0.1 + 0.7 + 0.2 });
+    expect(atLimit.status).toBe('exceeded');
+    expect(atLimit.remaining).toBe(0);
+  });
 });
 

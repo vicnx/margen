@@ -63,8 +63,17 @@ export function evaluateCategoryLimit(category: CategoryLimitPreview): CategoryL
     };
   }
 
-  const percentage = (category.consumed / category.limit) * 100;
-  const remaining = category.limit - category.consumed;
+  const rawPercentage = (category.consumed / category.limit) * 100;
+  let percentage = rawPercentage;
+  let remaining = category.limit - category.consumed;
+  if (category.type === 'quantity') {
+    // Corrige el error de coma flotante al sumar cantidades como 0,1 + 0,7.
+    if (Math.abs(rawPercentage - 80) <= 80 * Number.EPSILON) percentage = 80;
+    if (Math.abs(rawPercentage - 100) <= 100 * Number.EPSILON) {
+      percentage = 100;
+      remaining = 0;
+    }
+  }
 
   let status: LimitStatus = 'normal';
   if (percentage >= 100) {

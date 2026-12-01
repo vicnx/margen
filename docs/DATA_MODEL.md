@@ -25,7 +25,7 @@ Los datos de negocio y las preferencias visuales se guardan en IndexedDB mediant
 - `occurredAt` guarda el instante ISO 8601 en UTC. `timeZone` y `periodKey` guardan la zona y el periodo local al registrar.
 - Las claves de periodo son `YYYY-MM-DD` para diario, `YYYY-Www` para semana ISO (lunes como primer día) y `YYYY-MM` para mensual.
 
-Los snapshots hacen que renombrar o cambiar límites en una categoría no reescriba el contexto de los registros anteriores. Los periodos se asignarán usando la zona horaria del navegador al crear el registro.
+Los snapshots hacen que renombrar o cambiar límites en una categoría no reescriba el contexto de los registros anteriores. Un límite guardado de cero representa una categoría sin límite. Los periodos se asignan usando la zona horaria del navegador. Si se corrige la fecha, se recalcula la clave con la frecuencia original y la zona horaria del navegador en el momento de la corrección. Si se mantiene la fecha, se conservan el instante, la zona y la clave.
 
-El dashboard muestra las categorías activas persistidas. El consumo y el estado del margen se conectarán al implementar el registro y sus cálculos por periodo.
+El panel calcula el consumo de las categorías activas con su frecuencia y límite actuales. Si cambia la frecuencia, el panel reagrupa por fecha local sin modificar las claves guardadas. Los totales suman registros del mismo tipo y moneda o unidad. El listado de corrección mantiene accesibles los registros de categorías archivadas.
 

@@ -22,7 +22,8 @@ src/app/
 └── features/
     ├── dashboard/   # Vista principal con categorías activas y resumen de margen
     ├── categories/  # Gestión de categorías persistidas
-    ├── history/     # Vista preparatoria de historial (implementación en Fase 5)
+    ├── entries/     # Formulario de alta y corrección de gastos y consumos
+    ├── history/     # Listado de registros para consulta y corrección
     └── settings/    # Selector de tema, acento, vista previa y créditos
 ```
 

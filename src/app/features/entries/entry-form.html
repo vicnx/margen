@@ -1,0 +1,39 @@
+@let entryTarget = target();
+@let monetary = entryTarget.type === 'monetary';
+<form (ngSubmit)="save()" class="space-y-4">
+  <h3 class="font-semibold text-[var(--text-primary)]">
+    @if ('categoryId' in entryTarget) {
+      Corregir registro de {{ entryTarget.categoryNameSnapshot }}
+    } @else {
+      {{ monetary ? 'Añadir gasto' : 'Añadir consumo' }} a {{ entryTarget.name }}
+    }
+  </h3>
+  <fieldset [disabled]="saving()" class="grid min-w-0 gap-4 sm:grid-cols-2">
+    <label class="field-label">
+      @if (entryTarget.type === 'monetary') {
+        Importe ({{ entryTarget.currency }})
+      } @else {
+        Cantidad ({{ entryTarget.unit }})
+      }
+      <input #amountField name="amount" type="number" inputmode="decimal" min="0"
+        [step]="monetary ? '0.01' : 'any'" required [(ngModel)]="amount" class="field-input" />
+    </label>
+    <label class="field-label min-w-0">
+      Fecha
+      <input name="date" type="date" required [(ngModel)]="date" class="field-input min-w-0" />
+    </label>
+    <label class="field-label sm:col-span-2">
+      Nota (opcional)
+      <textarea name="note" rows="2" maxlength="500" [(ngModel)]="note" class="field-input"></textarea>
+    </label>
+  </fieldset>
+  @if (error()) {
+    <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
+  }
+  <div class="flex flex-wrap gap-2">
+    <app-button type="submit" variant="primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar registro' }}
+    </app-button>
+    <app-button [disabled]="saving()" (click)="cancelled.emit()">Cancelar</app-button>
+  </div>
+</form>

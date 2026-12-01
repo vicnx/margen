@@ -17,30 +17,77 @@
 
   <section aria-label="Categorías" class="space-y-4">
     <h2 class="text-base font-semibold text-[var(--text-primary)]">Tus categorías</h2>
-    @if (categories().length === 0) {
+    <p role="status" class="text-sm text-[var(--accent)]" [class.sr-only]="!success()">{{ success() }}</p>
+    @if (error()) {
+      <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
+      <app-button size="sm" (click)="load()">Reintentar</app-button>
+    } @else if (loading()) {
+      <p class="text-sm text-[var(--text-secondary)]">Cargando categorías y registros…</p>
+    } @else if (items().length === 0) {
       <app-card>
         <p class="text-sm text-[var(--text-secondary)]">Crea tu primera categoría para empezar a controlar tus gastos o consumos.</p>
         <div class="mt-4"><app-button variant="primary" size="sm" (click)="navigateTo('/categories')">Crear categoría</app-button></div>
       </app-card>
     } @else {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        @for (category of categories(); track category.id) {
-          <app-card [interactive]="true">
+        @for (item of items(); track item.category.id) {
+          @let category = item.category;
+          @let progress = item.progress;
+          @let metrics = item.metrics;
+          <app-card>
             <div class="flex items-center gap-2"><span class="text-xl" aria-hidden="true">{{ category.icon ?? '🍽️' }}</span><h3 class="font-semibold text-[var(--text-primary)]">{{ category.name }}</h3></div>
-            <p class="mt-2 text-sm text-[var(--text-secondary)]">
-              @if (category.type === 'monetary') {
-                @if (category.limitMinorUnits === 0) { Sin límite } @else { Límite: {{ category.limitMinorUnits / 100 | number:'1.2-2' }} € }
-              } @else {
-                @if (category.limit === 0) { Sin límite } @else { Límite: {{ category.limit }} {{ category.unit }} }
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">{{ activePeriodLabels[category.period] }}</p>
+            <div class="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+              <ng-template #amount let-value>
+                @if (category.type === 'monetary') {
+                  {{ value / 100 | currency: category.currency : 'symbol' : '1.2-2' }}
+                } @else {
+                  {{ value | number: '1.0-10' }} {{ category.unit }}
+                }
+              </ng-template>
+              <p>
+                <strong class="font-semibold text-[var(--text-primary)]">
+                  <ng-container *ngTemplateOutlet="amount; context: { $implicit: progress.consumed }" />
+                </strong>
+                {{ category.type === 'monetary' ? 'gastados' : 'consumidos' }}
+                @if (progress.limit > 0) {
+                  de <ng-container *ngTemplateOutlet="amount; context: { $implicit: progress.limit }" />
+                } @else {
+                  · Sin límite
+                }
+              </p>
+              @if (progress.limit > 0) {
+                <app-progress-bar [percentage]="metrics.percentage" [status]="metrics.status"
+                  [ariaLabel]="'Progreso del límite de ' + category.name" />
+                <p class="flex flex-wrap justify-between gap-x-3">
+                  <span>{{ statusLabels[metrics.status] }}</span>
+                  <span>{{ metrics.percentage | number: '1.0-2' }} %</span>
+                </p>
+                <p>
+                  @if (metrics.remaining < 0) {
+                    <ng-container *ngTemplateOutlet="amount; context: { $implicit: -metrics.remaining }" /> de exceso
+                  } @else {
+                    <ng-container *ngTemplateOutlet="amount; context: { $implicit: metrics.remaining }" /> disponibles
+                  }
+                </p>
               }
-              · {{ periodLabels[category.period] }}
-            </p>
+            </div>
+            @if (addingToId() === category.id) {
+              <div class="mt-4 border-t pt-4">
+                <app-entry-form [target]="category" (saved)="entrySaved()" (cancelled)="addingToId.set(null)" />
+              </div>
+            } @else {
+              <div class="mt-4">
+                <app-button size="sm" [disabled]="addingToId() !== null" (click)="startEntry(category)">
+                  {{ category.type === 'monetary' ? 'Añadir gasto' : 'Añadir consumo' }}
+                </app-button>
+              </div>
+            }
           </app-card>
         }
       </div>
     }
   </section>
-  <!-- Accesos preparados para siguientes fases -->
   <section aria-label="Accesos rápidos" class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <app-card [elevated]="true" [interactive]="true">
       <div class="flex items-start justify-between gap-4">
@@ -50,7 +97,7 @@
             <span>Gestión de categorías</span>
           </div>
           <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Configuración de presupuestos monetarios, contadores y periodos (Fase 3).
+            Configura presupuestos monetarios, contadores y periodos.
           </p>
         </div>
         <app-button variant="ghost" size="sm" (click)="navigateTo('/categories')">
@@ -68,7 +115,7 @@
             <span>Historial de registros</span>
           </div>
           <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Consulta de movimientos y periodos pasados sin alterar límites históricos (Fase 5).
+            Consulta y corrige tus gastos y consumos guardados.
           </p>
         </div>
         <app-button variant="ghost" size="sm" (click)="navigateTo('/history')">

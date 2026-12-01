@@ -4,7 +4,7 @@
   [attr.aria-label]="ariaLabel()"
   [attr.aria-valuemin]="0"
   [attr.aria-valuemax]="100"
-  [attr.aria-valuenow]="roundedPercentage()"
+  [attr.aria-valuenow]="clampedWidth()"
 >
   <div
     class="h-full rounded-full transition-[width,background-color] duration-300 ease-out"

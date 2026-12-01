@@ -28,3 +28,9 @@ export interface QuantityEntry extends EntryBase {
 }
 
 export type Entry = MonetaryEntry | QuantityEntry;
+
+export interface EntryDraft {
+  readonly date: string;
+  readonly amount: number | null;
+  readonly note: string;
+}

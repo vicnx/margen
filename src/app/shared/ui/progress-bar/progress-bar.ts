@@ -16,10 +16,6 @@ export class ProgressBar {
     Math.min(Math.max(this.percentage(), 0), 100),
   );
 
-  protected readonly roundedPercentage = computed(() =>
-    Math.max(0, Math.round(this.percentage())),
-  );
-
   protected readonly barColor = computed(() => {
     const colorMap: Record<LimitStatus, string> = {
       normal: 'var(--status-normal)',
