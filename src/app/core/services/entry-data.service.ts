@@ -18,6 +18,7 @@ import {
   getCalendarPeriodKey,
   getCalendarPeriodStart,
   getPeriodKey,
+  isValidTimeZone,
   shiftCalendarDate,
 } from '../utils/period';
 import { MargenDatabase } from './margen-database';
@@ -238,14 +239,5 @@ function validateEntry(entry: Entry): void {
   }
   if (!Number.isFinite(entry.limitSnapshot) || entry.limitSnapshot < 0) {
     throw new Error('El registro debe guardar un límite cuantificable válido.');
-  }
-}
-
-function isValidTimeZone(timeZone: string): boolean {
-  try {
-    new Intl.DateTimeFormat('es-ES', { timeZone });
-    return true;
-  } catch {
-    return false;
   }
 }

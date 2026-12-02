@@ -1,0 +1,121 @@
+<app-card>
+  <section class="space-y-4" aria-labelledby="backup-heading">
+    <div>
+      <h2
+        #backupHeading
+        id="backup-heading"
+        tabindex="-1"
+        class="text-base font-semibold text-[var(--text-primary)]"
+      >
+        Copias de seguridad
+      </h2>
+      <p class="mt-1 text-sm text-[var(--text-secondary)]">
+        Guarda tus categorías, registros y preferencias en un archivo JSON.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <app-button
+        size="sm"
+        variant="primary"
+        [disabled]="busy()"
+        [focusableWhenDisabled]="true"
+        (click)="exportBackup()"
+      >
+        {{ operation() === 'export' ? 'Preparando copia…' : 'Descargar copia' }}
+      </app-button>
+      <app-button
+        size="sm"
+        [disabled]="busy()"
+        [focusableWhenDisabled]="true"
+        (click)="backupFile.click()"
+      >
+        {{ operation() === 'read' ? 'Validando copia…' : 'Abrir copia' }}
+      </app-button>
+      <input
+        #backupFile
+        type="file"
+        accept=".json,application/json"
+        hidden
+        (change)="readBackup(backupFile)"
+      />
+      <app-confirmation-badge [notice]="notice()" />
+    </div>
+
+    @if (error(); as message) {
+      <p class="field-error" role="alert">{{ message }}</p>
+    }
+
+    @if (preview(); as selected) {
+      <section
+        class="space-y-4 border-t pt-4"
+        aria-labelledby="backup-preview-heading"
+        [attr.aria-busy]="restoring()"
+      >
+        <div>
+          <h3
+            #previewHeading
+            id="backup-preview-heading"
+            tabindex="-1"
+            class="text-sm font-semibold text-[var(--text-primary)]"
+          >
+            Copia lista para restaurar
+          </h3>
+          <p class="mt-1 text-sm break-words text-[var(--text-secondary)]">{{ selected.name }}</p>
+        </div>
+
+        <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <div>
+            <dt class="text-[var(--text-secondary)]">Fecha de la copia</dt>
+            <dd class="font-medium text-[var(--text-primary)]">
+              {{ selected.data.exportedAt | date: 'medium' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[var(--text-secondary)]">Categorías</dt>
+            <dd class="font-medium text-[var(--text-primary)]">
+              {{ selected.data.categories.length }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[var(--text-secondary)]">Registros</dt>
+            <dd class="font-medium text-[var(--text-primary)]">
+              {{ selected.data.entries.length }}
+            </dd>
+          </div>
+        </dl>
+
+        <p class="text-sm text-[var(--text-primary)]">
+          Restaurar sustituye las categorías y los registros guardados en este navegador. Puedes
+          descargar una copia de los datos actuales antes de continuar.
+        </p>
+        <label class="flex w-fit items-center gap-2 text-sm text-[var(--text-primary)]">
+          <input
+            #appearance
+            type="checkbox"
+            class="size-4 accent-[var(--accent)]"
+            [checked]="restoreAppearance()"
+            [disabled]="busy()"
+            (change)="restoreAppearance.set(appearance.checked)"
+          />
+          Restaurar también el tema y el color de acento
+        </label>
+
+        <div class="flex flex-wrap gap-2">
+          <app-button
+            size="sm"
+            variant="primary"
+            [disabled]="busy()"
+            [focusableWhenDisabled]="true"
+            (click)="restoreBackup()"
+          >
+            {{ restoring() ? 'Restaurando…' : 'Restaurar copia' }}
+          </app-button>
+          <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cancelRestore()"
+            >Cancelar</app-button
+          >
+        </div>
+      </section>
+    }
+  </section>
+</app-card>

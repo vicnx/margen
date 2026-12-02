@@ -26,6 +26,15 @@ export function getTodayKey(now = new Date()): string {
   return getPeriodKey(now, 'daily', Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
+export function isValidTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('es-ES', { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Agrupa una fecha de calendario YYYY-MM-DD sin volver a convertirla de zona horaria. */
 export function getCalendarPeriodKey(day: string, period: PeriodType): string {
   if (period === 'monthly') return day.slice(0, 7);

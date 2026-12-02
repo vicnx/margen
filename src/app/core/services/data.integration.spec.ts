@@ -3,9 +3,12 @@ import Dexie from 'dexie';
 import { IDBKeyRange, indexedDB } from 'fake-indexeddb';
 
 import { Entry, QuantityEntry } from '../models/entry.model';
+import { parseBackup } from '../utils/backup';
+import { BackupService } from './backup.service';
 import { CategoryDataService } from './category-data.service';
 import { EntryDataService } from './entry-data.service';
 import { MargenDatabase } from './margen-database';
+import { ThemeService } from './theme.service';
 
 const storedEntry: QuantityEntry = {
   id: 'legacy',
@@ -178,5 +181,83 @@ describe('MARGEN persistence', () => {
       entries.correct(saved.id, { date: '2026-02-28', amount: 2, note: '' }),
     ).rejects.toThrow(storageError);
     expect(await database.entries.get(saved.id)).toEqual(saved);
+  });
+
+  it('restores a JSON round trip and lets the user keep their local appearance', async () => {
+    const backups = TestBed.inject(BackupService);
+    const theme = TestBed.inject(ThemeService);
+    const archived = await categories.create({
+      type: 'quantity',
+      name: 'Archivada',
+      unit: 'vasos',
+      period: 'weekly',
+      limit: 6,
+    });
+    const saved = await entries.create(archived.id, {
+      date: '2026-03-01',
+      amount: 1.5,
+      note: 'Prueba',
+    });
+    await categories.archive(archived.id);
+    await database.preferences.bulkPut([
+      { id: 'theme', value: 'light' },
+      { id: 'accent', value: 'amber' },
+    ]);
+    const backup = parseBackup(JSON.stringify(await backups.createBackup()));
+
+    await categories.create({
+      type: 'quantity',
+      name: 'Posterior',
+      unit: 'vasos',
+      period: 'daily',
+      limit: 3,
+    });
+    theme.applyRestoredAppearance({ theme: 'forest', accent: 'sky' });
+    await database.preferences.bulkPut([
+      { id: 'theme', value: 'forest' },
+      { id: 'accent', value: 'sky' },
+    ]);
+    await backups.restoreBackup(backup, false);
+
+    expect(await database.categories.toArray()).toEqual(backup.categories);
+    expect(await database.entries.toArray()).toEqual([saved]);
+    expect(await database.preferences.get('theme')).toEqual({ id: 'theme', value: 'forest' });
+    expect(theme.theme()).toBe('forest');
+
+    await backups.restoreBackup(backup, true);
+    expect(await database.preferences.get('accent')).toEqual({ id: 'accent', value: 'amber' });
+    expect(theme.theme()).toBe('light');
+    expect(theme.accent()).toBe('amber');
+  });
+
+  it('keeps the previous data if a restore transaction fails after clearing the tables', async () => {
+    const backups = TestBed.inject(BackupService);
+    const category = await categories.create({
+      type: 'quantity',
+      name: 'Original',
+      unit: 'tazas',
+      period: 'daily',
+      limit: 3,
+    });
+    const original = await entries.create(category.id, { date: '2026-03-01', amount: 1, note: '' });
+    await database.preferences.put({ id: 'theme', value: 'forest' });
+    const backup = await backups.createBackup();
+    const replacement = { ...original, amount: 2 };
+
+    await expect(
+      backups.restoreBackup(
+        {
+          ...backup,
+          entries: [replacement, replacement],
+          preferences: { theme: 'light', accent: 'rose' },
+        },
+        true,
+      ),
+    ).rejects.toThrow();
+
+    expect(backups.restoring()).toBe(false);
+    expect(await database.categories.toArray()).toEqual([category]);
+    expect(await database.entries.toArray()).toEqual([original]);
+    expect(await database.preferences.get('theme')).toEqual({ id: 'theme', value: 'forest' });
   });
 });

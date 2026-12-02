@@ -10,6 +10,7 @@ import {
   THEME_OPTIONS,
   ThemeId,
 } from '../../core/models/theme.model';
+import { BackupService } from '../../core/services/backup.service';
 import { MargenDatabase } from '../../core/services/margen-database';
 import { ThemeService } from '../../core/services/theme.service';
 import { Button } from '../../shared/ui/button/button';
@@ -18,6 +19,7 @@ import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmati
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
 import { loadDemoData } from './demo-data.loader';
+import { SettingsBackup } from './settings-backup';
 import { SettingsCredits } from './settings-credits';
 import { STATUS_PREVIEWS } from './status-previews.mock';
 
@@ -29,6 +31,7 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
     ConfirmationBadge,
     ProgressBar,
     Button,
+    SettingsBackup,
     SettingsCredits,
     LucidePalette,
     LucideSparkles,
@@ -41,6 +44,7 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
 export class Settings {
   private readonly database = inject(MargenDatabase);
   protected readonly themeService = inject(ThemeService);
+  protected readonly restoringBackup = inject(BackupService).restoring;
   protected readonly demoAvailable = loadDemoData !== null;
   protected readonly demoBusy = signal(false);
   protected readonly demoNotice = signal<ConfirmationNotice | null>(null);
@@ -65,7 +69,7 @@ export class Settings {
   }
 
   protected async changeDemoData(enabled: boolean): Promise<void> {
-    if (!loadDemoData || this.demoBusy()) return;
+    if (!loadDemoData || this.demoBusy() || this.restoringBackup()) return;
 
     this.demoBusy.set(true);
     this.demoNotice.set(null);

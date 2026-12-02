@@ -24,6 +24,7 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 - Junto al último `+1` guardado, Inicio ofrece **Deshacer** hasta que se guarda otro registro o se sale de la pantalla. La acción retira esa anotación y actualiza el total y el margen.
 - Los avisos de alta y edición de categorías aparecen en la tarjeta. El archivado se confirma en esa tarjeta y se comunica junto a la lista. Los errores de validación se muestran debajo del campo que se puede corregir.
 - En Ajustes se puede reintentar el guardado de un tema o color de acento aplicado para la sesión. Inicio y las barras del detalle de categoría usan los mismos avisos al acercarse al límite, alcanzarlo o superarlo.
+- En **Ajustes → Copias de seguridad** se puede descargar una copia JSON y abrirla en otro navegador. La restauración pide confirmación tras validar el archivo y permite elegir si también se recupera la apariencia.
 - **Nunca se bloquean registros** por superar un límite; la interfaz informa mediante tres estados visuales coherentes en todos los temas:
   - `normal`: menos del 80 % consumido.
   - `aviso`: entre el 80 % y menos del 100 % consumido.

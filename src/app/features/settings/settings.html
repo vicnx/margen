@@ -1,10 +1,15 @@
 <div class="space-y-8">
   <app-page-header
     title="Ajustes"
-    subtitle="Personaliza el tema y el color de acento. Tus preferencias se guardan automáticamente en este navegador."
+    subtitle="Personaliza la apariencia y gestiona los datos guardados en este navegador."
   >
     <div actions>
-      <app-button variant="ghost" size="sm" (click)="resetPreferences()">
+      <app-button
+        variant="ghost"
+        size="sm"
+        [disabled]="restoringBackup()"
+        (click)="resetPreferences()"
+      >
         <svg lucideRotateCcw [size]="15"></svg>
         <span>Restablecer</span>
       </app-button>
@@ -21,11 +26,14 @@
         <app-button
           size="sm"
           variant="primary"
-          [disabled]="demoBusy()"
+          [disabled]="demoBusy() || restoringBackup()"
           (click)="changeDemoData(true)"
           >Cargar Comidas y Cigarros</app-button
         >
-        <app-button size="sm" [disabled]="demoBusy()" (click)="changeDemoData(false)"
+        <app-button
+          size="sm"
+          [disabled]="demoBusy() || restoringBackup()"
+          (click)="changeDemoData(false)"
           >Retirar datos de prueba</app-button
         >
         <app-confirmation-badge [notice]="demoNotice()" />
@@ -37,6 +45,8 @@
       }
     </app-card>
   }
+
+  <app-settings-backup [disabled]="demoBusy()" />
 
   <!-- Selector de tema -->
   <section aria-labelledby="themes-heading" class="space-y-4">
@@ -55,6 +65,7 @@
           class="theme-option flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left"
           type="button"
           [attr.aria-pressed]="isSelected"
+          [disabled]="restoringBackup()"
           (click)="selectTheme(option.id)"
         >
           <div class="flex min-w-0 items-center gap-3.5">
@@ -99,7 +110,10 @@
     @if (themeService.unsavedPreferences().includes('theme')) {
       <div class="flex flex-wrap items-center gap-2">
         <p class="field-error" role="alert">El tema se ha aplicado para esta sesión.</p>
-        <app-button size="sm" (click)="selectTheme(themeService.theme())"
+        <app-button
+          size="sm"
+          [disabled]="restoringBackup()"
+          (click)="selectTheme(themeService.theme())"
           >Reintentar guardado</app-button
         >
       </div>
@@ -129,6 +143,7 @@
             class="accent-option inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium"
             type="button"
             [attr.aria-pressed]="isSelected"
+            [disabled]="restoringBackup()"
             (click)="selectAccent(accent.id)"
           >
             <span
@@ -148,7 +163,10 @@
           <p class="field-error" role="alert">
             El color de acento se ha aplicado para esta sesión.
           </p>
-          <app-button size="sm" (click)="selectAccent(themeService.accent())"
+          <app-button
+            size="sm"
+            [disabled]="restoringBackup()"
+            (click)="selectAccent(themeService.accent())"
             >Reintentar guardado</app-button
           >
         </div>

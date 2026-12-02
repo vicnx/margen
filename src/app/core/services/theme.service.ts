@@ -98,6 +98,13 @@ export class ThemeService {
     ]);
   }
 
+  applyRestoredAppearance(preferences: ThemePreferences): void {
+    this.saveVersions.theme++;
+    this.saveVersions.accent++;
+    this.preferences.set(preferences);
+    this.failedPreferences.set([]);
+  }
+
   private loadLegacyPreferences(): ThemePreferences {
     try {
       const raw = this.document.defaultView?.localStorage?.getItem(STORAGE_KEY);

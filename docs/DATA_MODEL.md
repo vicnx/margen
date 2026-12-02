@@ -33,3 +33,7 @@ Inicio y el detalle calculan el día local de `occurredAt` en la zona `timeZone`
 
 Inicio consulta el periodo vigente de cada categoría mediante un intervalo UTC que tiene en cuenta las diferencias de zona horaria. Dentro de ese intervalo comprueba el día local de cada registro en su zona guardada. Historial carga 30 registros por vez y usa la fecha y el identificador del último registro como cursor para la siguiente página.
 
+### Copias de seguridad
+
+El JSON de copia usa el identificador `margen-backup` y la versión de archivo `1`, independiente de la versión de IndexedDB. Incluye la fecha de exportación, las categorías activas y archivadas, sus registros y las preferencias de apariencia. Se valida antes de confirmar la restauración, incluidos los identificadores repetidos y las referencias a categorías. La sustitución se hace en una sola transacción y puede conservar el tema y el acento del navegador de destino.
+

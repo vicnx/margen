@@ -27,6 +27,7 @@
 - 📅 **Historial.** Revisa y corrige registros. Abre una categoría para ver sus totales agrupados por día, semana o mes, según el periodo elegido.
 - 🗂️ **Categorías a tu medida.** Edita los límites y los periodos en cualquier momento. Puedes archivar una categoría cuando dejes de usarla.
 - 🎨 **Apariencia personalizable.** Elige entre cuatro temas y cinco colores de acento. La interfaz se adapta a ordenador y móvil.
+- 💾 **Copias de seguridad.** Descarga un JSON desde Ajustes y restáuralo en otro navegador tras revisar su contenido.
 - 🔒 **Datos en tu navegador.** Las categorías, los registros y las preferencias se guardan en IndexedDB. Puedes usar MARGEN sin crear una cuenta.
 
 ## 📸 Capturas en móvil
