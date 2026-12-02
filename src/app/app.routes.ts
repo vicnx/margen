@@ -7,12 +7,14 @@ export const routes: Routes = [
   { path: 'dashboard', component: Dashboard, title: 'MARGEN — Hoy' },
   {
     path: 'categories',
-    loadComponent: () => import('./features/categories/categories').then((module) => module.Categories),
+    loadComponent: () =>
+      import('./features/categories/categories').then((module) => module.Categories),
     title: 'MARGEN — Categorías',
   },
   {
     path: 'categories/:id',
-    loadComponent: () => import('./features/categories/category-detail').then((module) => module.CategoryDetail),
+    loadComponent: () =>
+      import('./features/categories/category-detail').then((module) => module.CategoryDetail),
     title: 'MARGEN — Detalle de categoría',
   },
   {

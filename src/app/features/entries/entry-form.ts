@@ -1,4 +1,14 @@
-import { Component, OnChanges, afterNextRender, inject, input, output, signal, viewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnChanges,
+  afterNextRender,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  ElementRef,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Category } from '../../core/models/category-data.model';
@@ -58,14 +68,19 @@ export class EntryForm implements OnChanges {
     if (this.saving()) return;
 
     const target = this.target();
-    const draft: EntryDraft = { date: this.date ?? this.localDay.refresh(), amount: this.amount, note: this.note };
+    const draft: EntryDraft = {
+      date: this.date ?? this.localDay.refresh(),
+      amount: this.amount,
+      note: this.note,
+    };
     this.saving.set(true);
     this.error.set('');
     this.fieldError.set(null);
     try {
-      const entry = 'categoryId' in target
-        ? await this.entryData.correct(target.id, draft)
-        : await this.entryData.create(target.id, draft);
+      const entry =
+        'categoryId' in target
+          ? await this.entryData.correct(target.id, draft)
+          : await this.entryData.create(target.id, draft);
       this.saved.emit(entry);
     } catch (error) {
       if (error instanceof FieldValidationError) {

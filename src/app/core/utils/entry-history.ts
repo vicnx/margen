@@ -27,7 +27,9 @@ export function sumEntryAmounts(entries: readonly Entry[]): EntryTotal[] {
     else groups.set(key, { type, unit, amounts: [amount] });
   }
   return Array.from(groups.values(), ({ type, unit, amounts }) => ({
-    type, unit, amount: sumAmounts(type, amounts),
+    type,
+    unit,
+    amount: sumAmounts(type, amounts),
   }));
 }
 
@@ -37,7 +39,9 @@ export function sumAmounts(type: CategoryType, amounts: readonly number[]): numb
     : amounts.reduce((total, amount) => total + amount, 0);
 }
 
-export function groupEntriesByDay(entries: readonly Entry[]): ReadonlyMap<string, readonly Entry[]> {
+export function groupEntriesByDay(
+  entries: readonly Entry[],
+): ReadonlyMap<string, readonly Entry[]> {
   const byDay = new Map<string, Entry[]>();
   for (const entry of entries) {
     const date = getEntryDay(entry);
@@ -60,7 +64,11 @@ export function summarizeEntryDays(
   })).sort((first, second) => compareHistoryKeys(first.date, second.date, today));
 }
 
-export function groupDaysByPeriod(days: readonly EntryDay[], period: PeriodType, today: string): EntryPeriod[] {
+export function groupDaysByPeriod(
+  days: readonly EntryDay[],
+  period: PeriodType,
+  today: string,
+): EntryPeriod[] {
   const grouped = new Map<string, { key: string; date: string; days: EntryDay[] }>();
   const currentKey = getCalendarPeriodKey(today, period);
   for (const day of days) {
@@ -70,7 +78,9 @@ export function groupDaysByPeriod(days: readonly EntryDay[], period: PeriodType,
     else grouped.set(key, { key, date: day.date, days: [day] });
   }
 
-  return [...grouped.values()].sort((first, second) => compareHistoryKeys(first.key, second.key, currentKey));
+  return [...grouped.values()].sort((first, second) =>
+    compareHistoryKeys(first.key, second.key, currentKey),
+  );
 }
 
 /** Hoy y el pasado, del más reciente al más antiguo, seguidos de las fechas futuras. */

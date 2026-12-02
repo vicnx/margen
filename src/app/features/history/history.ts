@@ -14,7 +14,15 @@ const PAGE_SIZE = 30;
 
 @Component({
   selector: 'app-history',
-  imports: [PageHeader, Card, Button, ConfirmationBadge, EntryConfirmation, EntryForm, EntrySummary],
+  imports: [
+    PageHeader,
+    Card,
+    Button,
+    ConfirmationBadge,
+    EntryConfirmation,
+    EntryForm,
+    EntrySummary,
+  ],
   templateUrl: './history.html',
   styleUrl: './history.css',
 })
@@ -60,9 +68,11 @@ export class History implements OnInit {
       if (append) {
         this.moreError.set(true);
       } else {
-        this.error.set(this.entries() === null
-          ? 'No se pudieron cargar los registros.'
-          : 'No se pudo actualizar el historial. Se muestran los últimos registros disponibles.');
+        this.error.set(
+          this.entries() === null
+            ? 'No se pudieron cargar los registros.'
+            : 'No se pudo actualizar el historial. Se muestran los últimos registros disponibles.',
+        );
       }
     } finally {
       this.loading.set(null);
@@ -87,8 +97,9 @@ export class History implements OnInit {
 function mergeEntries(current: readonly Entry[], incoming: readonly Entry[]): Entry[] {
   const byId = new Map(current.map((entry) => [entry.id, entry]));
   for (const entry of incoming) byId.set(entry.id, entry);
-  return [...byId.values()].sort((first, second) =>
-    descending(first.occurredAt, second.occurredAt) || descending(first.id, second.id),
+  return [...byId.values()].sort(
+    (first, second) =>
+      descending(first.occurredAt, second.occurredAt) || descending(first.id, second.id),
   );
 }
 

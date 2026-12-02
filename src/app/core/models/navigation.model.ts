@@ -5,4 +5,3 @@ export interface NavItem {
   readonly route: string;
   readonly icon: LucideIcon;
 }
-

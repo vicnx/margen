@@ -63,4 +63,3 @@ export function isThemeId(value: unknown): value is ThemeId {
 export function isAccentId(value: unknown): value is AccentId {
   return ACCENT_OPTIONS.some((option) => option.id === value);
 }
-

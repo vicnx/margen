@@ -48,10 +48,12 @@ describe('buildCategoryHistory', () => {
     expect(history.currentProgress).toMatchObject({ consumed: 250, limit: 20_000 });
     expect(history.periods.map((period) => period.key)).toEqual(['2026-01', '2025-12', '2026-03']);
     expect(history.periods[0]!.progress[0]).toMatchObject({
-      limitSource: 'current', progress: { consumed: 250, limit: 20_000 },
+      limitSource: 'current',
+      progress: { consumed: 250, limit: 20_000 },
     });
     expect(history.periods[1]!.progress[0]).toMatchObject({
-      limitSource: 'recorded', progress: { consumed: 3950, limit: 15_000 },
+      limitSource: 'recorded',
+      progress: { consumed: 3950, limit: 15_000 },
     });
     expect(history.totals).toEqual([
       { type: 'monetary', unit: 'EUR', amount: 7300 },
@@ -70,10 +72,17 @@ describe('buildCategoryHistory', () => {
 
   it('reaches the same exact limit in current progress and period totals after many decimal entries', () => {
     const quantity: QuantityCategory = {
-      ...category, type: 'quantity', unit: 'unidades', limit: 10,
+      ...category,
+      type: 'quantity',
+      unit: 'unidades',
+      limit: 10,
     };
     const entry: QuantityEntry = {
-      ...expense, type: 'quantity', unit: quantity.unit, amount: 0.1, limitSnapshot: quantity.limit,
+      ...expense,
+      type: 'quantity',
+      unit: quantity.unit,
+      amount: 0.1,
+      limitSnapshot: quantity.limit,
     };
     const entries = Array.from({ length: 100 }, (_, index) => ({
       ...entry,
@@ -85,7 +94,11 @@ describe('buildCategoryHistory', () => {
     expect(history.totals[0]!.amount).toBe(10);
     expect(history.periods[0]!.days.map((day) => day.totals[0]!.amount)).toEqual([5, 5]);
     for (const progress of [history.currentProgress, history.periods[0]!.progress[0]!.progress]) {
-      expect(evaluateCategoryLimit(progress)).toEqual({ status: 'exceeded', percentage: 100, remaining: 0 });
+      expect(evaluateCategoryLimit(progress)).toEqual({
+        status: 'exceeded',
+        percentage: 100,
+        remaining: 0,
+      });
     }
   });
 });

@@ -1,5 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, Injector, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
@@ -19,8 +28,16 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 @Component({
   selector: 'app-categories',
   imports: [
-    FormsModule, RouterLink, PageHeader, Card, Button, ConfirmationBadge,
-    EntryAmountPipe, LucidePlus, LucidePencil, LucideArchive,
+    FormsModule,
+    RouterLink,
+    PageHeader,
+    Card,
+    Button,
+    ConfirmationBadge,
+    EntryAmountPipe,
+    LucidePlus,
+    LucidePencil,
+    LucideArchive,
   ],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
@@ -37,14 +54,27 @@ export class Categories implements OnInit {
   protected readonly listError = signal('');
   protected readonly formError = signal('');
   protected readonly fieldError = signal<FieldValidationError | null>(null);
-  protected readonly categoryNotice = signal<{ id: string; notice: ConfirmationNotice } | null>(null);
+  protected readonly categoryNotice = signal<{ id: string; notice: ConfirmationNotice } | null>(
+    null,
+  );
   protected readonly archivedNotice = signal<ConfirmationNotice | null>(null);
   protected readonly archiveTargetId = signal<string | null>(null);
   protected readonly archiving = signal(false);
   protected readonly archiveError = signal('');
   protected readonly busy = computed(() => this.loading() || this.saving() || this.archiving());
   protected readonly periodLabels = PERIOD_LABELS;
-  protected readonly iconOptions = ['🍽️', '🚬', '🛒', '🏠', '🚗', '☕', '💊', '🎮', '✈️', '🐾'] as const;
+  protected readonly iconOptions = [
+    '🍽️',
+    '🚬',
+    '🛒',
+    '🏠',
+    '🚗',
+    '☕',
+    '💊',
+    '🎮',
+    '✈️',
+    '🐾',
+  ] as const;
   protected editingId: string | null = null;
 
   protected draft = this.emptyDraft();
@@ -64,13 +94,17 @@ export class Categories implements OnInit {
     try {
       const { name, period, icon, type, currency, unit, limit } = this.draft;
       if (limit === null || !Number.isFinite(limit) || limit < 0) {
-        throw new FieldValidationError('limit', 'Indica un límite válido o escribe 0 si no quieres establecerlo.');
+        throw new FieldValidationError(
+          'limit',
+          'Indica un límite válido o escribe 0 si no quieres establecerlo.',
+        );
       }
 
       const common = { name, period, icon };
-      const definition: CategoryDefinition = type === 'monetary'
-        ? { ...common, type, currency, limitMinorUnits: toMinorUnits(limit, 'limit') }
-        : { ...common, type, unit, limit };
+      const definition: CategoryDefinition =
+        type === 'monetary'
+          ? { ...common, type, currency, limitMinorUnits: toMinorUnits(limit, 'limit') }
+          : { ...common, type, unit, limit };
       const editingId = this.editingId;
       const saved = editingId
         ? await this.categoryData.update(editingId, definition)
@@ -81,7 +115,9 @@ export class Categories implements OnInit {
         id: saved.id,
         notice: {
           message: editingId ? 'Actualizada' : 'Creada',
-          announcement: editingId ? `Categoría ${saved.name} actualizada.` : `Categoría ${saved.name} creada.`,
+          announcement: editingId
+            ? `Categoría ${saved.name} actualizada.`
+            : `Categoría ${saved.name} creada.`,
         },
       });
       this.focusResult(`category-link-${saved.id}`);
@@ -89,7 +125,9 @@ export class Categories implements OnInit {
       if (error instanceof FieldValidationError) {
         this.fieldError.set(error);
       } else {
-        this.formError.set(error instanceof Error ? error.message : 'No se pudo guardar la categoría.');
+        this.formError.set(
+          error instanceof Error ? error.message : 'No se pudo guardar la categoría.',
+        );
       }
     } finally {
       this.saving.set(false);
@@ -172,10 +210,13 @@ export class Categories implements OnInit {
 
   private focusResult(id: string): void {
     if (this.destroyRef.destroyed) return;
-    afterNextRender(() => {
-      const target = this.document.getElementById(id);
-      (target?.querySelector('button') ?? target)?.focus();
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        const target = this.document.getElementById(id);
+        (target?.querySelector('button') ?? target)?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected async loadCategories(): Promise<void> {

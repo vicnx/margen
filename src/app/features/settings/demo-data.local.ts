@@ -1,7 +1,11 @@
 import { MargenDatabase } from '../../core/services/margen-database';
 import {
-  createDemoCategories, createDemoCigaretteEntries, createEarlierMealEntries,
-  createInitialMealEntries, demoCigarettesId, demoMealsId,
+  createDemoCategories,
+  createDemoCigaretteEntries,
+  createEarlierMealEntries,
+  createInitialMealEntries,
+  demoCigarettesId,
+  demoMealsId,
 } from './demo-data.mock';
 
 export async function updateDemoData(database: MargenDatabase, enabled: boolean): Promise<void> {

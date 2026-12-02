@@ -18,32 +18,60 @@
           Cantidad ({{ entryTarget.unit }})
         }
       </label>
-      <input #amountField [id]="inputId + '-amount'" name="amount" type="number" inputmode="decimal" min="0"
-        [step]="monetary ? '0.01' : 'any'" required [(ngModel)]="amount" (ngModelChange)="clearFieldError('amount')"
-        [attr.aria-invalid]="amountError ? true : null" [attr.aria-describedby]="amountError ? inputId + '-amount-error' : null"
-        class="field-input" />
+      <input
+        #amountField
+        [id]="inputId + '-amount'"
+        name="amount"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        [step]="monetary ? '0.01' : 'any'"
+        required
+        [(ngModel)]="amount"
+        (ngModelChange)="clearFieldError('amount')"
+        [attr.aria-invalid]="amountError ? true : null"
+        [attr.aria-describedby]="amountError ? inputId + '-amount-error' : null"
+        class="field-input"
+      />
       @if (amountError) {
         <p [id]="inputId + '-amount-error'" role="alert" class="field-error">{{ amountError }}</p>
       }
     </div>
     <details #optionalFields [open]="'categoryId' in entryTarget">
-      <summary class="cursor-pointer py-1 text-sm text-[var(--text-secondary)]">Fecha y nota</summary>
+      <summary class="cursor-pointer py-1 text-sm text-[var(--text-secondary)]">
+        Fecha y nota
+      </summary>
       <div class="mt-2 grid gap-3">
         <div class="field-label min-w-0">
           <label [for]="inputId + '-date'">Fecha</label>
-          <input [id]="inputId + '-date'" name="date" type="date" required [ngModel]="date ?? today()"
+          <input
+            [id]="inputId + '-date'"
+            name="date"
+            type="date"
+            required
+            [ngModel]="date ?? today()"
             (ngModelChange)="date = $event; clearFieldError('date')"
-            [attr.aria-invalid]="dateError ? true : null" [attr.aria-describedby]="dateError ? inputId + '-date-error' : null"
-            class="field-input min-w-0" />
+            [attr.aria-invalid]="dateError ? true : null"
+            [attr.aria-describedby]="dateError ? inputId + '-date-error' : null"
+            class="field-input min-w-0"
+          />
           @if (dateError) {
             <p [id]="inputId + '-date-error'" role="alert" class="field-error">{{ dateError }}</p>
           }
         </div>
         <div class="field-label">
           <label [for]="inputId + '-note'">Nota (opcional)</label>
-          <textarea [id]="inputId + '-note'" name="note" rows="2" maxlength="500" [(ngModel)]="note"
-            (ngModelChange)="clearFieldError('note')" [attr.aria-invalid]="noteError ? true : null"
-            [attr.aria-describedby]="noteError ? inputId + '-note-error' : null" class="field-input"></textarea>
+          <textarea
+            [id]="inputId + '-note'"
+            name="note"
+            rows="2"
+            maxlength="500"
+            [(ngModel)]="note"
+            (ngModelChange)="clearFieldError('note')"
+            [attr.aria-invalid]="noteError ? true : null"
+            [attr.aria-describedby]="noteError ? inputId + '-note-error' : null"
+            class="field-input"
+          ></textarea>
           @if (noteError) {
             <p [id]="inputId + '-note-error'" role="alert" class="field-error">{{ noteError }}</p>
           }

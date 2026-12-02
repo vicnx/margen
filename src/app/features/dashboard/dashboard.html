@@ -1,5 +1,8 @@
 <div class="space-y-5">
-  <app-page-header title="Hoy" [subtitle]="(displayedDay() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''" />
+  <app-page-header
+    title="Hoy"
+    [subtitle]="(displayedDay() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''"
+  />
 
   @if (error()) {
     <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
@@ -12,15 +15,23 @@
 
   @if (hasData() && items().length === 0) {
     <app-card>
-      <p class="text-sm text-[var(--text-secondary)]">Crea tu primera categoría para apuntar gastos o consumos.</p>
-      <a routerLink="/categories" class="mt-4 inline-flex py-2 text-sm font-medium text-[var(--accent)] hover:underline">
+      <p class="text-sm text-[var(--text-secondary)]">
+        Crea tu primera categoría para apuntar gastos o consumos.
+      </p>
+      <a
+        routerLink="/categories"
+        class="mt-4 inline-flex py-2 text-sm font-medium text-[var(--accent)] hover:underline"
+      >
         Crear categoría
       </a>
     </app-card>
   } @else if (hasData()) {
     @let feedback = entryFeedback();
     @let saveError = quickEntryError();
-    <section aria-label="Registros de hoy" class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <section
+      aria-label="Registros de hoy"
+      class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3"
+    >
       @for (item of items(); track item.category.id) {
         @let category = item.category;
         @let notice = feedback && feedback.entry.categoryId === category.id ? feedback : null;
@@ -30,50 +41,88 @@
               <span class="text-xl" aria-hidden="true">{{ category.icon }}</span>
             }
             <h2 class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
-              <a [routerLink]="['/categories', category.id]" [queryParams]="{ from: 'dashboard' }"
-                class="stretched-card-link">{{ category.name }}</a>
+              <a
+                [routerLink]="['/categories', category.id]"
+                [queryParams]="{ from: 'dashboard' }"
+                class="stretched-card-link"
+                >{{ category.name }}</a
+              >
             </h2>
           </div>
-          <div class="mt-3 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]">
+          <div
+            class="mt-3 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]"
+          >
             @for (total of item.totals; track total.type + ':' + total.unit) {
-              <span class="break-words">{{ total.amount | entryAmount: total.type : total.unit }}</span>
+              <span class="break-words">{{
+                total.amount | entryAmount: total.type : total.unit
+              }}</span>
             }
-            <app-entry-confirmation [entry]="notice?.entry ?? null" [today]="today()"
-              [action]="notice?.kind === 'undone' ? 'undone' : 'saved'" [persistent]="notice?.kind === 'quick'" />
+            <app-entry-confirmation
+              [entry]="notice?.entry ?? null"
+              [today]="today()"
+              [action]="notice?.kind === 'undone' ? 'undone' : 'saved'"
+              [persistent]="notice?.kind === 'quick'"
+            />
             @if (notice?.kind === 'quick') {
-              <app-button class="relative z-10" size="sm" variant="ghost"
+              <app-button
+                class="relative z-10"
+                size="sm"
+                variant="ghost"
                 [ariaLabel]="'Deshacer la última unidad de ' + category.name"
-                [disabled]="quickEntryPending() || addingToId() !== null" [focusableWhenDisabled]="true"
-                (click)="undoQuickEntry($event)">Deshacer</app-button>
+                [disabled]="quickEntryPending() || addingToId() !== null"
+                [focusableWhenDisabled]="true"
+                (click)="undoQuickEntry($event)"
+                >Deshacer</app-button
+              >
             }
           </div>
           <app-category-margin [progress]="item.progress" [compact]="true" />
 
           @if (addingToId() === category.id) {
             <div class="relative z-10 mt-4 border-t pt-4">
-                @defer (on immediate) {
-                  <app-entry-form [target]="category" (saved)="entrySaved($event)" (cancelled)="addingToId.set(null)" />
-                } @loading (after 150ms) {
-                  <p role="status" class="text-sm text-[var(--text-secondary)]">Abriendo el formulario…</p>
-                } @error {
-                  <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">No se pudo abrir el formulario.</p>
-                  <app-button class="mt-2" (click)="addingToId.set(null)">Cancelar</app-button>
-                }
+              @defer (on immediate) {
+                <app-entry-form
+                  [target]="category"
+                  (saved)="entrySaved($event)"
+                  (cancelled)="addingToId.set(null)"
+                />
+              } @loading (after 150ms) {
+                <p role="status" class="text-sm text-[var(--text-secondary)]">
+                  Abriendo el formulario…
+                </p>
+              } @error {
+                <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">
+                  No se pudo abrir el formulario.
+                </p>
+                <app-button class="mt-2" (click)="addingToId.set(null)">Cancelar</app-button>
+              }
             </div>
           } @else {
             @let busy = addingToId() !== null || quickEntryPending();
             <div class="relative z-10 mt-4 flex w-fit flex-wrap gap-2">
               @if (category.type === 'quantity') {
-                <app-button [id]="'quick-add-' + category.id" variant="primary" [disabled]="busy"
-                  [focusableWhenDisabled]="quickEntryPending()" [ariaLabel]="'Sumar 1 a ' + category.name"
-                  (click)="addOne(category)">+1</app-button>
-                <app-button [disabled]="busy" (click)="startEntry(category)">Otra cantidad</app-button>
+                <app-button
+                  [id]="'quick-add-' + category.id"
+                  variant="primary"
+                  [disabled]="busy"
+                  [focusableWhenDisabled]="quickEntryPending()"
+                  [ariaLabel]="'Sumar 1 a ' + category.name"
+                  (click)="addOne(category)"
+                  >+1</app-button
+                >
+                <app-button [disabled]="busy" (click)="startEntry(category)"
+                  >Otra cantidad</app-button
+                >
               } @else {
-                <app-button variant="primary" [disabled]="busy" (click)="startEntry(category)">Añadir gasto</app-button>
+                <app-button variant="primary" [disabled]="busy" (click)="startEntry(category)"
+                  >Añadir gasto</app-button
+                >
               }
             </div>
             @if (saveError && saveError.categoryId === category.id) {
-              <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">{{ saveError.message }}</p>
+              <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">
+                {{ saveError.message }}
+              </p>
             }
           }
         </app-card>

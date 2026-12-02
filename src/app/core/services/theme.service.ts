@@ -42,19 +42,32 @@ export class ThemeService {
 
   async restorePreferences(): Promise<void> {
     try {
-      const restored = await this.database.transaction('rw', this.database.preferences, async () => {
-        const [storedTheme, storedAccent] = await this.database.preferences.bulkGet(['theme', 'accent']);
-        const theme = isThemeId(storedTheme?.value) ? storedTheme.value : this.initialPreferences.theme;
-        const accent = isAccentId(storedAccent?.value) ? storedAccent.value : this.initialPreferences.accent;
+      const restored = await this.database.transaction(
+        'rw',
+        this.database.preferences,
+        async () => {
+          const [storedTheme, storedAccent] = await this.database.preferences.bulkGet([
+            'theme',
+            'accent',
+          ]);
+          const theme = isThemeId(storedTheme?.value)
+            ? storedTheme.value
+            : this.initialPreferences.theme;
+          const accent = isAccentId(storedAccent?.value)
+            ? storedAccent.value
+            : this.initialPreferences.accent;
 
-        const preferencesToMigrate: StoredThemePreference[] = [];
-        if (theme !== storedTheme?.value) preferencesToMigrate.push({ id: 'theme', value: theme });
-        if (accent !== storedAccent?.value) preferencesToMigrate.push({ id: 'accent', value: accent });
-        if (preferencesToMigrate.length > 0) {
-          await this.database.preferences.bulkPut(preferencesToMigrate);
-        }
-        return { theme, accent };
-      });
+          const preferencesToMigrate: StoredThemePreference[] = [];
+          if (theme !== storedTheme?.value)
+            preferencesToMigrate.push({ id: 'theme', value: theme });
+          if (accent !== storedAccent?.value)
+            preferencesToMigrate.push({ id: 'accent', value: accent });
+          if (preferencesToMigrate.length > 0) {
+            await this.database.preferences.bulkPut(preferencesToMigrate);
+          }
+          return { theme, accent };
+        },
+      );
 
       this.preferences.set(restored);
       this.document.defaultView?.localStorage?.removeItem(STORAGE_KEY);
@@ -128,4 +141,3 @@ export class ThemeService {
     ]);
   }
 }
-

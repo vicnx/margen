@@ -19,7 +19,16 @@ import { EntrySummary } from '../entries/entry-summary';
 
 @Component({
   selector: 'app-category-detail',
-  imports: [DatePipe, RouterLink, LucideChevronDown, PageHeader, Card, CategoryMargin, EntryAmountPipe, EntrySummary],
+  imports: [
+    DatePipe,
+    RouterLink,
+    LucideChevronDown,
+    PageHeader,
+    Card,
+    CategoryMargin,
+    EntryAmountPipe,
+    EntrySummary,
+  ],
   templateUrl: './category-detail.html',
   styleUrl: './category-detail.css',
 })
@@ -34,7 +43,11 @@ export class CategoryDetail {
     const today = this.today();
     const yesterday = shiftCalendarDate(today, 'daily', -1);
     const dayBeforeYesterday = shiftCalendarDate(yesterday, 'daily', -1);
-    return new Map([[today, 'Hoy'], [yesterday, 'Ayer'], [dayBeforeYesterday, 'Anteayer']]);
+    return new Map([
+      [today, 'Hoy'],
+      [yesterday, 'Ayer'],
+      [dayBeforeYesterday, 'Anteayer'],
+    ]);
   });
   protected readonly marginTitles = {
     daily: 'Margen de hoy',
@@ -47,12 +60,17 @@ export class CategoryDetail {
     { initialValue: false },
   );
 
-  private readonly loadedCategory = toSignal(this.route.paramMap.pipe(
-    switchMap((params) => from(this.load(params.get('id') ?? '')).pipe(
-      startWith({ status: 'loading' } as const),
-      catchError(() => of({ status: 'error' } as const)),
-    )),
-  ), { initialValue: { status: 'loading' } as const });
+  private readonly loadedCategory = toSignal(
+    this.route.paramMap.pipe(
+      switchMap((params) =>
+        from(this.load(params.get('id') ?? '')).pipe(
+          startWith({ status: 'loading' } as const),
+          catchError(() => of({ status: 'error' } as const)),
+        ),
+      ),
+    ),
+    { initialValue: { status: 'loading' } as const },
+  );
 
   protected readonly detail = computed(() => {
     const state = this.loadedCategory();
@@ -84,7 +102,9 @@ export class CategoryDetail {
 
   private formatPeriodTitle(day: string, period: PeriodType): string {
     if (period === 'daily') {
-      return this.relativeDays().get(day) ?? formatDate(day, "EEEE, d 'de' MMMM 'de' y", this.locale);
+      return (
+        this.relativeDays().get(day) ?? formatDate(day, "EEEE, d 'de' MMMM 'de' y", this.locale)
+      );
     }
     if (period === 'weekly') {
       const monday = formatDate(getCalendarWeekStart(day), "d 'de' MMMM 'de' y", this.locale);

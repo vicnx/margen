@@ -1,9 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import {
-  Category,
-  CategoryDefinition,
-} from '../models/category-data.model';
+import { Category, CategoryDefinition } from '../models/category-data.model';
 import { FieldValidationError } from '../models/field-error.model';
 import { createId } from '../utils/id';
 import { MargenDatabase } from './margen-database';
@@ -89,7 +86,10 @@ function validateDefinition(definition: CategoryDefinition): void {
       throw new Error('La moneda debe usar un código ISO 4217 de tres letras.');
     }
     if (!Number.isSafeInteger(definition.limitMinorUnits) || definition.limitMinorUnits < 0) {
-      throw new FieldValidationError('limit', 'El límite monetario debe ser cero o un número entero positivo de céntimos.');
+      throw new FieldValidationError(
+        'limit',
+        'El límite monetario debe ser cero o un número entero positivo de céntimos.',
+      );
     }
     return;
   }
@@ -98,7 +98,10 @@ function validateDefinition(definition: CategoryDefinition): void {
     throw new FieldValidationError('unit', 'La unidad debe tener entre 1 y 30 caracteres.');
   }
   if (!Number.isFinite(definition.limit) || definition.limit < 0) {
-    throw new FieldValidationError('limit', 'El límite cuantificable debe ser cero o un número positivo.');
+    throw new FieldValidationError(
+      'limit',
+      'El límite cuantificable debe ser cero o un número positivo.',
+    );
   }
 }
 

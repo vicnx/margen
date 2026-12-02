@@ -8,7 +8,11 @@ import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getCategoryProgress } from '../../core/utils/category-progress';
-import { getEntryCalendarPeriod, groupEntriesByDay, sumEntryAmounts } from '../../core/utils/entry-history';
+import {
+  getEntryCalendarPeriod,
+  groupEntriesByDay,
+  sumEntryAmounts,
+} from '../../core/utils/entry-history';
 import { getCalendarPeriodKey } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
@@ -20,7 +24,17 @@ import { EntryForm } from '../entries/entry-form';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, RouterLink, PageHeader, Card, Button, CategoryMargin, EntryAmountPipe, EntryConfirmation, EntryForm],
+  imports: [
+    DatePipe,
+    RouterLink,
+    PageHeader,
+    Card,
+    Button,
+    CategoryMargin,
+    EntryAmountPipe,
+    EntryConfirmation,
+    EntryForm,
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -29,7 +43,11 @@ export class Dashboard {
   private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);
   private readonly localDay = inject(LocalDayService);
-  private readonly snapshot = signal<{ day: string; categories: Category[]; entries: Entry[] } | null>(null);
+  private readonly snapshot = signal<{
+    day: string;
+    categories: Category[];
+    entries: Entry[];
+  } | null>(null);
   private loadRequest = 0;
 
   protected readonly today = this.localDay.today;
@@ -41,9 +59,7 @@ export class Dashboard {
   protected readonly error = signal('');
   protected readonly quickEntryError = signal<{ categoryId: string; message: string } | null>(null);
   protected readonly entryFeedback = signal<
-    | { kind: 'quick'; entry: QuantityEntry }
-    | { kind: 'saved' | 'undone'; entry: Entry }
-    | null
+    { kind: 'quick'; entry: QuantityEntry } | { kind: 'saved' | 'undone'; entry: Entry } | null
   >(null);
 
   private readonly entriesByCategoryAndDay = computed(() => {
@@ -54,7 +70,10 @@ export class Dashboard {
       else byCategory.set(entry.categoryId, [entry]);
     }
     return new Map(
-      Array.from(byCategory, ([categoryId, entries]) => [categoryId, groupEntriesByDay(entries)] as const),
+      Array.from(
+        byCategory,
+        ([categoryId, entries]) => [categoryId, groupEntriesByDay(entries)] as const,
+      ),
     );
   });
 
@@ -95,9 +114,11 @@ export class Dashboard {
       }
     } catch {
       if (request === this.loadRequest && day === this.today()) {
-        this.error.set(this.hasData()
-          ? 'No se pudieron actualizar los registros. Se muestran los últimos datos disponibles.'
-          : 'No se pudieron cargar las categorías y los registros.');
+        this.error.set(
+          this.hasData()
+            ? 'No se pudieron actualizar los registros. Se muestran los últimos datos disponibles.'
+            : 'No se pudieron cargar las categorías y los registros.',
+        );
       }
     } finally {
       if (request === this.loadRequest) this.loading.set(false);
@@ -116,11 +137,15 @@ export class Dashboard {
     this.quickEntryPending.set(true);
     this.quickEntryError.set(null);
     try {
-      const entry = await this.entryData.create(category.id, {
-        date: this.localDay.refresh(),
-        amount: 1,
-        note: '',
-      }, 'quantity');
+      const entry = await this.entryData.create(
+        category.id,
+        {
+          date: this.localDay.refresh(),
+          amount: 1,
+          note: '',
+        },
+        'quantity',
+      );
       this.entrySaved(entry, true);
     } catch (error) {
       this.quickEntryError.set({
@@ -136,9 +161,9 @@ export class Dashboard {
     this.localDay.refresh();
     this.updateEntry(entry.id, entry);
     this.addingToId.set(null);
-    this.entryFeedback.set(quick && entry.type === 'quantity'
-      ? { kind: 'quick', entry }
-      : { kind: 'saved', entry });
+    this.entryFeedback.set(
+      quick && entry.type === 'quantity' ? { kind: 'quick', entry } : { kind: 'saved', entry },
+    );
   }
 
   protected async undoQuickEntry(event: Event): Promise<void> {
@@ -153,7 +178,10 @@ export class Dashboard {
       const result = await this.entryData.undoQuickEntry(entry);
       this.localDay.refresh();
       if (trigger instanceof HTMLElement && trigger.contains(this.document.activeElement)) {
-        this.document.getElementById(`quick-add-${entry.categoryId}`)?.querySelector('button')?.focus();
+        this.document
+          .getElementById(`quick-add-${entry.categoryId}`)
+          ?.querySelector('button')
+          ?.focus();
       }
 
       if (result.status === 'changed') {
@@ -168,7 +196,10 @@ export class Dashboard {
         this.entryFeedback.set({ kind: 'undone', entry });
       }
     } catch {
-      this.quickEntryError.set({ categoryId: entry.categoryId, message: 'No se pudo deshacer el registro. Inténtalo de nuevo.' });
+      this.quickEntryError.set({
+        categoryId: entry.categoryId,
+        message: 'No se pudo deshacer el registro. Inténtalo de nuevo.',
+      });
     } finally {
       this.quickEntryPending.set(false);
     }
@@ -180,8 +211,12 @@ export class Dashboard {
 
       const entries = snapshot.entries.filter((current) => current.id !== id);
       const category = snapshot.categories.find(({ id }) => id === entry?.categoryId);
-      if (entry && category
-        && getEntryCalendarPeriod(entry, category.period) === getCalendarPeriodKey(snapshot.day, category.period)) {
+      if (
+        entry &&
+        category &&
+        getEntryCalendarPeriod(entry, category.period) ===
+          getCalendarPeriodKey(snapshot.day, category.period)
+      ) {
         entries.push(entry);
       }
       return { ...snapshot, entries };

@@ -6,18 +6,25 @@
   </strong>
   <ng-content select="[entry-confirmation]" />
   @if (showDate()) {
-    <span>· <time [attr.datetime]="date()">{{ date() | date: 'mediumDate' }}</time></span>
+    <span
+      >· <time [attr.datetime]="date()">{{ date() | date: 'mediumDate' }}</time></span
+    >
   }
   @if (showTime()) {
     @let savedAt = recorded();
-    <span>· <time [attr.datetime]="savedAt.timestamp">
+    <span
+      >·
+      <time [attr.datetime]="savedAt.timestamp">
         @if (savedAt.day !== date()) {
           Registrado el {{ savedAt.day | date: 'mediumDate' }} a las
         }
         {{ savedAt.hour }}
-      </time></span>
+      </time></span
+    >
   }
 </div>
 @if (record.note) {
-  <p class="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">{{ record.note }}</p>
+  <p class="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">
+    {{ record.note }}
+  </p>
 }

@@ -38,12 +38,17 @@ describe('evaluateCategoryLimit', () => {
 
   it('compares decimal quantities without treating a value just below the threshold as equal', () => {
     const category = { ...baseCategory, type: 'quantity', limit: 0.1 } as const;
-    expect(evaluateCategoryLimit({ ...category, consumed: 0.07999999999999999 }).status).toBe('normal');
+    expect(evaluateCategoryLimit({ ...category, consumed: 0.07999999999999999 }).status).toBe(
+      'normal',
+    );
     expect(evaluateCategoryLimit({ ...category, consumed: 0.08 }).status).toBe('warning');
-    expect(evaluateCategoryLimit({ ...category, consumed: 0.09999999999999999 }).status).toBe('warning');
+    expect(evaluateCategoryLimit({ ...category, consumed: 0.09999999999999999 }).status).toBe(
+      'warning',
+    );
     expect(evaluateCategoryLimit({ ...category, consumed: 0.1 })).toEqual({
-      status: 'exceeded', percentage: 100, remaining: 0,
+      status: 'exceeded',
+      percentage: 100,
+      remaining: 0,
     });
   });
 });
-

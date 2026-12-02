@@ -38,9 +38,10 @@ export class EntryConfirmation {
       if (day !== today) return `Guardado el ${formatDate(day, 'mediumDate', this.locale)}`;
     }
 
-    const amount = saved.type === 'monetary'
-      ? this.entryAmount.transform(saved.amountMinorUnits, saved.type, saved.currency)
-      : formatNumber(saved.amount, this.locale, '1.0-10');
+    const amount =
+      saved.type === 'monetary'
+        ? this.entryAmount.transform(saved.amountMinorUnits, saved.type, saved.currency)
+        : formatNumber(saved.amount, this.locale, '1.0-10');
     return `+${amount} guardado`;
   }
 }

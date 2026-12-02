@@ -25,7 +25,9 @@ describe('EntryDataService.undoQuickEntry', () => {
     get: vi.fn<(id: string) => Promise<Entry | undefined>>(),
     delete: vi.fn<(id: string) => Promise<void>>(),
   };
-  const transaction = vi.fn((_mode: string, _table: typeof entries, write: () => Promise<unknown>) => write());
+  const transaction = vi.fn(
+    (_mode: string, _table: typeof entries, write: () => Promise<unknown>) => write(),
+  );
 
   beforeEach(() => {
     entries.get.mockReset().mockResolvedValue(quickEntry);
@@ -46,10 +48,16 @@ describe('EntryDataService.undoQuickEntry', () => {
 
   it('keeps the saved version if the amount or note changed', async () => {
     const service = TestBed.inject(EntryDataService);
-    for (const changed of [{ ...quickEntry, amount: 2 }, { ...quickEntry, note: 'Corregido' }]) {
+    for (const changed of [
+      { ...quickEntry, amount: 2 },
+      { ...quickEntry, note: 'Corregido' },
+    ]) {
       entries.get.mockResolvedValue(changed);
 
-      expect(await service.undoQuickEntry(quickEntry)).toEqual({ status: 'changed', entry: changed });
+      expect(await service.undoQuickEntry(quickEntry)).toEqual({
+        status: 'changed',
+        entry: changed,
+      });
     }
     expect(entries.delete).not.toHaveBeenCalled();
   });
@@ -57,7 +65,9 @@ describe('EntryDataService.undoQuickEntry', () => {
   it('can be retried if the record is already gone', async () => {
     entries.get.mockResolvedValue(undefined);
 
-    expect(await TestBed.inject(EntryDataService).undoQuickEntry(quickEntry)).toEqual({ status: 'removed' });
+    expect(await TestBed.inject(EntryDataService).undoQuickEntry(quickEntry)).toEqual({
+      status: 'removed',
+    });
     expect(entries.delete).not.toHaveBeenCalled();
   });
 });

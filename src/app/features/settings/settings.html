@@ -18,12 +18,22 @@
         Al retirarlos, se borran las categorías de prueba y sus registros.
       </p>
       <div class="mt-4 flex flex-wrap gap-2">
-        <app-button size="sm" variant="primary" [disabled]="demoBusy()" (click)="changeDemoData(true)">Cargar Comidas y Cigarros</app-button>
-        <app-button size="sm" [disabled]="demoBusy()" (click)="changeDemoData(false)">Retirar datos de prueba</app-button>
+        <app-button
+          size="sm"
+          variant="primary"
+          [disabled]="demoBusy()"
+          (click)="changeDemoData(true)"
+          >Cargar Comidas y Cigarros</app-button
+        >
+        <app-button size="sm" [disabled]="demoBusy()" (click)="changeDemoData(false)"
+          >Retirar datos de prueba</app-button
+        >
         <app-confirmation-badge [notice]="demoNotice()" />
       </div>
       @if (demoError()) {
-        <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">{{ demoError() }}</p>
+        <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">
+          {{ demoError() }}
+        </p>
       }
     </app-card>
   }
@@ -64,7 +74,9 @@
                   {{ option.label }}
                 </span>
                 @if (option.id === defaultTheme) {
-                  <span class="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                  <span
+                    class="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                  >
                     Predeterminado
                   </span>
                 }
@@ -87,7 +99,9 @@
     @if (themeService.unsavedPreferences().includes('theme')) {
       <div class="flex flex-wrap items-center gap-2">
         <p class="field-error" role="alert">El tema se ha aplicado para esta sesión.</p>
-        <app-button size="sm" (click)="selectTheme(themeService.theme())">Reintentar guardado</app-button>
+        <app-button size="sm" (click)="selectTheme(themeService.theme())"
+          >Reintentar guardado</app-button
+        >
       </div>
     }
   </section>
@@ -103,7 +117,8 @@
 
     <app-card>
       <p class="mb-4 text-xs text-[var(--text-secondary)]">
-        El color de acento se combina libremente con cualquier tema sin alterar los colores semánticos de estado.
+        El color de acento se combina libremente con cualquier tema sin alterar los colores
+        semánticos de estado.
       </p>
 
       <div class="flex flex-wrap gap-3">
@@ -130,8 +145,12 @@
       </div>
       @if (themeService.unsavedPreferences().includes('accent')) {
         <div class="mt-3 flex flex-wrap items-center gap-2">
-          <p class="field-error" role="alert">El color de acento se ha aplicado para esta sesión.</p>
-          <app-button size="sm" (click)="selectAccent(themeService.accent())">Reintentar guardado</app-button>
+          <p class="field-error" role="alert">
+            El color de acento se ha aplicado para esta sesión.
+          </p>
+          <app-button size="sm" (click)="selectAccent(themeService.accent())"
+            >Reintentar guardado</app-button
+          >
         </div>
       }
     </app-card>
@@ -148,7 +167,9 @@
         @for (preview of statusPreviews; track preview.status) {
           <div class="space-y-2.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-medium text-[var(--text-primary)]">{{ statusLabels[preview.status] }}</span>
+              <span class="font-medium text-[var(--text-primary)]">{{
+                statusLabels[preview.status]
+              }}</span>
               <span class="tabular-nums text-[var(--text-muted)]">{{ preview.range }}</span>
             </div>
             <app-progress-bar

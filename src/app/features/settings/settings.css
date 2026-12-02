@@ -6,7 +6,10 @@
 .accent-option {
   cursor: pointer;
   border: 1px solid var(--border-subtle);
-  transition: background-color 150ms, border-color 150ms, color 150ms;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
 }
 
 .theme-option {

@@ -3,9 +3,12 @@ import { Component, computed, input } from '@angular/core';
 import { ButtonSize, ButtonVariant } from '../../../core/models/ui.model';
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'border-transparent bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:bg-[var(--accent-solid-hover)]',
-  secondary: 'border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)]',
-  ghost: 'border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]',
+  primary:
+    'border-transparent bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:bg-[var(--accent-solid-hover)]',
+  secondary:
+    'border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)]',
+  ghost:
+    'border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -28,7 +31,9 @@ export class Button {
   readonly ariaExpanded = input<boolean | null>(null);
   readonly ariaControls = input('');
 
-  protected readonly buttonClasses = computed(() => `${variantClasses[this.variant()]} ${sizeClasses[this.size()]}`);
+  protected readonly buttonClasses = computed(
+    () => `${variantClasses[this.variant()]} ${sizeClasses[this.size()]}`,
+  );
 
   protected preventDisabledClick(event: Event): void {
     if (!this.disabled()) return;

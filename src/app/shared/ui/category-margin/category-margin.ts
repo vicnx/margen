@@ -1,7 +1,11 @@
 import { formatNumber } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
 
-import { CategoryProgress, STATUS_LABELS, evaluateCategoryLimit } from '../../../core/models/category.model';
+import {
+  CategoryProgress,
+  STATUS_LABELS,
+  evaluateCategoryLimit,
+} from '../../../core/models/category.model';
 import { EntryAmountPipe } from '../entry-amount.pipe';
 import { ProgressBar } from '../progress-bar/progress-bar';
 

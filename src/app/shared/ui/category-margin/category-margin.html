@@ -27,8 +27,12 @@
       </span>
       <span class="tabular-nums">{{ percentage }}</span>
     </p>
-    <app-progress-bar [percentage]="limitMetrics.percentage" [status]="limitMetrics.status"
-      [ariaLabel]="title + ' · ' + category.name" [ariaValueText]="percentage + ' · ' + label" />
+    <app-progress-bar
+      [percentage]="limitMetrics.percentage"
+      [status]="limitMetrics.status"
+      [ariaLabel]="title + ' · ' + category.name"
+      [ariaValueText]="percentage + ' · ' + label"
+    />
     @if (!compact()) {
       <p>
         @if (limitMetrics.remaining < 0) {

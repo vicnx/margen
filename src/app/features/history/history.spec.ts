@@ -7,16 +7,29 @@ import { EntryForm } from '../entries/entry-form';
 import { History } from './history';
 
 const first: QuantityEntry = {
-  id: 'first', categoryId: 'cigarettes', categoryNameSnapshot: 'Cigarros', type: 'quantity',
-  unit: 'cigarros', amount: 1, limitSnapshot: 5, period: 'daily', periodKey: '2026-12-01',
-  timeZone: 'Europe/Madrid', occurredAt: '2026-12-01T10:00:00Z', note: '',
+  id: 'first',
+  categoryId: 'cigarettes',
+  categoryNameSnapshot: 'Cigarros',
+  type: 'quantity',
+  unit: 'cigarros',
+  amount: 1,
+  limitSnapshot: 5,
+  period: 'daily',
+  periodKey: '2026-12-01',
+  timeZone: 'Europe/Madrid',
+  occurredAt: '2026-12-01T10:00:00Z',
+  note: '',
 };
 const second: QuantityEntry = {
-  ...first, id: 'second', categoryNameSnapshot: 'Otro registro', occurredAt: '2026-12-02T10:00:00Z',
+  ...first,
+  id: 'second',
+  categoryNameSnapshot: 'Otro registro',
+  occurredAt: '2026-12-02T10:00:00Z',
 };
 
 describe('History', () => {
-  const listPage = vi.fn<(...args: Parameters<EntryDataService['listPage']>) => Promise<EntryPage>>();
+  const listPage =
+    vi.fn<(...args: Parameters<EntryDataService['listPage']>) => Promise<EntryPage>>();
   let fixture: ComponentFixture<History>;
   let view: HTMLElement;
 
@@ -37,8 +50,9 @@ describe('History', () => {
   }
 
   function clickButton(label: string, scope: ParentNode = view): void {
-    const button = Array.from(scope.querySelectorAll('button'))
-      .find((candidate) => candidate.textContent?.trim() === label);
+    const button = Array.from(scope.querySelectorAll('button')).find(
+      (candidate) => candidate.textContent?.trim() === label,
+    );
     expect(button).toBeDefined();
     button!.click();
   }
@@ -69,7 +83,9 @@ describe('History', () => {
     form.saved.emit(corrected);
     await render();
 
-    expect(view.querySelector('[role=alert]')?.textContent).toContain('últimos registros disponibles');
+    expect(view.querySelector('[role=alert]')?.textContent).toContain(
+      'últimos registros disponibles',
+    );
     const rows = view.querySelectorAll('li');
     expect(rows).toHaveLength(2);
     expect(rows[0]?.textContent).toContain('3 cigarros');
@@ -85,7 +101,12 @@ describe('History', () => {
 
   it('retries the same next page and appends its entries without duplicating a visible row', async () => {
     const cursor = { id: first.id, occurredAt: first.occurredAt };
-    const older = { ...first, id: 'older', categoryNameSnapshot: 'Registro antiguo', occurredAt: '2026-11-30T10:00:00Z' };
+    const older = {
+      ...first,
+      id: 'older',
+      categoryNameSnapshot: 'Registro antiguo',
+      occurredAt: '2026-11-30T10:00:00Z',
+    };
     listPage.mockResolvedValueOnce({ entries: [second, first], nextCursor: cursor });
     await render();
 

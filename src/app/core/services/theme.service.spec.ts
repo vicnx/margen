@@ -6,7 +6,11 @@ import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
   const preferences = { bulkGet: vi.fn(), bulkPut: vi.fn() };
-  const runTransaction = (_mode: string, _table: typeof preferences, work: () => Promise<unknown>) => work();
+  const runTransaction = (
+    _mode: string,
+    _table: typeof preferences,
+    work: () => Promise<unknown>,
+  ) => work();
   const transaction = vi.fn(runTransaction);
 
   beforeEach(() => {
@@ -67,7 +71,9 @@ describe('ThemeService', () => {
 
   it('ignores a failed save that belongs to an older selection', async () => {
     let rejectOlder!: (error: Error) => void;
-    const olderSave = new Promise<string>((_, reject) => { rejectOlder = reject; });
+    const olderSave = new Promise<string>((_, reject) => {
+      rejectOlder = reject;
+    });
     preferences.bulkPut.mockReturnValueOnce(olderSave);
 
     const service = TestBed.inject(ThemeService);
@@ -82,7 +88,10 @@ describe('ThemeService', () => {
   });
 
   it('migrates both legacy preferences and removes the old key', async () => {
-    localStorage.setItem('margen.preferences.v1', JSON.stringify({ theme: 'forest', accent: 'sky' }));
+    localStorage.setItem(
+      'margen.preferences.v1',
+      JSON.stringify({ theme: 'forest', accent: 'sky' }),
+    );
 
     await TestBed.inject(ThemeService).restorePreferences();
 
@@ -116,7 +125,11 @@ describe('ThemeService', () => {
     const beforeCommit = vi.fn();
     transaction.mockImplementationOnce(async (_mode, _table, work) => {
       const restored = await work();
-      beforeCommit(service.theme(), service.accent(), localStorage.getItem('margen.preferences.v1'));
+      beforeCommit(
+        service.theme(),
+        service.accent(),
+        localStorage.getItem('margen.preferences.v1'),
+      );
       return restored;
     });
 
@@ -167,4 +180,3 @@ describe('ThemeService', () => {
     expect(service.accent()).toBe(DEFAULT_ACCENT);
   });
 });
-

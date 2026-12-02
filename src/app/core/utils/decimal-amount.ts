@@ -5,8 +5,9 @@ export function sumDecimalAmounts(amounts: readonly number[]): number {
   for (const amount of amounts) {
     const decimal = getDecimalParts(amount);
     const commonExponent = Math.min(exponent, decimal.exponent);
-    total = scaleCoefficient(total, exponent, commonExponent)
-      + scaleCoefficient(decimal.coefficient, decimal.exponent, commonExponent);
+    total =
+      scaleCoefficient(total, exponent, commonExponent) +
+      scaleCoefficient(decimal.coefficient, decimal.exponent, commonExponent);
     exponent = commonExponent;
   }
 
@@ -23,8 +24,10 @@ export function isAtLeastFraction(
   const maximum = getDecimalParts(limit);
   const exponent = Math.min(consumed.exponent, maximum.exponent);
 
-  return scaleCoefficient(consumed.coefficient, consumed.exponent, exponent) * denominator
-    >= scaleCoefficient(maximum.coefficient, maximum.exponent, exponent) * numerator;
+  return (
+    scaleCoefficient(consumed.coefficient, consumed.exponent, exponent) * denominator >=
+    scaleCoefficient(maximum.coefficient, maximum.exponent, exponent) * numerator
+  );
 }
 
 // Valor decimal = coeficiente × 10 elevado al exponente. Admite también notación científica.

@@ -39,8 +39,7 @@ export interface EntryPage {
 }
 
 export type QuickEntryUndoResult =
-  | { readonly status: 'removed' }
-  | { readonly status: 'changed'; readonly entry: Entry };
+  { readonly status: 'removed' } | { readonly status: 'changed'; readonly entry: Entry };
 
 export interface EntryTotal {
   readonly type: CategoryType;

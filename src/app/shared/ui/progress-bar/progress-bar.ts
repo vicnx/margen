@@ -21,9 +21,7 @@ export class ProgressBar {
   readonly ariaLabel = input('Progreso del límite');
   readonly ariaValueText = input<string | null>(null);
 
-  protected readonly clampedWidth = computed(() =>
-    Math.min(Math.max(this.percentage(), 0), 100),
-  );
+  protected readonly clampedWidth = computed(() => Math.min(Math.max(this.percentage(), 0), 100));
 
   protected readonly barColor = computed(() => barColors[this.status()]);
   protected readonly statusLabels = STATUS_LABELS;

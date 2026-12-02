@@ -40,12 +40,12 @@ export function getHistoryPeriodProgress(
 ): EntryPeriodProgress[] {
   return totals.map((total) => {
     const matchesCurrent = total.type === current.type && total.unit === current.unit;
-    const recordedLimit = useCurrentLimit && matchesCurrent
-      ? undefined
-      : getRecordedLimit(entries, total, current.period);
-    const limitSource = recordedLimit !== undefined
-      ? 'recorded'
-      : matchesCurrent ? 'current' : 'unavailable';
+    const recordedLimit =
+      useCurrentLimit && matchesCurrent
+        ? undefined
+        : getRecordedLimit(entries, total, current.period);
+    const limitSource =
+      recordedLimit !== undefined ? 'recorded' : matchesCurrent ? 'current' : 'unavailable';
 
     return {
       progress: {
@@ -60,7 +60,11 @@ export function getHistoryPeriodProgress(
   });
 }
 
-function getRecordedLimit(entries: readonly Entry[], total: EntryTotal, period: PeriodType): number | undefined {
+function getRecordedLimit(
+  entries: readonly Entry[],
+  total: EntryTotal,
+  period: PeriodType,
+): number | undefined {
   let latest = '';
   let limit: number | undefined;
   for (const entry of entries) {

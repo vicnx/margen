@@ -24,8 +24,16 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
 @Component({
   selector: 'app-settings',
   imports: [
-    PageHeader, Card, ConfirmationBadge, ProgressBar, Button, SettingsCredits,
-    LucidePalette, LucideSparkles, LucideCheck, LucideRotateCcw,
+    PageHeader,
+    Card,
+    ConfirmationBadge,
+    ProgressBar,
+    Button,
+    SettingsCredits,
+    LucidePalette,
+    LucideSparkles,
+    LucideCheck,
+    LucideRotateCcw,
   ],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
@@ -65,7 +73,9 @@ export class Settings {
     try {
       const { updateDemoData } = await loadDemoData();
       await updateDemoData(this.database, enabled);
-      this.demoNotice.set({ message: enabled ? 'Datos de prueba cargados' : 'Datos de prueba retirados' });
+      this.demoNotice.set({
+        message: enabled ? 'Datos de prueba cargados' : 'Datos de prueba retirados',
+      });
     } catch {
       this.demoError.set('No se pudieron actualizar los datos de prueba.');
     } finally {

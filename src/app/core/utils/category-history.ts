@@ -1,7 +1,12 @@
 import { Category } from '../models/category-data.model';
 import { CategoryHistory, Entry } from '../models/entry.model';
 import { getCategoryProgress, getHistoryPeriodProgress } from './category-progress';
-import { groupDaysByPeriod, groupEntriesByDay, sumEntryAmounts, summarizeEntryDays } from './entry-history';
+import {
+  groupDaysByPeriod,
+  groupEntriesByDay,
+  sumEntryAmounts,
+  summarizeEntryDays,
+} from './entry-history';
 import { getCalendarPeriodKey } from './period';
 
 export function buildCategoryHistory(
@@ -20,7 +25,12 @@ export function buildCategoryHistory(
     return {
       ...period,
       totals,
-      progress: getHistoryPeriodProgress(currentProgress, periodEntries, totals, period.key >= currentKey),
+      progress: getHistoryPeriodProgress(
+        currentProgress,
+        periodEntries,
+        totals,
+        period.key >= currentKey,
+      ),
     };
   });
 

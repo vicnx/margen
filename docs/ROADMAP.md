@@ -19,7 +19,7 @@
 | 3. Formulario de categorías | Completado | Agrupar los campos en un borrador tipado y distinguir el error de carga de una lista vacía. |
 | 4. Preferencias visuales | Completado | Restaurar tema y acento juntos al completar la transacción. |
 | 5. Documentación y despliegue | Completado | Alinear el README con la rama `master` y ejecutar las pruebas antes de compilar para Pages. |
-| 6. Formato | Pendiente | Revisar el formato con la configuración de Prettier en un cambio separado. |
+| 6. Formato | Completado | Revisar el formato con la configuración de Prettier en un cambio separado. |
 
 ## Mejoras de la revisión de código
 
@@ -30,5 +30,5 @@
 | 3. Fecha y recuperación de datos | Completado | Actualizar el día al volver a la app y conservar la lista de Historial si falla una recarga. |
 | 4. Contraste | Completado | Mejorar la legibilidad de botones y enlaces en los acentos afectados. |
 | 5. Consultas y pruebas de datos | Completado | Acotar las lecturas, paginar Historial y cubrir altas, correcciones, archivado y fallos con pruebas de integración. Separar los datos de prueba de su carga. |
-| 6. Formato | Pendiente | Aplicar el paso de Prettier en un cambio dedicado. |
+| 6. Formato | Completado | Aplicar el paso de Prettier en un cambio dedicado. |
 
