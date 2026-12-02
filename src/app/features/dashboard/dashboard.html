@@ -1,20 +1,24 @@
 <div class="space-y-5">
-  <app-page-header title="Hoy" [subtitle]="(today() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''" />
+  <app-page-header title="Hoy" [subtitle]="(displayedDay() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''" />
 
   @if (error()) {
     <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
     <app-button size="sm" (click)="load()">Reintentar</app-button>
   } @else if (loading()) {
-    <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando categorías y registros…</p>
-  } @else if (items().length === 0) {
+    <p role="status" class="text-sm text-[var(--text-secondary)]">
+      {{ hasData() ? 'Actualizando registros…' : 'Cargando categorías y registros…' }}
+    </p>
+  }
+
+  @if (hasData() && items().length === 0) {
     <app-card>
       <p class="text-sm text-[var(--text-secondary)]">Crea tu primera categoría para apuntar gastos o consumos.</p>
       <a routerLink="/categories" class="mt-4 inline-flex py-2 text-sm font-medium text-[var(--accent)] hover:underline">
         Crear categoría
       </a>
     </app-card>
-  } @else {
-  @let feedback = entryFeedback();
+  } @else if (hasData()) {
+    @let feedback = entryFeedback();
     @let saveError = quickEntryError();
     <section aria-label="Registros de hoy" class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
       @for (item of items(); track item.category.id) {

@@ -7,6 +7,10 @@ export function getEntryDay(entry: Entry): string {
   return getPeriodKey(new Date(entry.occurredAt), 'daily', entry.timeZone);
 }
 
+export function getEntryCalendarPeriod(entry: Entry, period: PeriodType): string {
+  return getCalendarPeriodKey(getEntryDay(entry), period);
+}
+
 export function getEntryAmount(entry: Entry): EntryTotal {
   return entry.type === 'monetary'
     ? { type: entry.type, unit: entry.currency, amount: entry.amountMinorUnits }

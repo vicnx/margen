@@ -20,5 +20,9 @@ export class MargenDatabase extends Dexie {
     });
 
     this.version(2).stores({ preferences: '&id' });
+
+    this.version(3).stores({
+      entries: '&id, categoryId, occurredAt, periodKey, [categoryId+periodKey], [categoryId+occurredAt], [occurredAt+id]',
+    });
   }
 }

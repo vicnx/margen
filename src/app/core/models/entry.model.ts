@@ -31,6 +31,13 @@ export interface QuantityEntry extends EntryBase {
 
 export type Entry = MonetaryEntry | QuantityEntry;
 
+export type EntryPageCursor = Pick<Entry, 'occurredAt' | 'id'>;
+
+export interface EntryPage {
+  readonly entries: Entry[];
+  readonly nextCursor: EntryPageCursor | null;
+}
+
 export type QuickEntryUndoResult =
   | { readonly status: 'removed' }
   | { readonly status: 'changed'; readonly entry: Entry };

@@ -29,6 +29,6 @@
 | 2. Registro rápido | Completado | Deshacer un `+1` accidental y conservar el foco al guardar con teclado. |
 | 3. Fecha y recuperación de datos | Completado | Actualizar el día al volver a la app y conservar la lista de Historial si falla una recarga. |
 | 4. Contraste | Completado | Mejorar la legibilidad de botones y enlaces en los acentos afectados. |
-| 5. Consultas y pruebas de datos | Pendiente | Acotar las lecturas, paginar Historial y cubrir altas, correcciones, archivado y fallos con pruebas de integración. Revisar la separación de los datos de prueba si siguen en uso. |
+| 5. Consultas y pruebas de datos | Completado | Acotar las lecturas, paginar Historial y cubrir altas, correcciones, archivado y fallos con pruebas de integración. Separar los datos de prueba de su carga. |
 | 6. Formato | Pendiente | Aplicar el paso de Prettier en un cambio dedicado. |
 

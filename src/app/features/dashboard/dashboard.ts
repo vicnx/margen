@@ -1,5 +1,5 @@
 import { DOCUMENT, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Category, QuantityCategory } from '../../core/models/category-data.model';
@@ -8,7 +8,8 @@ import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getCategoryProgress } from '../../core/utils/category-progress';
-import { groupEntriesByDay, sumEntryAmounts } from '../../core/utils/entry-history';
+import { getEntryCalendarPeriod, groupEntriesByDay, sumEntryAmounts } from '../../core/utils/entry-history';
+import { getCalendarPeriodKey } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
@@ -23,15 +24,17 @@ import { EntryForm } from '../entries/entry-form';
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements OnInit {
+export class Dashboard {
   private readonly document = inject(DOCUMENT);
   private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);
   private readonly localDay = inject(LocalDayService);
-  private readonly categories = signal<Category[]>([]);
-  private readonly entries = signal<Entry[]>([]);
+  private readonly snapshot = signal<{ day: string; categories: Category[]; entries: Entry[] } | null>(null);
+  private loadRequest = 0;
 
   protected readonly today = this.localDay.today;
+  protected readonly displayedDay = computed(() => this.snapshot()?.day ?? this.today());
+  protected readonly hasData = computed(() => this.snapshot() !== null);
   protected readonly addingToId = signal<string | null>(null);
   protected readonly quickEntryPending = signal(false);
   protected readonly loading = signal(true);
@@ -45,7 +48,7 @@ export class Dashboard implements OnInit {
 
   private readonly entriesByCategoryAndDay = computed(() => {
     const byCategory = new Map<string, Entry[]>();
-    for (const entry of this.entries()) {
+    for (const entry of this.snapshot()?.entries ?? []) {
       const entries = byCategory.get(entry.categoryId);
       if (entries) entries.push(entry);
       else byCategory.set(entry.categoryId, [entry]);
@@ -56,12 +59,15 @@ export class Dashboard implements OnInit {
   });
 
   protected readonly items = computed(() => {
-    const today = this.today();
+    const snapshot = this.snapshot();
+    if (!snapshot) return [];
+
+    const { day, categories } = snapshot;
     const byCategory = this.entriesByCategoryAndDay();
-    return this.categories().map((category) => {
+    return categories.map((category) => {
       const entriesByDay = byCategory.get(category.id) ?? new Map<string, readonly Entry[]>();
-      const progress = getCategoryProgress(category, entriesByDay, today);
-      const totals = sumEntryAmounts(entriesByDay.get(today) ?? []);
+      const progress = getCategoryProgress(category, entriesByDay, day);
+      const totals = sumEntryAmounts(entriesByDay.get(day) ?? []);
       if (totals.length === 0) {
         totals.push({ type: progress.type, unit: progress.unit, amount: 0 });
       }
@@ -69,23 +75,32 @@ export class Dashboard implements OnInit {
     });
   });
 
-  ngOnInit(): void {
+  constructor() {
     this.localDay.refresh();
-    void this.load();
+    effect(() => {
+      const day = this.today();
+      untracked(() => void this.load(day));
+    });
   }
 
-  protected async load(): Promise<void> {
+  protected async load(day = this.today()): Promise<void> {
+    const request = ++this.loadRequest;
     this.loading.set(true);
     this.error.set('');
     try {
       const categories = await this.categoryData.listActive();
-      const entries = await this.entryData.listForCategories(categories.map((category) => category.id));
-      this.entries.set(entries);
-      this.categories.set(categories);
+      const entries = await this.entryData.listForCurrentPeriods(categories, day);
+      if (request === this.loadRequest && day === this.today()) {
+        this.snapshot.set({ day, categories, entries });
+      }
     } catch {
-      this.error.set('No se pudieron cargar las categorías y los registros.');
+      if (request === this.loadRequest && day === this.today()) {
+        this.error.set(this.hasData()
+          ? 'No se pudieron actualizar los registros. Se muestran los últimos datos disponibles.'
+          : 'No se pudieron cargar las categorías y los registros.');
+      }
     } finally {
-      this.loading.set(false);
+      if (request === this.loadRequest) this.loading.set(false);
     }
   }
 
@@ -119,7 +134,7 @@ export class Dashboard implements OnInit {
 
   protected entrySaved(entry: Entry, quick = false): void {
     this.localDay.refresh();
-    this.entries.update((entries) => [...entries, entry]);
+    this.updateEntry(entry.id, entry);
     this.addingToId.set(null);
     this.entryFeedback.set(quick && entry.type === 'quantity'
       ? { kind: 'quick', entry }
@@ -142,14 +157,14 @@ export class Dashboard implements OnInit {
       }
 
       if (result.status === 'changed') {
-        this.entries.update((entries) => entries.map((current) => current.id === entry.id ? result.entry : current));
+        this.updateEntry(entry.id, result.entry);
         this.entryFeedback.set(null);
         this.quickEntryError.set({
           categoryId: entry.categoryId,
           message: 'El registro cambió en otra pestaña. Se ha conservado la versión actual.',
         });
       } else {
-        this.entries.update((entries) => entries.filter((current) => current.id !== entry.id));
+        this.updateEntry(entry.id);
         this.entryFeedback.set({ kind: 'undone', entry });
       }
     } catch {
@@ -157,5 +172,22 @@ export class Dashboard implements OnInit {
     } finally {
       this.quickEntryPending.set(false);
     }
+  }
+
+  private updateEntry(id: string, entry?: Entry): void {
+    this.snapshot.update((snapshot) => {
+      if (!snapshot) return null;
+
+      const entries = snapshot.entries.filter((current) => current.id !== id);
+      const category = snapshot.categories.find(({ id }) => id === entry?.categoryId);
+      if (entry && category
+        && getEntryCalendarPeriod(entry, category.period) === getCalendarPeriodKey(snapshot.day, category.period)) {
+        entries.push(entry);
+      }
+      return { ...snapshot, entries };
+    });
+
+    // Una lectura anterior al guardado puede acabar después y devolver una copia obsoleta.
+    if (this.loading()) void this.load();
   }
 }

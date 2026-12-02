@@ -1,11 +1,12 @@
 <div class="space-y-6">
   <app-page-header title="Historial" subtitle="Consulta y corrige tus gastos y consumos." />
+  <app-confirmation-badge [notice]="correctionOutsidePage()" [persistent]="true" />
 
   @if (error(); as loadError) {
     <div class="space-y-2">
       <p role="alert" class="field-error">{{ loadError }}</p>
-      <app-button size="sm" [disabled]="loading() || editingId() !== null" [focusableWhenDisabled]="true"
-        (click)="load()">{{ loading() ? 'Reintentando…' : 'Reintentar' }}</app-button>
+      <app-button size="sm" [disabled]="loading() !== null || editingId() !== null" [focusableWhenDisabled]="true"
+        (click)="load()">{{ loading() === 'refresh' ? 'Reintentando…' : 'Reintentar' }}</app-button>
     </div>
   }
 
@@ -33,7 +34,7 @@
                 </app-entry-summary>
               </div>
               @if (editingId() !== entry.id) {
-                <app-button size="sm" [disabled]="loading() || editingId() !== null" (click)="startCorrection(entry)">Corregir</app-button>
+                <app-button size="sm" [disabled]="loading() !== null || editingId() !== null" (click)="startCorrection(entry)">Corregir</app-button>
               }
             </div>
             @if (editingId() === entry.id) {
@@ -45,5 +46,17 @@
         </li>
       }
     </ul>
+
+    @if (nextCursor()) {
+      <div class="space-y-2">
+        @if (moreError()) {
+          <p role="alert" class="field-error">No se pudieron cargar más registros.</p>
+        }
+        <app-button size="sm" [disabled]="loading() !== null || editingId() !== null" [focusableWhenDisabled]="true"
+          (click)="load(true)">
+          {{ loading() === 'more' ? 'Cargando…' : moreError() ? 'Reintentar' : 'Cargar más' }}
+        </app-button>
+      </div>
+    }
   }
 </div>

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { Entry, QuantityEntry } from '../../core/models/entry.model';
+import { EntryPage, QuantityEntry } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { EntryForm } from '../entries/entry-form';
 import { History } from './history';
@@ -16,15 +16,15 @@ const second: QuantityEntry = {
 };
 
 describe('History', () => {
-  const listAll = vi.fn<() => Promise<Entry[]>>();
+  const listPage = vi.fn<(...args: Parameters<EntryDataService['listPage']>) => Promise<EntryPage>>();
   let fixture: ComponentFixture<History>;
   let view: HTMLElement;
 
   beforeEach(() => {
-    listAll.mockReset().mockResolvedValue([second, first]);
+    listPage.mockReset().mockResolvedValue({ entries: [second, first], nextCursor: null });
     TestBed.configureTestingModule({
       imports: [History],
-      providers: [{ provide: EntryDataService, useValue: { listAll } }],
+      providers: [{ provide: EntryDataService, useValue: { listPage } }],
     });
     fixture = TestBed.createComponent(History);
     view = fixture.nativeElement as HTMLElement;
@@ -44,13 +44,13 @@ describe('History', () => {
   }
 
   it('distinguishes a failed first read from an empty history and retries it', async () => {
-    listAll.mockRejectedValueOnce(new Error('Read failed'));
+    listPage.mockRejectedValueOnce(new Error('Read failed'));
     await render();
 
     expect(view.querySelector('[role=alert]')?.textContent).toContain('No se pudieron cargar');
     expect(view.textContent).not.toContain('aparecerán aquí');
 
-    listAll.mockResolvedValueOnce([]);
+    listPage.mockResolvedValueOnce({ entries: [], nextCursor: null });
     clickButton('Reintentar');
     await render();
 
@@ -64,7 +64,7 @@ describe('History', () => {
     fixture.detectChanges();
 
     const corrected = { ...first, amount: 3, occurredAt: '2026-12-03T10:00:00Z' };
-    listAll.mockRejectedValueOnce(new Error('Refresh failed'));
+    listPage.mockRejectedValueOnce(new Error('Refresh failed'));
     const form = fixture.debugElement.query(By.directive(EntryForm)).componentInstance as EntryForm;
     form.saved.emit(corrected);
     await render();
@@ -75,11 +75,34 @@ describe('History', () => {
     expect(rows[0]?.textContent).toContain('3 cigarros');
     expect(rows[0]?.querySelector('.confirmation')?.textContent).toContain('Registro corregido');
 
-    listAll.mockResolvedValueOnce([corrected, second]);
+    listPage.mockResolvedValueOnce({ entries: [corrected, second], nextCursor: null });
     clickButton('Reintentar');
     await render();
 
     expect(view.querySelector('[role=alert]')).toBeNull();
     expect(view.querySelector('li')?.textContent).toContain('3 cigarros');
+  });
+
+  it('retries the same next page and appends its entries without duplicating a visible row', async () => {
+    const cursor = { id: first.id, occurredAt: first.occurredAt };
+    const older = { ...first, id: 'older', categoryNameSnapshot: 'Registro antiguo', occurredAt: '2026-11-30T10:00:00Z' };
+    listPage.mockResolvedValueOnce({ entries: [second, first], nextCursor: cursor });
+    await render();
+
+    listPage.mockRejectedValueOnce(new Error('Page failed'));
+    clickButton('Cargar más');
+    await render();
+    expect(view.querySelector('[role=alert]')?.textContent).toContain('No se pudieron cargar más');
+    expect(view.querySelectorAll('li')).toHaveLength(2);
+    expect(listPage).toHaveBeenLastCalledWith(30, cursor);
+
+    listPage.mockResolvedValueOnce({ entries: [first, older], nextCursor: null });
+    clickButton('Reintentar');
+    await render();
+    expect(listPage).toHaveBeenLastCalledWith(30, cursor);
+    expect(view.querySelector('[role=alert]')).toBeNull();
+    expect(view.querySelectorAll('li')).toHaveLength(3);
+    expect(view.textContent).toContain('Registro antiguo');
+    expect(view.textContent).not.toContain('Cargar más');
   });
 });

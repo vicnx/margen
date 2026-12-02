@@ -1,12 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 
+import { Category } from '../models/category-data.model';
 import { CategoryType } from '../models/category.model';
-import { Entry, EntryDraft, QuantityEntry, QuickEntryUndoResult } from '../models/entry.model';
+import { Entry, EntryDraft, EntryPage, EntryPageCursor, QuantityEntry, QuickEntryUndoResult } from '../models/entry.model';
 import { FieldValidationError } from '../models/field-error.model';
-import { getEntryDay } from '../utils/entry-history';
+import { getEntryCalendarPeriod, getEntryDay } from '../utils/entry-history';
 import { createId } from '../utils/id';
 import { toMinorUnits } from '../utils/money';
-import { getPeriodKey } from '../utils/period';
+import { getCalendarPeriodKey, getCalendarPeriodStart, getPeriodKey, shiftCalendarDate } from '../utils/period';
 import { MargenDatabase } from './margen-database';
 
 @Injectable({ providedIn: 'root' })
@@ -20,12 +21,37 @@ export class EntryDataService {
     );
   }
 
-  listAll(): Promise<Entry[]> {
-    return this.database.entries.orderBy('occurredAt').reverse().toArray();
+  async listPage(size: number, before: EntryPageCursor | null = null): Promise<EntryPage> {
+    const table = this.database.entries;
+    const index = '[occurredAt+id]';
+    const range = before ? table.where(index).below([before.occurredAt, before.id]) : table.orderBy(index);
+    const rows = await range.reverse().limit(size + 1).toArray();
+    const entries = rows.slice(0, size);
+    const last = entries.at(-1);
+
+    return {
+      entries,
+      nextCursor: last && rows.length > size ? { occurredAt: last.occurredAt, id: last.id } : null,
+    };
   }
 
-  listForCategories(categoryIds: string[]): Promise<Entry[]> {
-    return this.database.entries.where('categoryId').anyOf(categoryIds).toArray();
+  listForCurrentPeriods(categories: readonly Pick<Category, 'id' | 'period'>[], today: string): Promise<Entry[]> {
+    const table = this.database.entries;
+    return this.database.transaction('r', table, async () => {
+      const byCategory = await Promise.all(categories.map(async ({ id, period }) => {
+        const start = getCalendarPeriodStart(today, period);
+        const next = shiftCalendarDate(start, period, 1);
+        // El instante UTC de un día local puede quedar en el día anterior o en el siguiente.
+        const from = `${shiftCalendarDate(start, 'daily', -1)}T00:00:00.000Z`;
+        const until = `${shiftCalendarDate(next, 'daily', 1)}T00:00:00.000Z`;
+        const key = getCalendarPeriodKey(today, period);
+        return table.where('[categoryId+occurredAt]')
+          .between([id, from], [id, until])
+          .filter((entry) => getEntryCalendarPeriod(entry, period) === key)
+          .toArray();
+      }));
+      return byCategory.flat();
+    });
   }
 
   create(categoryId: string, draft: EntryDraft, expectedType?: CategoryType): Promise<Entry> {

@@ -58,3 +58,9 @@ export function getCalendarWeekStart(day: string): string {
   date.setUTCDate(date.getUTCDate() + 1 - weekday);
   return date.toISOString().split('T')[0];
 }
+
+export function getCalendarPeriodStart(day: string, period: PeriodType): string {
+  if (period === 'weekly') return getCalendarWeekStart(day);
+  if (period === 'monthly') return `${getCalendarPeriodKey(day, period)}-01`;
+  return day;
+}

@@ -1,1 +1,1 @@
-export const loadDemoData = () => import('./demo-data.mock');
+export const loadDemoData = () => import('./demo-data.local');
