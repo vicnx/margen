@@ -1,108 +1,48 @@
-# MARGEN
+<div align="center">
+  <img src="public/icon-192.png" width="88" height="88" alt="Logotipo de MARGEN">
+  <h1>MARGEN</h1>
+  <p><strong>Controla lo que gastas. Controla lo que consumes. Conoce siempre tu margen.</strong></p>
+  <p>
+    <a href="https://vicnx.github.io/margen/"><strong>🚀 Abrir MARGEN</strong></a> ·
+    <a href="#-cómo-funciona">Cómo funciona</a> ·
+    <a href="#-funciones">Funciones</a> ·
+    <a href="#-capturas-en-móvil">Capturas</a>
+  </p>
+</div>
 
-> *"Controla lo que gastas. Controla lo que consumes. Conoce siempre tu margen."*
+---
 
-MARGEN es una aplicación web personal, 100 % frontend, para controlar límites de gasto monetario y consumo cuantificable en distintos periodos sin bloquear registros al superar un límite.
+## 🎯 ¿Qué es MARGEN?
 
-## Requisitos
+**MARGEN** es una aplicación web personal para saber cuánto llevas gastado o consumido y cuánto margen te queda. Puedes usarla para llevar el presupuesto de alimentación, seguir tu consumo diario de café o controlar cualquier otra cantidad que puedas medir.
 
-- **Node.js**: `22.23.2` (definido en [`.nvmrc`](.nvmrc))
-- **npm**: `10.x` o superior
-- **Git**
+## 🧭 Cómo funciona
 
-## Instalación de dependencias
+1. **Fija un límite por categoría.** Usa dinero para un presupuesto, como **200 € al mes** para alimentación, o unidades para un contador, como **3 tazas al día**. Puedes elegir un periodo diario, semanal o mensual.
+2. **Apunta lo que gastas o consumes.** Registra el importe de un gasto o toca **+1** para sumar una unidad. También puedes introducir otra cantidad, cambiar la fecha y añadir una nota.
+3. **Consulta tu margen.** En Inicio ves lo registrado hoy y el progreso de cada límite en su periodo. La barra avisa al llegar al **80 %** y señala cuando alcanzas o superas el **100 %**. Puedes seguir registrando en cualquier momento.
 
-```bash
-npm ci
-```
+## ✨ Funciones
 
-Para instalar desde cero o actualizar `package-lock.json` tras modificar `package.json`:
+- 📅 **Historial.** Revisa y corrige registros. Abre una categoría para ver sus totales agrupados por día, semana o mes, según el periodo elegido.
+- 🗂️ **Categorías a tu medida.** Edita los límites y los periodos en cualquier momento. Puedes archivar una categoría cuando dejes de usarla.
+- 🎨 **Apariencia personalizable.** Elige entre cuatro temas y cinco colores de acento. La interfaz se adapta a ordenador y móvil.
+- 🔒 **Datos en tu navegador.** Las categorías, los registros y las preferencias se guardan en IndexedDB. Puedes usar MARGEN sin crear una cuenta.
 
-```bash
-npm install
-```
+## 📸 Capturas en móvil
 
-## Arranque local
+### 🏠 Inicio
 
-```bash
-npm start
-```
+Los registros de hoy, los avisos de límite y los botones para añadir gastos o consumos.
 
-La aplicación quedará disponible en `http://localhost:4200/#/dashboard`.
+<p align="center">
+  <img src="docs/capturas/inicio.png" width="425" alt="Inicio de MARGEN en móvil con los márgenes de Alimentación, Café y Ocio">
+</p>
 
-Al iniciar la aplicación con `npm start` o `npm run start:network`, abre **Ajustes → Datos de prueba → Cargar Comidas y Cigarros**. El bloque aparece al principio de Ajustes en el servidor de desarrollo. Puedes volver a pulsar **Cargar Comidas y Cigarros** para incorporar los meses nuevos a los ejemplos ya cargados. Para eliminarlas junto con sus registros, usa **Retirar datos de prueba**.
+### 📊 Detalle de categoría
 
-## Pruebas unitarias
+El margen mensual de Alimentación y su historial, con el mes actual desplegado para consultar los registros.
 
-```bash
-npm test -- --watch=false
-```
-
-## Compilación
-
-### Compilación de producción estándar
-
-```bash
-npm run build
-```
-
-### Compilación para GitHub Pages
-
-```bash
-npm run build:pages
-```
-
-Ejecuta `ng build --base-href /margen/` y genera los archivos estáticos en `dist/margen/browser/`, con `index.html` directamente en esa carpeta.
-
-## Despliegue automático con GitHub Actions y GitHub Pages
-
-El repositorio incluye el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
-
-1. Se dispara automáticamente con cada `push` a la rama `master` o de forma manual mediante `workflow_dispatch`.
-2. El job `build` instala dependencias con `npm ci` usando la versión de Node de `.nvmrc` y ejecuta `npm test -- --watch=false`. Si las pruebas pasan, compila con `npm run build:pages` y sube `dist/margen/browser` como artefacto de Pages.
-3. El job `deploy` depende de `build` y publica ese artefacto en el entorno `github-pages` mediante `actions/deploy-pages` y el `GITHUB_TOKEN` con permisos mínimos (`pages: write` e `id-token: write`).
-4. Usa `concurrency` con el grupo `pages` y `cancel-in-progress: false` para evitar despliegues simultáneos sin interrumpir uno ya en curso.
-
-### Configuración previa en GitHub
-
-En el repositorio de GitHub debe estar seleccionada la fuente oficial de Actions:
-
-`Settings → Pages → Build and deployment → Source → GitHub Actions`
-
-### Cómo revisar errores en Actions
-
-1. Abre la pestaña **Actions** del repositorio en GitHub.
-2. Selecciona la ejecución del workflow **Deploy MARGEN to GitHub Pages**.
-3. Revisa el job que haya fallado (`build` o `deploy`) y abre el paso marcado con error. **Run unit tests** muestra qué pruebas fallaron. **Build for GitHub Pages** muestra los errores de compilación.
-
-### URL pública prevista
-
-Una vez publicado correctamente el artefacto tras un `push` a `master`, la aplicación estará accesible en:
-
-`https://<usuario>.github.io/margen/`
-
-Las rutas utilizan navegación mediante hash (`withHashLocation()`), por ejemplo:
-
-`https://<usuario>.github.io/margen/#/dashboard`
-
-## Estructura principal del proyecto
-
-```text
-margen/
-├── .github/workflows/deploy.yml   # Despliegue automático a GitHub Pages
-├── docs/                          # Documentación funcional, arquitectura, modelo y roadmap
-├── public/                        # Activos estáticos públicos
-├── src/
-│   ├── styles.css                 # Tailwind CSS 4 + variables CSS de temas y acentos
-│   └── app/
-│       ├── core/
-│       │   ├── layout/            # AppShell y navegación responsive
-│       │   ├── models/            # Modelos e interfaces compartidas
-│       │   └── services/          # Servicios globales (ThemeService)
-│       ├── shared/ui/             # Componentes reutilizables (Button, Card, PageHeader, ProgressBar)
-│       └── features/              # Vistas por dominio (dashboard, categories, history, settings)
-├── .nvmrc                         # Versión fija de Node.js para desarrollo y CI
-├── AGENTS.md                      # Reglas permanentes de MARGEN GUARDIAN
-├── angular.json                   # Configuración de compilación y pruebas de Angular
-└── package.json                   # Scripts y dependencias del proyecto
-```
+<p align="center">
+  <img src="docs/capturas/historial.png" width="425" alt="Detalle de Alimentación en móvil con el margen mensual y el historial desplegado">
+</p>
