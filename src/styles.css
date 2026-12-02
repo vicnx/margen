@@ -78,9 +78,14 @@
    ========================================================================== */
 
 :root,
+[data-accent] {
+  --accent-solid-hover: color-mix(in srgb, var(--accent-solid), black 12%);
+}
+
+:root,
 [data-accent='emerald'] {
-  --accent: #34a87b;
-  --accent-solid: #238961;
+  --accent: #42b889;
+  --accent-solid: #1b7652;
   --accent-soft: rgba(52, 168, 123, 0.15);
 }
 
@@ -92,40 +97,41 @@
 
 [data-accent='amber'] {
   --accent: #e09c34;
-  --accent-solid: #b77412;
+  --accent-solid: #9c600d;
   --accent-soft: rgba(224, 156, 52, 0.16);
 }
 
 [data-accent='rose'] {
-  --accent: #e06b81;
+  --accent: #ea8196;
   --accent-solid: #bd4259;
   --accent-soft: rgba(224, 107, 129, 0.15);
 }
 
 [data-accent='violet'] {
-  --accent: #9583eb;
+  --accent: #a593f1;
   --accent-solid: #6a55cc;
   --accent-soft: rgba(149, 131, 235, 0.16);
 }
 
+/* Tonos de acento para texto sobre las superficies claras. */
 [data-theme='light'][data-accent='emerald'] {
-  --accent: #1f8a5b;
+  --accent: #176647;
 }
 
 [data-theme='light'][data-accent='sky'] {
-  --accent: #1d76bc;
+  --accent: #155e96;
 }
 
 [data-theme='light'][data-accent='amber'] {
-  --accent: #b77412;
+  --accent: #89550c;
 }
 
 [data-theme='light'][data-accent='rose'] {
-  --accent: #bd4259;
+  --accent: #a0354d;
 }
 
 [data-theme='light'][data-accent='violet'] {
-  --accent: #6a55cc;
+  --accent: #5846b3;
 }
 
 /* ==========================================================================
