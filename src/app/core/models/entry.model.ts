@@ -76,6 +76,11 @@ export interface CategoryHistory {
   readonly dayCount: number;
 }
 
+export interface CategoryTrendPeriod {
+  readonly start: string;
+  readonly amount: number | null;
+}
+
 export interface EntryDraft {
   readonly date: string;
   readonly amount: number | null;

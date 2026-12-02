@@ -1,7 +1,7 @@
 import { MonetaryCategory, QuantityCategory } from '../models/category-data.model';
 import { evaluateCategoryLimit } from '../models/category.model';
 import { MonetaryEntry, QuantityEntry } from '../models/entry.model';
-import { buildCategoryHistory } from './category-history';
+import { buildCategoryHistory, getCategoryTrend } from './category-history';
 import { getCategoryProgress } from './category-progress';
 import { groupEntriesByDay } from './entry-history';
 
@@ -100,5 +100,66 @@ describe('buildCategoryHistory', () => {
         remaining: 0,
       });
     }
+  });
+
+  it('compares the last six completed months in order using only the current type and currency', () => {
+    const today = '2026-01-03';
+    const history = buildCategoryHistory(
+      category,
+      [
+        { ...expense, id: 'outside', occurredAt: '2025-06-30T12:00:00Z' },
+        { ...expense, id: 'december', occurredAt: '2025-12-01T12:00:00Z', amountMinorUnits: 1230 },
+        { ...expense, id: 'other-currency', occurredAt: '2025-11-20T12:00:00Z', currency: 'USD' },
+        {
+          ...expense,
+          id: 'other-type',
+          type: 'quantity',
+          unit: 'EUR',
+          amount: 25,
+          limitSnapshot: 100,
+          occurredAt: '2025-12-15T12:00:00Z',
+        },
+        { ...expense, id: 'january', occurredAt: '2026-01-02T12:00:00Z' },
+        { ...expense, id: 'next', occurredAt: '2026-02-01T12:00:00Z' },
+      ],
+      today,
+    );
+
+    expect(getCategoryTrend(history, today)).toEqual([
+      { start: '2025-07-01', amount: null },
+      { start: '2025-08-01', amount: null },
+      { start: '2025-09-01', amount: null },
+      { start: '2025-10-01', amount: null },
+      { start: '2025-11-01', amount: null },
+      { start: '2025-12-01', amount: 1230 },
+    ]);
+  });
+
+  it.each([
+    { period: 'daily', earliest: '2025-12-30', latest: '2026-01-04' },
+    { period: 'weekly', earliest: '2025-11-24', latest: '2025-12-29' },
+  ] as const)('uses closed $period calendar periods and the stored time zone', (expected) => {
+    const today = '2026-01-05';
+    const quantity: QuantityCategory = {
+      ...category,
+      period: expected.period,
+      type: 'quantity',
+      unit: 'unidades',
+      limit: 10,
+    };
+    const entry: QuantityEntry = {
+      ...expense,
+      type: 'quantity',
+      unit: quantity.unit,
+      amount: 2.5,
+      limitSnapshot: 10,
+      occurredAt: '2026-01-05T00:30:00Z',
+      timeZone: 'America/New_York',
+    };
+    const trend = getCategoryTrend(buildCategoryHistory(quantity, [entry], today), today);
+
+    expect(trend).toHaveLength(6);
+    expect(trend[0]).toEqual({ start: expected.earliest, amount: null });
+    expect(trend.at(-1)).toEqual({ start: expected.latest, amount: 2.5 });
   });
 });

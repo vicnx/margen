@@ -22,6 +22,8 @@
       <app-category-margin [progress]="currentProgress" />
     </app-card>
 
+    <app-category-trend [history]="history" [today]="today()" />
+
     <section aria-labelledby="category-history-title" class="space-y-3">
       <h2 id="category-history-title" class="text-lg font-semibold text-[var(--text-primary)]">
         Historial

@@ -16,6 +16,7 @@ import { CategoryMargin } from '../../shared/ui/category-margin/category-margin'
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntrySummary } from '../entries/entry-summary';
+import { CategoryTrend } from './category-trend';
 
 @Component({
   selector: 'app-category-detail',
@@ -26,6 +27,7 @@ import { EntrySummary } from '../entries/entry-summary';
     PageHeader,
     Card,
     CategoryMargin,
+    CategoryTrend,
     EntryAmountPipe,
     EntrySummary,
   ],
@@ -38,7 +40,7 @@ export class CategoryDetail {
   private readonly entryData = inject(EntryDataService);
   private readonly localDay = inject(LocalDayService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly today = this.localDay.today;
+  protected readonly today = this.localDay.today;
   protected readonly relativeDays = computed(() => {
     const today = this.today();
     const yesterday = shiftCalendarDate(today, 'daily', -1);

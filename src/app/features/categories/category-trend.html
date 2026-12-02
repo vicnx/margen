@@ -1,0 +1,36 @@
+@let data = chart();
+<app-card>
+  <section class="space-y-4" aria-labelledby="category-trend-title">
+    <h2 id="category-trend-title" class="text-base font-semibold text-[var(--text-primary)]">
+      {{ data.title }}
+    </h2>
+
+    @if (data.hasRecords) {
+      <ol class="space-y-3 text-sm" role="list">
+        @for (point of data.points; track point.start) {
+          <li class="trend-period">
+            <time class="text-[var(--text-secondary)]" [attr.datetime]="point.start">
+              {{ point.label }}
+            </time>
+            <span class="trend-amount tabular-nums">
+              @if (point.amount === null) {
+                <span class="text-[var(--text-secondary)]">Sin registros</span>
+              } @else {
+                <strong class="font-semibold text-[var(--text-primary)]">
+                  {{ point.amount | entryAmount: data.type : data.unit }}
+                </strong>
+              }
+            </span>
+            <span class="trend-track" aria-hidden="true">
+              <span class="trend-bar" [style.width.%]="point.width"></span>
+            </span>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="text-sm text-[var(--text-secondary)]">
+        Aún no hay registros en {{ data.unit }} para estos periodos.
+      </p>
+    }
+  </section>
+</app-card>

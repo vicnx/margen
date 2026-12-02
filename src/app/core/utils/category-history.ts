@@ -1,5 +1,5 @@
 import { Category } from '../models/category-data.model';
-import { CategoryHistory, Entry } from '../models/entry.model';
+import { CategoryHistory, CategoryTrendPeriod, Entry } from '../models/entry.model';
 import { getCategoryProgress, getHistoryPeriodProgress } from './category-progress';
 import {
   groupDaysByPeriod,
@@ -7,7 +7,7 @@ import {
   sumEntryAmounts,
   summarizeEntryDays,
 } from './entry-history';
-import { getCalendarPeriodKey } from './period';
+import { getCalendarPeriodKey, getCalendarPeriodStart, shiftCalendarDate } from './period';
 
 export function buildCategoryHistory(
   category: Category,
@@ -40,4 +40,22 @@ export function buildCategoryHistory(
     totals: sumEntryAmounts(categoryEntries),
     dayCount: days.length,
   };
+}
+
+export function getCategoryTrend(history: CategoryHistory, today: string): CategoryTrendPeriod[] {
+  const { period, type, unit } = history.currentProgress;
+  const totalsByPeriod = new Map(history.periods.map(({ key, totals }) => [key, totals]));
+  const trend: CategoryTrendPeriod[] = [];
+  let start = getCalendarPeriodStart(today, period);
+
+  for (let index = 0; index < 6; index++) {
+    start = shiftCalendarDate(start, period, -1);
+    const key = getCalendarPeriodKey(start, period);
+    const amount = totalsByPeriod
+      .get(key)
+      ?.find((total) => total.type === type && total.unit === unit)?.amount;
+    trend.push({ start, amount: amount ?? null });
+  }
+
+  return trend.reverse();
 }
