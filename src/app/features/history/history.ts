@@ -17,8 +17,8 @@ import { EntrySummary } from '../entries/entry-summary';
 })
 export class History implements OnInit {
   private readonly entryData = inject(EntryDataService);
-  protected readonly entries = signal<Entry[]>([]);
-  protected readonly loading = signal(true);
+  protected readonly entries = signal<Entry[] | null>(null);
+  protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly correctedEntry = signal<Entry | null>(null);
   protected readonly editingId = signal<string | null>(null);
@@ -28,12 +28,16 @@ export class History implements OnInit {
   }
 
   protected async load(): Promise<void> {
+    if (this.loading() || this.editingId() !== null) return;
+
     this.loading.set(true);
-    this.error.set('');
     try {
       this.entries.set(await this.entryData.listAll());
+      this.error.set('');
     } catch {
-      this.error.set('No se pudieron cargar los registros.');
+      this.error.set(this.entries() === null
+        ? 'No se pudieron cargar los registros.'
+        : 'No se pudo actualizar el historial. Se muestran los últimos registros disponibles.');
     } finally {
       this.loading.set(false);
     }
@@ -47,7 +51,10 @@ export class History implements OnInit {
   }
 
   protected async correctionSaved(entry: Entry): Promise<void> {
-    this.entries.update((entries) => entries.map((current) => current.id === entry.id ? entry : current));
+    this.entries.update((entries) => entries
+      ?.map((current) => current.id === entry.id ? entry : current)
+      .sort((first, second) => second.occurredAt.localeCompare(first.occurredAt)
+        || second.id.localeCompare(first.id)) ?? null);
     this.editingId.set(null);
     this.correctedEntry.set(entry);
     await this.load();

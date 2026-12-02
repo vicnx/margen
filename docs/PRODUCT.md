@@ -15,8 +15,10 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 
 - Periodos soportados: **diario** (`daily`), **semanal** (`weekly`) y **mensual** (`monthly`).
 - **Inicio** muestra lo registrado hoy en cada categoría activa y una barra de progreso del límite diario, semanal o mensual, según su configuración. Los contadores permiten sumar una unidad con un toque o introducir otra cantidad. Los gastos se registran por importe. El formulario permite cambiar la fecha y añadir una nota.
+- Al volver a la app, la fecha local y los periodos visibles se actualizan de inmediato.
 - **Detalle de categoría** muestra el margen del periodo en curso. El historial resume el total acumulado y los días con registros. Presenta una fila con total y progreso por día, semana o mes, según la frecuencia configurada. Al abrir una fila se ven los registros por día y sus horas. Las categorías diarias usan Hoy, Ayer y Anteayer si hay registros en esos días. Los periodos futuros aparecen al final.
 - Al guardar un registro en Inicio o corregirlo en Historial, aparece una confirmación breve junto a su cantidad o importe. Para los registros de otra fecha, Inicio indica el día guardado.
+- Si falla una recarga del Historial, la lista disponible y las correcciones ya guardadas siguen visibles. El aviso permite reintentar la lectura.
 - Junto al último `+1` guardado, Inicio ofrece **Deshacer** hasta que se guarda otro registro o se sale de la pantalla. La acción retira esa anotación y actualiza el total y el margen.
 - Los avisos de alta y edición de categorías aparecen en la tarjeta. El archivado se confirma en esa tarjeta y se comunica junto a la lista. Los errores de validación se muestran debajo del campo que se puede corregir.
 - En Ajustes se puede reintentar el guardado de un tema o color de acento aplicado para la sesión. Inicio y las barras del detalle de categoría usan los mismos avisos al acercarse al límite, alcanzarlo o superarlo.

@@ -1,19 +1,27 @@
 <div class="space-y-6">
   <app-page-header title="Historial" subtitle="Consulta y corrige tus gastos y consumos." />
 
-  @if (error()) {
-    <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
-    <app-button size="sm" (click)="load()">Reintentar</app-button>
-  } @else if (loading() && entries().length === 0) {
-    <p class="text-sm text-[var(--text-secondary)]">Cargando registros…</p>
-  } @else if (entries().length === 0) {
+  @if (error(); as loadError) {
+    <div class="space-y-2">
+      <p role="alert" class="field-error">{{ loadError }}</p>
+      <app-button size="sm" [disabled]="loading() || editingId() !== null" [focusableWhenDisabled]="true"
+        (click)="load()">{{ loading() ? 'Reintentando…' : 'Reintentar' }}</app-button>
+    </div>
+  }
+
+  @let records = entries();
+  @if (records === null) {
+    @if (loading() && !error()) {
+      <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando registros…</p>
+    }
+  } @else if (records.length === 0) {
     <app-card>
       <p class="text-sm text-[var(--text-secondary)]">Tus gastos y consumos aparecerán aquí cuando los añadas desde Inicio.</p>
     </app-card>
   } @else {
     @let corrected = correctedEntry();
     <ul class="space-y-3">
-      @for (entry of entries(); track entry.id) {
+      @for (entry of records; track entry.id) {
         <li>
           <app-card>
             <div class="flex flex-wrap items-start justify-between gap-3">
