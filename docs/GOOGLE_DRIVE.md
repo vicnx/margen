@@ -1,6 +1,6 @@
 # Activar Google Drive en MARGEN
 
-La integración necesita un cliente web de Google del proyecto MARGEN. Funciona con Angular en el navegador. La aplicación local sigue funcionando sin cuenta. Mientras el identificador esté vacío, Ajustes mostrará un aviso y no habrá copias externas desde esta versión.
+La integración necesita un cliente web de Google del proyecto MARGEN. Funciona con Angular en el navegador. La aplicación local sigue funcionando sin cuenta. El identificador público de producción ya está integrado. La publicación del sitio y la activación del acceso público en Google son pasos independientes.
 
 ## Configuración en Google Cloud
 
@@ -12,7 +12,7 @@ La integración necesita un cliente web de Google del proyecto MARGEN. Funciona 
 6. En [Clientes](https://console.cloud.google.com/auth/clients) elige **Crear cliente → Aplicación web**. Usa el nombre **MARGEN web**. En el cliente de producción añade únicamente el origen JavaScript `https://vicnx.github.io`.
 
    Omite rutas, barras finales y fragmentos como `/margen/` o `/#/settings`. El flujo usa una ventana emergente. Deja vacías las URI de redirección. Guarda.
-7. Copia únicamente el **ID de cliente** terminado en `.apps.googleusercontent.com`. Es público y se entrega al navegador. Puedes facilitárselo a Codex o ponerlo entre las comillas vacías de `factory: () => ''` en [drive-auth.service.ts](../src/app/core/services/drive-auth.service.ts). No compartas ni guardes en el repositorio el secreto, tokens, archivos de credenciales o capturas de la consola. No hace falta una clave API.
+7. Copia únicamente el **ID de cliente** terminado en `.apps.googleusercontent.com`. Es público y se entrega al navegador. Si necesitas cambiarlo, actualiza el valor de `DRIVE_CLIENT_ID` en [drive-auth.service.ts](../src/app/core/services/drive-auth.service.ts). No compartas ni guardes en el repositorio el secreto, tokens, archivos de credenciales o capturas de la consola. No hace falta una clave API.
 8. Reinicia el servidor de desarrollo si estaba abierto. Para Pages se requiere una nueva compilación que incluya el identificador. Configurar Google Cloud por sí solo no modifica la versión publicada.
 
 [Consentimiento y usuarios de prueba](https://developers.google.com/workspace/guides/configure-oauth-consent) · [Cliente web y orígenes](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) · [Espacio de aplicación](https://developers.google.com/workspace/drive/api/guides/appdata)

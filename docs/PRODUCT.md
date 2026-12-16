@@ -24,7 +24,7 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 - Junto al último `+1` guardado, Inicio ofrece **Deshacer** hasta que se guarda otro registro o se sale de la pantalla. La acción retira esa anotación y actualiza el total y el margen.
 - Los avisos de alta y edición de categorías aparecen en la tarjeta. El archivado se confirma en esa tarjeta y se comunica junto a la lista. Los errores de validación se muestran debajo del campo que se puede corregir.
 - En Ajustes se puede reintentar el guardado de un tema o color de acento aplicado para la sesión. Inicio y las barras del detalle de categoría usan los mismos avisos al acercarse al límite, alcanzarlo o superarlo.
-- En **Ajustes → Copias en Google Drive**, la versión local reemplaza la descarga y apertura de archivos por versiones manuales en el espacio de MARGEN de la cuenta elegida. Conectar es opcional. Se necesita internet para consultar y guardar copias. Se muestra la cuenta, se verifica cada subida y se pueden consultar versiones anteriores de cinco en cinco. No hay sincronización automática ni borrado de versiones.
+- En **Ajustes → Copias en Google Drive**, MARGEN reemplaza la descarga y apertura de archivos por versiones manuales en el espacio de MARGEN de la cuenta elegida. Conectar es opcional. Se necesita internet para consultar y guardar copias. Se muestra la cuenta, se verifica cada subida y se pueden consultar versiones anteriores de cinco en cinco. No hay sincronización automática ni borrado de versiones.
 - **Revisar** valida la copia y muestra fecha y recuentos antes de confirmar la sustitución local. Permite conservar la apariencia actual o restaurar tema, acento y mascota. Una copia sin mascota mantiene la local. La sesión de Drive termina al desconectar, salir de Ajustes, recargar o caducar. [Activación y migración de archivos anteriores](GOOGLE_DRIVE.md).
 - Un límite de cero indica una categoría sin límite. Los registros deben tener un importe o una cantidad mayor que cero.
 - **Nunca se bloquean registros** por superar un límite; la interfaz informa mediante tres estados visuales coherentes en todos los temas:
@@ -37,8 +37,8 @@ Desde el pie de Ajustes se accede a **Sobre MARGEN**, **Privacidad** y **Términ
 
 ## Funcionalidades en revisión
 
-- **Ajustes → Mascota** ofrece Miga (esmeralda), Tiza (violeta) y Nimbo (cielo) en los cambios locales. Elegir una mascota aplica su acento y guarda ambas preferencias. El color se puede cambiar después en Ajustes. La mascota acompaña las confirmaciones y cambia de expresión según el margen. Al tocarla en la barra se puede consultar cuánto queda o cuánto se ha excedido el límite.
-- El manifiesto y los iconos de instalación están en la referencia de Git. Los cambios locales añaden el acceso a todas las pantallas y el registro sin conexión una vez completada la precarga inicial. Consulta [el estado de verificación](PROJECT_STATUS.md) para conocer su disponibilidad y [el checklist de Safari](RELEASE_READINESS.md#checklist-de-safari-en-iphone) para validar la instalación en iPhone.
+- **Ajustes → Mascota** ofrece Miga (esmeralda), Tiza (violeta) y Nimbo (cielo). Elegir una mascota aplica su acento y guarda ambas preferencias. El color se puede cambiar después en Ajustes. La mascota acompaña las confirmaciones y cambia de expresión según el margen. Al tocarla en la barra se puede consultar cuánto queda o cuánto se ha excedido el límite.
+- El manifiesto y los iconos de instalación están en la referencia de Git. La PWA permite el acceso a todas las pantallas y el registro sin conexión una vez completada la precarga inicial. Consulta [el estado de verificación](PROJECT_STATUS.md) para conocer su disponibilidad y [el checklist de Safari](RELEASE_READINESS.md#checklist-de-safari-en-iphone) para validar la instalación en iPhone.
 
 ## Pantallas y estados de interfaz
 
@@ -92,7 +92,7 @@ En Light, el indicador ámbar de aviso usa `#b57412` para alcanzar un contraste 
 - `shared/ui/card/`, `button/` y `page-header/` definen tarjetas, acciones y títulos. Las tarjetas usan `rounded-2xl` y bordes sutiles. Botones, formularios y navegación usan radios de la familia `rounded-xl` o `0.75rem`.
 - `shared/ui/category-margin/` y `progress-bar/` representan el límite y el consumo. La barra se limita visualmente al 100 % y el texto permite leer el porcentaje o el estado. `features/categories/category-trend.*` muestra una gráfica de barras horizontales con importes en texto y marca los periodos sin registros compatibles.
 - `shared/ui/entry-confirmation/` y `confirmation-badge/` colocan el resultado cerca del importe o de la acción. Los errores de campo se asocian a las entradas y los contenedores anuncian carga o error mediante `role="status"` o `role="alert"`. Los elementos utilizables por teclado tienen un contorno de foco visible.
-- La navegación y los botones usan transiciones de unos 150 ms y la barra de margen de 300 ms. Los cambios locales incorporan sprites para las mascotas en `public/mascots/`, con parpadeo y movimiento solo cuando el usuario permite animaciones. La reacción distingue el margen normal, el aviso, el límite exacto y el exceso.
+- La navegación y los botones usan transiciones de unos 150 ms y la barra de margen de 300 ms. La aplicación incorpora sprites para las mascotas en `public/mascots/`, con parpadeo y movimiento solo cuando el usuario permite animaciones. La reacción distingue el margen normal, el aviso, el límite exacto y el exceso.
 
 ### Diseño adaptable e instalación
 

@@ -2,6 +2,12 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-16 · Configuración del cliente web de Google para Pages
+
+- **Objetivo y cambios.** El propietario facilitó el identificador público y autorizó el commit y el despliegue de la aplicación completa, incluido `43cd3ba`. Se configuró `DRIVE_CLIENT_ID` en `drive-auth.service.ts` y se actualizaron README, guía de Drive, producto, arquitectura, estado y preparación. No se añadieron secretos ni permisos de Google.
+- **Comprobaciones.** Pasaron 88 pruebas en 16 archivos y el build de Pages con aviso de 9,06 kB. La salida contiene el identificador en un paquete JavaScript y los índices de presentación, privacidad y términos.
+- **Pendientes al preparar la publicación.** Comprobar el despliegue y los enlaces públicos. La activación en Google Cloud, el consentimiento, la prueba real de Drive y Safari siguen pendientes.
+
 ## 2026-12-16 · Revisión previa al commit local
 
 - **Alcance.** Agrupar los cambios pendientes desde `41ce006` por petición del propietario. Incluye la PWA, mascotas, mejoras de registros, Me deben, Drive, páginas públicas y consolidación de documentación. No se solicitó publicar.

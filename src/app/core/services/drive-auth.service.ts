@@ -5,7 +5,7 @@ import { GoogleOAuth, GoogleTokenResponse } from '../models/drive.model';
 // Identificador público del cliente web. Consulta docs/GOOGLE_DRIVE.md.
 export const DRIVE_CLIENT_ID = new InjectionToken<string>('Google Drive client ID', {
   providedIn: 'root',
-  factory: () => '',
+  factory: () => '144864585058-500f3383ed79lbhb6n4lk0eg81smgn47.apps.googleusercontent.com',
 });
 
 const scope = 'https://www.googleapis.com/auth/drive.appdata';
