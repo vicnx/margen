@@ -7,46 +7,106 @@
         tabindex="-1"
         class="text-base font-semibold text-[var(--text-primary)]"
       >
-        Copias de seguridad
+        Copias en Google Drive
       </h2>
       <p class="mt-1 text-sm text-[var(--text-secondary)]">
-        Guarda tus categorías, registros y preferencias en un archivo JSON.
+        Guarda categorías, registros, deudas y apariencia en el espacio privado de MARGEN en Drive.
+        Cada copia es manual y conserva las anteriores. Al conectar, verás el correo de la cuenta
+        elegida.
+        <a
+          class="underline underline-offset-2"
+          href="privacy/index.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Política de privacidad</a
+        >
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <app-button
-        size="sm"
-        variant="primary"
-        [disabled]="busy()"
-        [focusableWhenDisabled]="true"
-        (click)="exportBackup()"
-      >
-        {{ operation() === 'export' ? 'Preparando copia…' : 'Descargar copia' }}
-      </app-button>
-      <app-button
-        size="sm"
-        [disabled]="busy()"
-        [focusableWhenDisabled]="true"
-        (click)="backupFile.click()"
-      >
-        {{ operation() === 'read' ? 'Validando copia…' : 'Abrir copia' }}
-      </app-button>
-      <input
-        #backupFile
-        type="file"
-        accept=".json,application/json"
-        hidden
-        (change)="readBackup(backupFile)"
-      />
+    @if (!auth.configured) {
+      <p class="text-sm text-[var(--text-secondary)]">
+        Falta configurar el cliente de Google de MARGEN. Tus datos siguen en este dispositivo.
+      </p>
+    } @else if (!auth.secure) {
+      <p class="text-sm text-[var(--text-secondary)]">
+        Para conectar con Drive, abre MARGEN mediante HTTPS o localhost.
+      </p>
+    } @else if (!auth.connected()) {
+      <p class="text-sm text-[var(--text-secondary)]">
+        Al conectar, Google te pedirá elegir una cuenta. MARGEN solo solicita acceso a sus propios
+        datos en Drive.
+      </p>
+      @if (auth.ready()) {
+        <app-button size="sm" variant="primary" [disabled]="busy()" (click)="connect()">
+          {{ operation() === 'connect' ? 'Esperando a Google…' : 'Elegir cuenta de Google' }}
+        </app-button>
+      } @else {
+        <app-button size="sm" variant="primary" [disabled]="busy()" (click)="prepare()">
+          {{ operation() === 'prepare' ? 'Cargando Google…' : 'Conectar Google Drive' }}
+        </app-button>
+      }
+    } @else {
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm font-medium break-all text-[var(--text-primary)]">{{
+          account()
+        }}</span>
+        <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="disconnect()"
+          >Desconectar</app-button
+        >
+      </div>
+      @if (!preview()) {
+        <div class="flex flex-wrap items-center gap-2">
+          @if (account()) {
+            <app-button size="sm" variant="primary" [disabled]="busy()" (click)="save()">
+              {{ operation() === 'save' ? 'Guardando y verificando…' : 'Guardar copia' }}
+            </app-button>
+          }
+          <app-button size="sm" [disabled]="busy()" (click)="refresh()"
+            >Actualizar lista</app-button
+          >
+        </div>
+        @if (operation() === 'list' || operation() === 'connect') {
+          <p role="status" class="text-sm text-[var(--text-secondary)]">Consultando Drive…</p>
+        } @else if (operation() === 'read') {
+          <p role="status" class="text-sm text-[var(--text-secondary)]">Validando copia…</p>
+        } @else if (loaded() && !copies().length && !nextPage()) {
+          <p class="text-sm text-[var(--text-secondary)]">Aún no hay copias en esta cuenta.</p>
+        }
+        @if (copies().length) {
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">Copias guardadas</h3>
+          <ul class="space-y-2">
+            @for (copy of copies(); track copy.id) {
+              <li class="flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+                <time
+                  class="text-sm text-[var(--text-primary)]"
+                  [attr.datetime]="copy.createdTime"
+                  >{{ copy.createdTime | date: 'medium' }}</time
+                >
+                <app-button
+                  size="sm"
+                  [disabled]="busy()"
+                  [ariaLabel]="'Revisar copia del ' + (copy.createdTime | date: 'medium')"
+                  (click)="read(copy)"
+                  >Revisar</app-button
+                >
+              </li>
+            }
+          </ul>
+        }
+        @if (nextPage(); as token) {
+          <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="refresh(token)"
+            >Ver anteriores</app-button
+          >
+        }
+      }
       <app-confirmation-badge [notice]="notice()" />
-    </div>
+    }
 
     @if (error(); as message) {
       <p class="field-error" role="alert">{{ message }}</p>
     }
 
-    @if (preview(); as selected) {
+    @if (auth.connected() && preview(); as selected) {
       <section
         class="space-y-4 border-t pt-4"
         aria-labelledby="backup-preview-heading"
@@ -61,33 +121,45 @@
           >
             Copia lista para restaurar
           </h3>
-          <p class="mt-1 text-sm break-words text-[var(--text-secondary)]">{{ selected.name }}</p>
         </div>
 
         <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <div>
             <dt class="text-[var(--text-secondary)]">Fecha de la copia</dt>
             <dd class="font-medium text-[var(--text-primary)]">
-              {{ selected.data.exportedAt | date: 'medium' }}
+              {{ selected.exportedAt | date: 'medium' }}
             </dd>
           </div>
           <div>
             <dt class="text-[var(--text-secondary)]">Categorías</dt>
             <dd class="font-medium text-[var(--text-primary)]">
-              {{ selected.data.categories.length }}
+              {{ selected.categories.length }}
             </dd>
           </div>
           <div>
             <dt class="text-[var(--text-secondary)]">Registros</dt>
             <dd class="font-medium text-[var(--text-primary)]">
-              {{ selected.data.entries.length }}
+              {{ selected.entries.length }}
             </dd>
           </div>
+          @if ('receivables' in selected) {
+            <div>
+              <dt class="text-[var(--text-secondary)]">Deudas</dt>
+              <dd class="font-medium text-[var(--text-primary)]">
+                {{ selected.receivables.length }}
+              </dd>
+            </div>
+          }
         </dl>
 
         <p class="text-sm text-[var(--text-primary)]">
-          Restaurar sustituye las categorías y los registros guardados en este navegador. Puedes
-          descargar una copia de los datos actuales antes de continuar.
+          Restaurar sustituye las categorías y los registros guardados en este navegador.
+          @if ('receivables' in selected) {
+            También sustituye las deudas por las de la copia.
+          } @else {
+            Esta copia antigua conserva las deudas de este navegador.
+          }
+          Si quieres conservar los datos actuales, cancela y guarda una copia antes de continuar.
         </p>
         <label class="flex w-fit items-center gap-2 text-sm text-[var(--text-primary)]">
           <input
@@ -98,7 +170,7 @@
             [disabled]="busy()"
             (change)="restoreAppearance.set(appearance.checked)"
           />
-          Restaurar también el tema y el color de acento
+          Restaurar también el tema, el color de acento y la mascota si figura en la copia
         </label>
 
         <div class="flex flex-wrap gap-2">

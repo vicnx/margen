@@ -1,27 +1,46 @@
 import { formatNumber } from '@angular/common';
-import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, input, signal } from '@angular/core';
 
 import {
   CategoryProgress,
   STATUS_LABELS,
   evaluateCategoryLimit,
 } from '../../../core/models/category.model';
+import { MASCOTS, MascotExpression } from '../../../core/models/mascot.model';
+import { LocalDayService } from '../../../core/services/local-day.service';
+import { MascotService } from '../../../core/services/mascot.service';
+import { getCalendarPeriodStart } from '../../../core/utils/period';
 import { EntryAmountPipe } from '../entry-amount.pipe';
+import { MascotAvatar } from '../mascot-avatar/mascot-avatar';
 import { ProgressBar } from '../progress-bar/progress-bar';
 
 @Component({
   selector: 'app-category-margin',
-  imports: [EntryAmountPipe, ProgressBar],
+  imports: [EntryAmountPipe, MascotAvatar, ProgressBar],
+  providers: [EntryAmountPipe],
   templateUrl: './category-margin.html',
   styleUrl: './category-margin.css',
 })
 export class CategoryMargin {
   private readonly locale = inject(LOCALE_ID);
+  private readonly entryAmount = inject(EntryAmountPipe);
+  private readonly today = inject(LocalDayService).today;
+  protected readonly mascot = inject(MascotService).mascot;
 
   readonly progress = input.required<CategoryProgress>();
   readonly compact = input(false);
   readonly limitTitle = input('');
+  readonly periodDate = input<string | null>(null);
+  readonly usingCurrentLimit = input(false);
+
+  protected readonly summaryOpen = signal(false);
+  protected readonly mascotName = computed(() => MASCOTS[this.mascot()].name);
   protected readonly metrics = computed(() => evaluateCategoryLimit(this.progress()));
+  protected readonly expression = computed<MascotExpression>(() => {
+    const { status, remaining } = this.metrics();
+    if (status === 'exceeded') return remaining === 0 ? 'surprised' : 'grumpy';
+    return status === 'warning' ? 'attentive' : 'happy';
+  });
   protected readonly statusLabel = computed(() => {
     const { status, remaining } = this.metrics();
     return status === 'exceeded' && remaining === 0 ? 'Límite alcanzado' : STATUS_LABELS[status];
@@ -43,4 +62,43 @@ export class CategoryMargin {
     weekly: 'Límite de esta semana',
     monthly: 'Límite de este mes',
   };
+
+  protected readonly mascotSummary = computed(() => {
+    const { type, unit, period } = this.progress();
+    const { remaining } = this.metrics();
+    const amount = this.entryAmount.transform(Math.abs(remaining), type, unit);
+    const date = this.periodDate();
+    if (date) {
+      const displayed = getCalendarPeriodStart(date, period);
+      const current = getCalendarPeriodStart(this.today(), period);
+      if (displayed < current) {
+        const closing = this.usingCurrentLimit()
+          ? 'Con el límite actual, ese periodo habría terminado'
+          : 'Ese periodo terminó';
+        if (remaining === 0) return `${closing} justo en el límite.`;
+        return remaining < 0
+          ? `${closing} ${amount} por encima del límite.`
+          : `${closing} con ${amount} de margen.`;
+      }
+      if (displayed > current) {
+        if (remaining === 0) return 'Los registros de ese periodo ya alcanzan el límite.';
+        return remaining < 0
+          ? `Los registros de ese periodo suman ${amount} por encima del límite.`
+          : `Quedan ${amount} de margen para ese periodo.`;
+      }
+    }
+
+    const scope = { daily: 'de hoy', weekly: 'de esta semana', monthly: 'de este mes' }[period];
+    if (remaining === 0) return `Has llegado al límite ${scope}.`;
+    if (remaining < 0) return `Llevas ${amount} por encima del límite ${scope}.`;
+
+    const until = { daily: 'para hoy', weekly: 'hasta el domingo', monthly: 'hasta fin de mes' }[
+      period
+    ];
+    return `Tienes ${amount} de margen ${until}.`;
+  });
+
+  protected toggleSummary(): void {
+    this.summaryOpen.update((open) => !open);
+  }
 }

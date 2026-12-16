@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Política de privacidad · MARGEN</title>
+    <meta
+      name="description"
+      content="MARGEN guarda tus registros en el navegador. Tú decides si quieres enviar una copia a tu cuenta de Google Drive."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../information.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../about/index.html"
+        ><img src="../favicon.svg" width="36" height="36" alt="" /> MARGEN</a
+      >
+      <a class="open" href="../">Abrir MARGEN <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <p class="label">Actualizado el 16 de diciembre de 2026</p>
+      <h1>Política de privacidad</h1>
+      <p class="intro">
+        MARGEN guarda tus registros en el navegador. Tú decides si quieres enviar una copia a tu
+        cuenta de Google Drive.
+      </p>
+
+      <h2>Qué se guarda en tu dispositivo</h2>
+      <p>
+        Las categorías, límites, gastos, consumos, fechas, notas, deudas pendientes y cobradas,
+        nombres o alias y preferencias de apariencia se guardan en IndexedDB. MARGEN los utiliza
+        para calcular márgenes, mostrar tu historial y recordar tus ajustes. El navegador también
+        puede guardar recursos de la aplicación para abrirla sin conexión.
+      </p>
+      <p>
+        Los registros permanecen en ese perfil del navegador hasta que los modificas, sustituyes o
+        eliminas, o hasta que se borra el almacenamiento del sitio. MARGEN no añade cifrado propio.
+        Evita anotar datos sensibles y usa alias para identificar a otras personas.
+      </p>
+      <h2>Qué ocurre al conectar Google Drive</h2>
+      <p>
+        Cuando pulsas «Conectar Google Drive», se carga la biblioteca de autorización de Google.
+        Google gestiona la selección de cuenta y el consentimiento. MARGEN solicita el permiso
+        <code>drive.appdata</code>, limitado a su espacio de aplicación en Drive. No solicita acceso
+        general a tus documentos.
+      </p>
+      <ul>
+        <li>
+          Tras autorizar el acceso, MARGEN consulta tu dirección de correo para mostrar la cuenta
+          elegida. Conserva el correo y el token de acceso en memoria durante la sesión de Ajustes.
+          El correo de la cuenta y el token no se incluyen en la copia.
+        </li>
+        <li>
+          Al guardar, el navegador envía a Google los registros y preferencias indicados arriba,
+          incluidas las notas y deudas, en formato JSON. MARGEN comprueba la copia leyendo de vuelta
+          su contenido.
+        </li>
+        <li>
+          Para listar versiones, MARGEN consulta sus identificadores y fechas. Al revisar una copia
+          descarga y valida sus datos. Solo sustituye los datos locales cuando confirmas la
+          restauración.
+        </li>
+      </ul>
+      <h2>Quién recibe los datos</h2>
+      <p>
+        MARGEN funciona sin servidor propio. El desarrollador no recibe tus registros ni tus copias
+        a través de la aplicación. MARGEN no vende los datos, no los utiliza para publicidad ni los
+        envía a servicios de analítica. Los datos obtenidos de Google se usan exclusivamente para
+        las funciones de copia descritas aquí, de acuerdo con la
+        <a href="https://developers.google.com/terms/api-services-user-data-policy"
+          >política de datos de las API de Google</a
+        >, incluidos sus requisitos de uso limitado.
+      </p>
+      <p>
+        Google procesa las solicitudes de autorización y almacenamiento según su
+        <a href="https://policies.google.com/privacy?hl=es">política de privacidad</a>. GitHub Pages
+        aloja la web y registra direcciones IP por seguridad. Consulta la
+        <a
+          href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement"
+          >declaración de privacidad de GitHub</a
+        >.
+      </p>
+      <h2>Cómo controlar y borrar tus datos</h2>
+      <ul>
+        <li>
+          <strong>En el dispositivo.</strong> Puedes consultar y corregir tus registros en la
+          aplicación. Para eliminar el conjunto local borra los datos del sitio en el navegador.
+          Esto puede afectar a otras aplicaciones del mismo origen y no elimina las copias de Drive.
+        </li>
+        <li>
+          <strong>En Drive.</strong> Cada copia se conserva sin vencimiento automático de MARGEN.
+          Cambiar o borrar un registro local no modifica versiones anteriores. Para eliminar las
+          copias, abre la configuración de Drive en un ordenador, busca MARGEN en «Gestionar
+          aplicaciones» y elimina sus datos ocultos. Puedes perder todas las versiones.
+        </li>
+        <li>
+          <strong>Permisos.</strong> Desconectar, salir de Ajustes o recargar termina la sesión
+          local. Puedes retirar el permiso en
+          <a href="https://myaccount.google.com/connections"
+            >las conexiones de tu cuenta de Google</a
+          >. Retirar el acceso y borrar copias son acciones distintas.
+        </li>
+      </ul>
+      <h2>Contacto</h2>
+      <p>
+        Xente desarrolla y mantiene MARGEN. Para consultas, utiliza los canales disponibles en
+        <a href="https://github.com/vicnx">su perfil de GitHub</a>. Evita publicar datos personales,
+        registros, copias o credenciales.
+      </p>
+    </main>
+    <footer>
+      <nav aria-label="Información de MARGEN">
+        <a href="../about/index.html">Sobre MARGEN</a>
+        <span aria-current="page">Política de privacidad</span>
+        <a href="../terms/index.html">Términos de uso</a>
+      </nav>
+    </footer>
+  </body>
+</html>

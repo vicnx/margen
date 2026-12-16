@@ -7,6 +7,10 @@ export function getEntryDay(entry: Entry): string {
   return getPeriodKey(new Date(entry.occurredAt), 'daily', entry.timeZone);
 }
 
+export function getEntryRecordedAt(entry: Entry): string {
+  return entry.createdAt ?? entry.occurredAt;
+}
+
 export function getEntryCalendarPeriod(entry: Entry, period: PeriodType): string {
   return getCalendarPeriodKey(getEntryDay(entry), period);
 }

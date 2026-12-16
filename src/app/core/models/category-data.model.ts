@@ -1,5 +1,8 @@
 import { CategoryType, PeriodType } from './category.model';
 
+export const CATEGORY_NAME_MAX = 80;
+export const CATEGORY_UNIT_MAX = 30;
+
 interface CategoryBase {
   readonly id: string;
   readonly name: string;

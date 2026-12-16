@@ -1,7 +1,7 @@
 import { Category } from '../models/category-data.model';
 import { CategoryProgress, PeriodType } from '../models/category.model';
 import { Entry, EntryPeriodProgress, EntryTotal } from '../models/entry.model';
-import { getEntryAmount, sumAmounts } from './entry-history';
+import { getEntryAmount, getEntryRecordedAt, sumAmounts } from './entry-history';
 import { getCalendarPeriodKey } from './period';
 
 export function getCategoryProgress(
@@ -71,7 +71,7 @@ function getRecordedLimit(
     if (entry.period !== period || entry.type !== total.type) continue;
 
     const unit = entry.type === 'monetary' ? entry.currency : entry.unit;
-    const recordedAt = entry.createdAt ?? entry.occurredAt;
+    const recordedAt = getEntryRecordedAt(entry);
     if (unit !== total.unit || recordedAt <= latest) continue;
 
     latest = recordedAt;

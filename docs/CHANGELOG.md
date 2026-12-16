@@ -1,0 +1,232 @@
+# MARGEN — Registro de actividad
+
+Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
+
+## 2026-12-16 · Revisión previa al commit local
+
+- **Alcance.** Agrupar los cambios pendientes desde `41ce006` por petición del propietario. Incluye la PWA, mascotas, mejoras de registros, Me deben, Drive, páginas públicas y consolidación de documentación. No se solicitó publicar.
+- **Protección.** Se revisaron las rutas, dependencias modificadas, metadatos de las mascotas y posibles credenciales del árbol candidato y la compilación local. Las coincidencias fueron valores de prueba y referencias a paquetes. Se ampliaron las exclusiones de `.gitignore` para credenciales y copias. Se sustituyeron los ejemplos de deudas en `receivable-groups.spec.ts`, el estado y este historial por referencias genéricas.
+- **Resultados y pendientes.** Pasaron 88 pruebas en 16 archivos tras anonimizar los ejemplos. Para la aplicación se mantiene la comprobación anterior del build de Pages. El cliente de Google sigue sin configurar. Antes de publicar hay que valorar la ausencia temporal de copias externas, completar OAuth y comprobar Safari. Sin push ni despliegue.
+
+## 2026-12-16 · Páginas públicas para Google OAuth
+
+- **Objetivo y cambios.** Preparar la apertura de Drive a cuentas externas. Se añadieron `public/{about,privacy,terms}/index.html`, `public/information.css`, enlaces en las plantillas de créditos y copias de Ajustes y reglas en `ngsw-config.json`. Se usó el contacto público aprobado de Xente. Se actualizaron producto, arquitectura, guía de Drive, estado y preparación. La guía separa los proyectos de desarrollo y producción.
+- **Problema y verificación.** La navegación inicial con el worker activo devolvía Inicio. Tras corregir las exclusiones relativas al ámbito, Chrome a 390 px abrió los tres directorios en línea y los índices precargados sin servicio de red. Pasaron 88 pruebas y el build Pages con aviso de 9,06 kB. [Evidencia](RELEASE_READINESS.md).
+- **Estado.** Páginas listas localmente. Faltan revisión para publicación, despliegue, comprobación del dominio y activación OAuth. La integración con Drive real y Safari sigue pendiente.
+
+## 2026-12-16 · Google Drive en Ajustes · Pendiente de activación
+
+- **Objetivo.** Por solicitud del propietario se priorizó Drive y se retiró la copia por archivos. Se consultó MotorLog sin modificarlo ni reutilizar sus credenciales. La integración es opcional, con versiones manuales y sin sincronización automática.
+- **Archivos y decisiones.** `core/models/drive.model.ts`, servicios de Drive y autorización, `drive.service.spec.ts`, `settings-backup.ts` y su plantilla. Permiso limitado a datos de aplicación, sesión en memoria, verificación tras guardar y vista previa antes de sustituir IndexedDB. Se conservan el esquema interno y la transacción de recuperación. Se actualizaron README, producto, arquitectura, estado, preparación y [guía de Google](GOOGLE_DRIVE.md).
+- **Problemas y comprobaciones.** Vitest quedó detenido en el entorno aislado. Fuera de él pasaron las 88 pruebas de 16 archivos. TypeScript de aplicación y pruebas y build Pages correctos con aviso de 8,97 kB. Tras corregir la carga de la simulación en Chrome se comprobó el flujo a 390 px con datos ficticios y HTTPS externo bloqueado. [Evidencia](RELEASE_READINESS.md).
+- **Estado parcial.** Sin identificador público configurado, la versión local solo conserva los datos en el navegador. Faltan la configuración del cliente web, el consentimiento, la recuperación real entre perfiles y Safari de iPhone. No se ha desplegado. Conservar los archivos anteriores hasta comprobar la migración.
+
+## 2026-12-16 · M-004 · Recuperación de copias entre perfiles
+
+- **Objetivo y alcance.** Iniciar las mejoras por la preparación para uso diario. Se utilizó la compilación local existente de M-005 con datos ficticios. Se actualizaron `docs/RELEASE_READINESS.md`, `docs/PROJECT_STATUS.md` y este historial. Sin cambios en la aplicación ni publicación.
+- **Problemas y comprobaciones.** Chrome requirió ejecución fuera del entorno aislado. La primera automatización no detectó una nueva descarga en el segundo perfil. Al separar las descargas por carpeta y simular la interacción del usuario, pasó la recuperación v2 desde disco en un perfil vacío y la restauración v1 conservó mascota y deudas. [Evidencia](RELEASE_READINESS.md).
+- **Estado parcial.** Faltan una compilación de producción con el worker accesible por HTTPS, el checklist en Safari de iPhone y una copia verificada del origen definitivo. Las mejoras de interfaz siguen como propuestas.
+
+## 2026-12-08 · M-005 · Tarjeta de acceso y desglose por persona
+
+- **Objetivo y cambios.** Dar menos protagonismo al acceso de Me deben y ver juntas las deudas de una persona. Inicio muestra una tarjeta debajo de las categorías. Las listas pendientes y cobradas muestran el subtotal por nombre y despliegan los importes, conceptos, fechas y acciones de cada anotación.
+- **Archivos y decisiones.** Inicio, pantalla de deudas, modelo de presentación y utilidad de agrupación con sus pruebas. Los nombres se agrupan omitiendo diferencias de mayúsculas y espacios y preservando las tildes. IndexedDB y las copias siguen registrando cada deuda por separado.
+- **Comprobaciones y estado.** Pasaron 81 tests en 15 archivos, TypeScript y el build para GitHub Pages con aviso de 9,16 kB sobre el presupuesto inicial. En Chrome se comprobó el subtotal de dos anotaciones y su actualización al cobrar y reabrir una de ellas. Capturas móviles en `.chatgpt/capturas/`. Falta el checklist en Safari de iPhone.
+
+## 2026-12-08 · M-005 · Me deben
+
+- **Objetivo y cambios.** Añadir un acceso discreto en Inicio para anotar deudas en euros, consultar el total, editarlas, eliminarlas con confirmación, cobrarlas y volver a pendiente. Las cobradas se muestran en un grupo plegado. La mascota elegida acompaña el estado vacío y las confirmaciones.
+- **Archivos y decisiones.** `features/receivables/`, acceso en Inicio y ruta bajo demanda, modelo y servicio de deudas, migración IndexedDB v4, validador y restauración de copias y vista previa en Ajustes. Se guardan céntimos enteros y se suman con `BigInt`. El JSON v2 sustituye las deudas en la misma transacción que el resto de datos. El JSON v1 conserva las deudas locales.
+- **Problemas y comprobaciones.** Pasaron 79 tests en 14 archivos, TypeScript y ambas compilaciones de producción, con aviso de 1,62 kB de presupuesto inicial. Chrome validó la actualización, la migración, el flujo offline, la restauración v1 y v2, las apariencias y el diseño adaptable. [Evidencia y checklist](RELEASE_READINESS.md#revalidación-con-m-005).
+- **Estado y pendientes.** Implementada y comprobada en el entorno local y en Chrome. Queda por completar el checklist de Safari en iPhone. No se publicó la revisión.
+
+## 2026-12-08 · Consolidación de la documentación
+
+- **Objetivo y cambios.** Reducir de diez a cinco Markdown. Producto incorpora diseño. Arquitectura incorpora el modelo de datos y el registro de decisiones. Estado incorpora el trabajo pendiente. El informe de preparación incorpora el checklist de Safari.
+- **Archivos y decisiones.** Se actualizaron los cinco documentos, sus referencias en `AGENTS.md` y el exportador. Se conservaron las dos imágenes que usa el README público.
+- **Problemas y comprobaciones.** Se corrigieron los enlaces a los documentos integrados y se verificó la regeneración de los tres adjuntos y su exclusión de Git. La aplicación no cambió.
+- **Estado y pendientes.** Consolidación completada. Sigue pendiente la validación en Safari en un iPhone real.
+
+## 2026-12-08 · Transferencia a ChatGPT fuera de Git
+
+- **Objetivo y cambios.** Mantener los adjuntos y las capturas de transferencia en `.chatgpt/`. El generador reúne la documentación técnica vigente sin depender de un documento de contexto aparte en `docs/`.
+- **Archivos y decisiones.** `AGENTS.md`, `README.md`, `scripts/export-chatgpt-context.mjs`, estado del proyecto e informe M-004. Se conservan en el repositorio las fuentes de uso del proyecto, como el informe, el checklist de Safari y las imágenes que usa el README.
+- **Problemas y comprobaciones.** Había un documento de contexto dedicado a ChatGPT en `docs/`. Verificada la regeneración de los tres adjuntos y la exclusión de Git de todos los materiales de transferencia. No hubo cambios en la aplicación.
+- **Estado y pendientes.** Organización completada. Continúa pendiente la validación en Safari en un iPhone real.
+
+## 2026-12-08 · M-004 · Auditoría y preparación para el uso real
+
+- **Objetivo y cambios.** Auditar el proyecto completo con datos ficticios. Se corrigieron la omisión de mascota en el JSON (M-003) y el contraste del indicador de aviso en Light.
+- **Archivos y decisiones.** Modelo, validador, servicio e interfaz de copias, servicio de mascota, pruebas de copias e integración y `src/styles.css`. Se mantiene el formato v1 con mascota opcional y se conserva la mascota local al restaurar copias antiguas.
+- **Problemas y comprobaciones.** Pasaron 74 pruebas con dos hilos tras el fallo de arranque del modo predeterminado de Vitest. TypeScript, Prettier de código modificado y ambos builds pasaron. Chrome comprobó la actualización, persistencia, corrección offline, copias, diseño adaptable y paginación. Sigue el aviso de presupuesto inicial. La auditoría de dependencias de producción devolvió cero avisos. [Informe](RELEASE_READINESS.md).
+- **Estado y pendientes.** Preparada con condiciones. M-001 validada en escritorio y abierta para Safari en iPhone. M-003 resuelta en local. El alcance original de M-002 no está disponible. Quedan la prueba de iPhone y la comprobación previa de una copia externa. No se publicó la revisión.
+
+## 2026-12-04 · M-001 · Consolidación y validación de la PWA
+
+- **Objetivo y cambios.** Validar la configuración local de la PWA, su compatibilidad con `/margen/`, el arranque offline, las actualizaciones y la persistencia. Se mantuvo la configuración de aplicación existente y se documentó el requisito de completar la precarga inicial. No se detectaron defectos de configuración que requirieran cambios de código.
+- **Archivos y decisiones.** `PWA_VALIDATION.md`, `PROJECT_STATUS.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `PRODUCT.md`, `CHATGPT_CONTEXT.md` y este registro. Se regeneraron los tres adjuntos. Se mantuvo la actualización del worker mediante recarga, sin activación forzada sobre una sesión abierta.
+- **Problemas y comprobaciones.** El intento inicial de Vitest agotó el tiempo al arrancar procesos. La suite completa pasó con una configuración temporal de dos hilos (**71 tests, 14 archivos**). `npm run build:pages` pasó con un aviso de 47 bytes sobre el presupuesto inicial. Se verificaron 33 recursos precargados con sus hashes en dos compilaciones, así como el manifiesto, los iconos y el ámbito. Chrome verificó instalabilidad y, con el servidor inaccesible, recarga, navegación por todas las pantallas, el formulario diferido de registro y persistencia de tema y datos. En el mismo origen, la sesión conservó la primera versión hasta recargar. Tras adoptar la segunda versión, las tres tablas de IndexedDB coincidieron con las originales y la aplicación volvió a cargar offline.
+- **Estado y pendientes.** Validación de escritorio completada. M-001 sigue abierta para [Safari en iPhone](RELEASE_READINESS.md#checklist-de-safari-en-iphone). No se publicó ninguna compilación durante la tarea.
+
+## 2026-12-04 · Sincronización de contexto entre ChatGPT y Codex
+
+- **Objetivo, cambios y decisiones.** Establecer un registro permanente y preparar tres archivos autónomos para transferencia manual. El conocimiento se actualiza en `docs/` y se exporta a `.chatgpt/`, excluida de Git. Esto incorpora la transferencia manual de la última solicitud al sistema de documentación compartida.
+- **Archivos.** `AGENTS.md`, `.gitignore`, `README.md`, `scripts/export-chatgpt-context.mjs`, los documentos Markdown de `docs/` y los tres adjuntos generados en `.chatgpt/`.
+- **Problemas y desviaciones.** El estado previo atribuía el uso sin conexión a la app disponible. La configuración del worker y las mascotas solo constan en cambios locales previos. Se corrigió su alcance documental. El detalle de las conversaciones anteriores no está disponible en esta sesión. El apartado de reconstrucción recoge los límites de la evidencia.
+- **Comprobaciones.** Historial y diffs de Git contrastados con el código. GitHub Actions consultado por SHA para recuperar los resultados de despliegue. Sintaxis del generador, regeneración de los tres adjuntos, referencias Markdown, cobertura de los 25 commits y exclusión de `.chatgpt/` verificados. Las pruebas de aplicación y la compilación quedaron fuera de esta tarea documental.
+- **Estado y pendientes.** Tarea documental completada. Las verificaciones de PWA y mascotas siguen registradas como trabajo previo en [el estado actual](PROJECT_STATUS.md).
+
+## 2026-12-04 · Implementaciones locales anteriores observadas
+
+La fecha corresponde a la observación. La fecha de implementación, el encargo original y sus desviaciones no se pudieron reconstruir para estas dos líneas de trabajo.
+
+- **Instalación y uso sin conexión.** Sobre los metadatos de instalación existentes se añade el worker de Angular para producción y la precarga de recursos. Archivos `angular.json`, `package.json`, `ngsw-config.json`, `public/manifest.webmanifest`, `src/index.html` y `src/app/app.config.ts`. La inspección confirma la configuración. Quedan sin verificar la instalación y la reapertura sin red con la base `/margen/`. Estado local, con verificación pendiente.
+- **Mascotas.** El selector local ofrece Miga, Tiza y Nimbo, guarda la elección con su acento y muestra el personaje en confirmaciones y barras de margen. Archivos `public/mascots/`, `src/app/core/services/mascot.service.ts`, `src/app/core/services/margen-database.ts`, `src/app/features/settings/settings.*` y `src/app/shared/ui/`. La inspección confirma la transacción y una nueva prueba para su recuperación ante fallos. No hay resultado de ejecución disponible. La copia JSON sigue incluyendo solo tema y acento. Estado local, con la suite y la revisión visual pendientes.
+
+## Reconstrucción del historial disponible
+
+Incluye los 25 commits alcanzables en la historia local, desde `6b7dbd5` hasta `41ce006`. Los objetivos se reconstruyeron a partir de los mensajes, los diffs y la documentación de su momento. Salvo donde se identifica evidencia adicional, no se recuperaron el encargo literal, la aprobación de alternativas, las desviaciones, el detalle de incidencias durante el trabajo, las pruebas manuales ni los pendientes originales. «Versionado» describe la presencia del cambio en Git. La presencia de un archivo de prueba solo acredita cobertura declarada. Las referencias de CI corresponden al SHA indicado en cada enlace.
+
+### 2026-12-02 · Copias JSON con validación y restauración (`41ce006`)
+
+- **Objetivo y cambios.** Añadir traslado de datos entre navegadores. Ajustes incorpora exportación, lectura, vista previa y confirmación. La restauración sustituye los datos mediante una transacción y permite preservar la apariencia local.
+- **Archivos y decisiones.** `settings-backup.*`, `backup.service.ts`, `backup.model.ts`, `backup.ts` y `DATA_MODEL.md`. Se usa un formato v1 independiente del esquema IndexedDB. Se rechazan archivos incompatibles, IDs duplicados y referencias ausentes.
+- **Verificación, estado y pendientes.** Cobertura de validación y de integración. Pruebas, compilación y publicación correctas en el [flujo n.º 11](https://github.com/vicnx/margen/actions/runs/46866658381). Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-02 · Gráfica de periodos completos (`4b10041`)
+
+- **Objetivo y cambios.** Comparar los seis periodos completos más recientes en el detalle, con la frecuencia vigente y un indicador para los periodos sin registros compatibles.
+- **Archivos y decisiones.** `category-trend.*`, `category-detail.*`, `category-history.ts` y `category-history.spec.ts`. Se separó la vista de la agregación y se excluyó el periodo en curso.
+- **Verificación, estado y pendientes.** Pruebas de agregación incorporadas. Sin ejecución de CI directa por `push` localizada para este SHA. La suite pasó después en `41ce006`, que incluye el cambio. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-02 · Formato con Prettier (`e516145`)
+
+- **Objetivo y cambios.** Aplicar la configuración existente a archivos de la aplicación y sus pruebas en un paso dedicado. El cambio afectó 63 archivos, entre ellos `app.routes.ts`, `category-data.service.ts`, `history.spec.ts` y `ROADMAP.md`.
+- **Decisiones, verificación y estado.** Se registró el formato como bloque de mantenimiento. [Flujo n.º 10](https://github.com/vicnx/margen/actions/runs/46862388074) correcto. Versionado. Incidencias y pendientes específicos sin constancia.
+
+### 2026-12-02 · Consultas acotadas y paginación (`2dd0ea2`)
+
+- **Objetivo y cambios.** Reducir lecturas en Inicio y cargar Historial por tandas de 30. Se separó la carga de los datos de demostración de sus fixtures.
+- **Archivos, decisiones y problema.** `margen-database.ts`, `entry-data.service.ts`, `dashboard.ts`, `history.ts`, `demo-data.loader.local.ts` y `DATA_MODEL.md`. Se añadieron índices por categoría y fecha, y un cursor de fecha e identificador, para evitar lecturas completas en esas pantallas.
+- **Verificación, estado y pendientes.** Pruebas de integración y paginación incorporadas. [Flujo n.º 9](https://github.com/vicnx/margen/actions/runs/46861409434) correcto. Versionado. No se recuperaron mediciones de rendimiento ni pendientes específicos.
+
+### 2026-12-02 · README y capturas móviles (`780f390`)
+
+- **Objetivo y cambios.** Explicar el flujo de uso y mostrar Inicio y el detalle en móvil. Se editó `README.md` y se añadieron `docs/capturas/inicio.png` y `docs/capturas/historial.png`.
+- **Decisiones, verificación y estado.** Se usaron dos pantallas representativas para ilustrar el producto. [Flujo n.º 8](https://github.com/vicnx/margen/actions/runs/46859248899) correcto. Las capturas son evidencia visual histórica. Versionado. Incidencias y pendientes específicos sin constancia.
+
+### 2026-12-02 · Contraste de botones y enlaces (`798538f`)
+
+- **Objetivo y cambios.** Mejorar la legibilidad con los acentos afectados. Se ajustaron los tonos de enlaces en Light, el fondo sólido y la variante al pasar el puntero.
+- **Archivos, decisiones y problema.** `src/styles.css`, `shared/ui/button/`, `ARCHITECTURE.md` y `ROADMAP.md`. Se centralizaron los ajustes en variables semánticas para compartirlos entre componentes.
+- **Verificación, estado y pendientes.** [Flujo n.º 7](https://github.com/vicnx/margen/actions/runs/46850737661) correcto. No se recuperaron mediciones de contraste. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-02 · Cambio de día y recuperación de Historial (`8594bb5`)
+
+- **Objetivo y cambios.** Refrescar el día al volver a la app y conservar el listado visible y las correcciones guardadas si falla su recarga, con opción de reintentar.
+- **Archivos, decisiones y problema.** `local-day.service.ts`, `history.*` y `PRODUCT.md`. Se centralizó el refresco del día y se mantuvo el estado útil ante errores de lectura.
+- **Verificación, estado y pendientes.** Se actualizaron `local-day.service.spec.ts` e `history.spec.ts`. Sin ejecución directa por `push` localizada. También quedó incluido en el flujo correcto de `798538f`. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Deshacer `+1` y conservar el foco (`dbc4b33`)
+
+- **Objetivo y cambios.** Permitir revertir una unidad añadida por error y preservar el foco al operar con teclado. Se ofrece deshacer junto a la confirmación de la última alta rápida.
+- **Archivos, decisiones y problema.** `dashboard.*`, `entry-data.service.ts`, `shared/ui/button/`, `entry-confirmation/` y `PRODUCT.md`. Se limita deshacer al registro rápido correspondiente y se mantiene el control accesible mientras se guarda.
+- **Verificación, estado y pendientes.** Cobertura en el servicio de registros y la confirmación. [Flujo n.º 6](https://github.com/vicnx/margen/actions/runs/46756925566) correcto. Versionado. Prueba manual de teclado y pendientes específicos sin constancia.
+
+### 2026-12-01 · Precisión decimal y avisos de margen (`3615ba0`)
+
+- **Objetivo y cambios.** Evitar errores binarios en cantidades decimales y unificar la visualización y los avisos de los límites en Inicio y Detalle.
+- **Archivos, decisiones y problema.** `decimal-amount.ts`, `entry-history.ts`, `category.model.ts`, `category-margin/` y `progress-bar/`. Se emplea cálculo decimal para la agregación y un criterio compartido para comparar con el umbral del 80 %.
+- **Verificación, estado y pendientes.** Casos decimales y de límites en los archivos `*.spec.ts` de modelos e historial. Sin ejecución directa por `push` localizada. El cambio quedó incluido en el flujo correcto de `dbc4b33`. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Pruebas obligatorias antes de publicar (`2269e38`)
+
+- **Objetivo y cambios.** Validar el proyecto antes de compilar para Pages. Se añadió `npm test -- --watch=false` a `.github/workflows/deploy.yml` y se documentó en `README.md`, `ARCHITECTURE.md` y `ROADMAP.md`.
+- **Decisiones, verificación y estado.** Se colocó el paso antes de la compilación. Sin ejecución directa por `push` localizada. Se confirmó el paso de pruebas en el flujo posterior de `41ce006`. Versionado. Incidencias y pendientes específicos sin constancia.
+
+### 2026-12-01 · Aplicar la apariencia al confirmar la transacción (`b4dc509`)
+
+- **Objetivo y cambios.** Mantener tema y acento coherentes al iniciar y conservar la configuración previa ante fallos de persistencia.
+- **Archivos, decisiones y problema.** `theme.service.ts`, `theme.service.spec.ts`, `app.config.ts` y `ARCHITECTURE.md`. Se aplican ambas opciones tras terminar la transacción y se difiere la retirada de la clave antigua hasta confirmar el acceso.
+- **Verificación, estado y pendientes.** Pruebas de preferencias actualizadas. Sin ejecución directa por `push` localizada. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Icono compartido del menú y la pestaña (`95840a9`)
+
+- **Objetivo y cambios.** Usar en el menú móvil y lateral el mismo icono de marca que el favicon.
+- **Archivos, decisiones y problema.** `app-shell.html` y `app-shell.ts`. Se reutilizó el SVG de marca para corregir la divergencia entre menú y pestaña.
+- **Verificación, estado y pendientes.** Cambio confirmado en el diff. Sin ejecución directa por `push` localizada. Versionado. Revisión visual y pendientes específicos sin constancia.
+
+### 2026-12-01 · Confirmaciones, validación y recuperación (`29003c4`)
+
+- **Objetivo y cambios.** Hacer visible el resultado de altas, correcciones, cambios de categoría y datos de prueba. Se añadieron errores junto al campo, confirmación de archivado dentro de la tarjeta y reintento de preferencias.
+- **Archivos, decisiones y problema.** `confirmation-badge/`, `entry-confirmation/`, `categories.*`, `dashboard.*`, `history.*`, `theme.service.ts` y `PRODUCT.md`. Se situó el aviso cerca de la acción y se distinguiron los errores de campo mediante tipado específico.
+- **Verificación, estado y pendientes.** Pruebas de tema y confirmaciones presentes. Sin ejecución directa por `push` localizada. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Agregación compartida de historial y periodos (`cf6ca95`)
+
+- **Objetivo y cambios.** Unificar agrupaciones, claves de periodo y totales usados en Inicio y Detalle. Se extrajeron utilidades compartidas para calcular periodos y resúmenes.
+- **Archivos, decisiones y problema.** `category-history.ts`, `entry-history.ts`, `category-progress.ts`, `category-detail.ts`, `dashboard.ts` y `DATA_MODEL.md`. Centralizar la lógica reduce el riesgo de asignar de forma distinta un mismo registro.
+- **Verificación, estado y pendientes.** Pruebas de historial y progreso actualizadas. Sin ejecución directa por `push` localizada. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Recorte de la barra lateral (`cf33126`)
+
+- **Objetivo y cambios.** Corregir el recorte lateral. En `src/styles.css` se usó `overflow-x: clip` para recortar el desbordamiento horizontal sin crear un contenedor de desplazamiento.
+- **Verificación, estado y pendientes.** Cambio confirmado en el diff. Sin ejecución directa por `push` localizada. Versionado. Comprobación visual y pendientes específicos sin constancia.
+
+### 2026-12-01 · Conversión a céntimos (`09e2a3f`)
+
+- **Objetivo y cambios.** Validar importes y límites monetarios de forma coherente. Se extrajo la lógica a `money.ts` y se reutilizó en `entry-data.service.ts` y `categories.ts`.
+- **Decisiones y problema.** Se mantiene la representación en céntimos enteros y se distingue el límite cero del importe de registro, que debe ser positivo.
+- **Verificación, estado y pendientes.** `money.spec.ts` incorpora los casos de conversión. [Flujo n.º 5](https://github.com/vicnx/margen/actions/runs/46742031411) correcto. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Registro rápido y progreso por periodos (`8d9b2c9`)
+
+- **Objetivo y cambios.** Centrar Inicio en los consumos del día, añadir el `+1`, el detalle con historial desplegable, los límites por periodo y una opción local de demostración.
+- **Archivos, decisiones y problema.** `app.routes.ts`, `dashboard/`, `categories/category-detail.*`, `category-margin/`, `demo-data.local.ts` y `angular.json`. Se compartió el cálculo del margen y se limitó la carga de datos de demostración al entorno de desarrollo.
+- **Verificación, estado y pendientes.** Pruebas de periodos, progreso e historial modificadas. [Flujo n.º 4](https://github.com/vicnx/margen/actions/runs/46740529304) correcto. Versionado. Más adelante se añadió deshacer en `dbc4b33`. Pendientes originales sin constancia.
+
+### 2026-12-01 · Iconos y manifiesto de instalación (`67c85a3`)
+
+- **Objetivo y cambios.** Dotar a la app de identidad en pestañas y accesos instalados. Se incorporaron `public/manifest.webmanifest`, `public/favicon.svg`, iconos PNG y metadatos en `src/index.html`.
+- **Decisiones, verificación y estado.** Se declaró el modo `standalone` y se usaron rutas relativas compatibles con Pages. [Flujo n.º 3](https://github.com/vicnx/margen/actions/runs/46737685618) correcto. Versionado. Pruebas de instalación en dispositivos no recuperadas. El uso sin conexión se añadió después en cambios locales.
+
+### 2026-12-01 · Alta, corrección y progreso de registros (`82a939d`)
+
+- **Objetivo y cambios.** Registrar gastos y consumos y corregirlos desde Historial. Se incorporaron el formulario, el cálculo de periodo y el margen acumulado.
+- **Archivos, decisiones y problema.** `entry-form.*`, `entry-data.service.ts`, `entry.model.ts`, `period.ts`, `dashboard.*` e `history.*`. Se conserva el límite del momento del registro y se guarda su zona horaria.
+- **Verificación, estado y pendientes.** Pruebas de periodos y progreso incorporadas. [Flujo n.º 2](https://github.com/vicnx/margen/actions/runs/46680220644) correcto. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Publicación desde `master` (`4e14bb0`)
+
+- **Objetivo y cambios.** Hacer coincidir la rama de despliegue con la rama del proyecto. Se cambió el disparador de `main` a `master` en `.github/workflows/deploy.yml`.
+- **Decisiones, verificación y estado.** Se conservó el flujo de artefactos de Pages. La publicación del [flujo n.º 1](https://github.com/vicnx/margen/actions/runs/46680101033) fue correcta. Versionado. Pendientes específicos sin constancia.
+
+### 2026-12-01 · Tema y acento en IndexedDB (`74cb3f4`)
+
+- **Objetivo y cambios.** Mover las preferencias visuales de `localStorage` a IndexedDB preservando la elección anterior.
+- **Archivos, decisiones y problema.** `theme.service.ts`, `theme.model.ts`, `margen-database.ts`, `app.config.ts` y `DATA_MODEL.md`. Se añadió una tabla de preferencias y una ruta de migración de la clave histórica.
+- **Verificación, estado y pendientes.** Pruebas de tema modificadas. Sin ejecución directa por `push` localizada. Versionado. Más adelante se ajustó el orden de aplicación en `b4dc509`.
+
+### 2026-12-01 · Iconos de categoría personalizables (`7ef3dfa`)
+
+- **Objetivo y cambios.** Identificar categorías con un icono elegido en el formulario. La selección se guarda en el modelo y se presenta en Categorías e Inicio.
+- **Archivos y decisiones.** `category-data.model.ts`, `categories.*` y `dashboard.html`. Se incorporó una lista de emojis para la selección.
+- **Verificación, estado y pendientes.** Cambio confirmado en el diff. Sin ejecución directa por `push` localizada. Versionado. Incidencias y pendientes específicos sin constancia.
+
+### 2026-12-01 · Créditos en Ajustes (`be6f957`)
+
+- **Objetivo y cambios.** Mostrar los créditos en la pantalla de Ajustes mediante un componente propio.
+- **Archivos y decisiones.** `settings-credits.*`, `settings.*` y `ARCHITECTURE.md`. Se integró la presentación de créditos en su sección de Ajustes.
+- **Verificación, estado y pendientes.** Cambio confirmado en el diff. Sin ejecución directa por `push` localizada. Versionado. Incidencias y pendientes específicos sin constancia.
+
+### 2026-12-01 · Persistencia local y categorías (`7a9cb36`)
+
+- **Objetivo y cambios.** Pasar del panel de demostración a categorías persistentes. Se incorporaron modelos, Dexie, servicios, alta, edición y archivado, y un arranque en red local para pruebas en móvil.
+- **Archivos, decisiones y problema.** `margen-database.ts`, `category-data.service.ts`, `entry-data.service.ts`, `category-data.model.ts`, `categories/`, `dashboard.ts` y `scripts/show-network-ip.mjs`. Archivar conserva los datos y las referencias históricas.
+- **Verificación, estado y pendientes.** Código y documentación contrastados en Git. Sin ejecución directa por `push` localizada. Versionado. Aún quedaba por integrar el flujo de registros, que figura en `82a939d`.
+
+### 2026-12-01 · Base Angular y panel adaptable (`6b7dbd5`)
+
+- **Objetivo y cambios.** Crear MARGEN con Angular, Tailwind, navegación adaptable, temas y panel con datos de demostración. Se definió la base de GitHub Pages.
+- **Archivos y decisiones.** `angular.json`, `package.json`, `app.routes.ts`, `app-shell/`, `dashboard/`, `src/styles.css`, `.github/workflows/deploy.yml` y los primeros documentos de `docs/`. Se usaron rutas con hash para mantener la navegación en alojamiento estático.
+- **Verificación, estado y pendientes.** Pruebas iniciales de la app, el modelo de categoría y el tema en Git. Sin ejecución directa por `push` localizada. Versionado. Persistencia y gestión real de categorías se añadieron en `7a9cb36`.

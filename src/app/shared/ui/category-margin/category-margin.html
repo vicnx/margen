@@ -18,22 +18,42 @@
     @let title = limitTitle() || limitTitles[category.period];
     @let label = statusLabel();
     @let percentage = percentageLabel();
-    <p class="flex flex-wrap justify-between gap-x-3">
-      <span>
-        {{ compact() ? title : label }}
-        @if (compact() && limitMetrics.status !== 'normal') {
-          <span class="font-medium text-[var(--text-primary)]"> · {{ label }}</span>
-        }
-      </span>
-      <span class="tabular-nums">{{ percentage }}</span>
-    </p>
-    <app-progress-bar
-      [percentage]="limitMetrics.percentage"
-      [status]="limitMetrics.status"
-      [ariaLabel]="title + ' · ' + category.name"
-      [ariaValueText]="percentage + ' · ' + label"
-    />
-    @if (!compact()) {
+    <div class="flex items-center gap-2">
+      <div class="min-w-0 flex-1 space-y-2">
+        <p class="flex flex-wrap justify-between gap-x-3">
+          <span>
+            {{ compact() ? title : label }}
+            @if (compact() && limitMetrics.status !== 'normal') {
+              <span class="font-medium text-[var(--text-primary)]"> · {{ label }}</span>
+            }
+          </span>
+          <span class="tabular-nums">{{ percentage }}</span>
+        </p>
+        <app-progress-bar
+          [percentage]="limitMetrics.percentage"
+          [status]="limitMetrics.status"
+          [ariaLabel]="title + ' · ' + category.name"
+          [ariaValueText]="percentage + ' · ' + label"
+        />
+      </div>
+      <button
+        type="button"
+        class="mascot-button relative z-10 grid size-12 shrink-0 cursor-pointer place-items-center rounded-full"
+        [attr.aria-label]="'Resumen de ' + category.name + ' con ' + mascotName()"
+        [attr.aria-expanded]="summaryOpen()"
+        (click)="toggleSummary()"
+      >
+        <app-mascot-avatar [mascot]="mascot()" [expression]="expression()" class="size-11" />
+      </button>
+    </div>
+    <div role="status" aria-atomic="true">
+      @if (summaryOpen()) {
+        <p class="rounded-lg bg-[var(--bg-muted)] px-3 py-2 text-[var(--text-primary)]">
+          {{ mascotSummary() }}
+        </p>
+      }
+    </div>
+    @if (!compact() && !summaryOpen()) {
       <p>
         @if (limitMetrics.remaining < 0) {
           {{ -limitMetrics.remaining | entryAmount: category.type : category.unit }} de exceso

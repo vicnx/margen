@@ -1,3 +1,7 @@
 :host {
   display: block;
 }
+
+.mascot-button[aria-expanded='true'] {
+  background-color: var(--accent-soft);
+}

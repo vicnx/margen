@@ -1,6 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 
-import { Category, CategoryDefinition } from '../models/category-data.model';
+import {
+  CATEGORY_NAME_MAX,
+  CATEGORY_UNIT_MAX,
+  Category,
+  CategoryDefinition,
+} from '../models/category-data.model';
 import { FieldValidationError } from '../models/field-error.model';
 import { createId } from '../utils/id';
 import { MargenDatabase } from './margen-database';
@@ -9,14 +14,11 @@ import { MargenDatabase } from './margen-database';
 export class CategoryDataService {
   private readonly database = inject(MargenDatabase);
 
-  async listAll(): Promise<Category[]> {
-    const categories = await this.database.categories.toArray();
-    return categories.sort(byName);
-  }
-
   async listActive(): Promise<Category[]> {
-    const categories = await this.listAll();
-    return categories.filter((category) => !category.archived);
+    const categories = await this.database.categories.toArray();
+    return categories
+      .filter((category) => !category.archived)
+      .sort((first, second) => first.name.localeCompare(second.name, 'es'));
   }
 
   getById(id: string): Promise<Category | undefined> {
@@ -24,12 +26,9 @@ export class CategoryDataService {
   }
 
   async create(definition: CategoryDefinition): Promise<Category> {
-    const normalizedDefinition = normalizeDefinition(definition);
-    validateDefinition(normalizedDefinition);
-
     const now = new Date().toISOString();
     const category: Category = {
-      ...normalizedDefinition,
+      ...prepareDefinition(definition),
       id: createId(),
       createdAt: now,
       updatedAt: now,
@@ -41,8 +40,7 @@ export class CategoryDataService {
   }
 
   async update(id: string, definition: CategoryDefinition): Promise<Category> {
-    const normalizedDefinition = normalizeDefinition(definition);
-    validateDefinition(normalizedDefinition);
+    const prepared = prepareDefinition(definition);
 
     return this.database.transaction('rw', this.database.categories, async () => {
       const existing = await this.database.categories.get(id);
@@ -51,7 +49,7 @@ export class CategoryDataService {
       }
 
       const category: Category = {
-        ...normalizedDefinition,
+        ...prepared,
         id: existing.id,
         createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
@@ -76,13 +74,15 @@ export class CategoryDataService {
   }
 }
 
-function validateDefinition(definition: CategoryDefinition): void {
-  if (!definition.name || definition.name.length > 80) {
-    throw new FieldValidationError('name', 'El nombre debe tener entre 1 y 80 caracteres.');
+function prepareDefinition(definition: CategoryDefinition): CategoryDefinition {
+  const name = definition.name.trim();
+  if (!name || name.length > CATEGORY_NAME_MAX) {
+    throw new FieldValidationError('name', `El nombre debe tener entre 1 y ${CATEGORY_NAME_MAX} caracteres.`);
   }
 
   if (definition.type === 'monetary') {
-    if (!/^[A-Z]{3}$/.test(definition.currency)) {
+    const currency = definition.currency.trim();
+    if (!/^[A-Z]{3}$/.test(currency)) {
       throw new Error('La moneda debe usar un código ISO 4217 de tres letras.');
     }
     if (!Number.isSafeInteger(definition.limitMinorUnits) || definition.limitMinorUnits < 0) {
@@ -91,11 +91,12 @@ function validateDefinition(definition: CategoryDefinition): void {
         'El límite monetario debe ser cero o un número entero positivo de céntimos.',
       );
     }
-    return;
+    return { ...definition, name, currency };
   }
 
-  if (!definition.unit || definition.unit.length > 30) {
-    throw new FieldValidationError('unit', 'La unidad debe tener entre 1 y 30 caracteres.');
+  const unit = definition.unit.trim();
+  if (!unit || unit.length > CATEGORY_UNIT_MAX) {
+    throw new FieldValidationError('unit', `La unidad debe tener entre 1 y ${CATEGORY_UNIT_MAX} caracteres.`);
   }
   if (!Number.isFinite(definition.limit) || definition.limit < 0) {
     throw new FieldValidationError(
@@ -103,16 +104,5 @@ function validateDefinition(definition: CategoryDefinition): void {
       'El límite cuantificable debe ser cero o un número positivo.',
     );
   }
-}
-
-function normalizeDefinition(definition: CategoryDefinition): CategoryDefinition {
-  if (definition.type === 'monetary') {
-    return { ...definition, name: definition.name.trim(), currency: definition.currency.trim() };
-  }
-
-  return { ...definition, name: definition.name.trim(), unit: definition.unit.trim() };
-}
-
-function byName(first: Category, second: Category): number {
-  return first.name.localeCompare(second.name, 'es');
+  return { ...definition, name, unit };
 }

@@ -1,6 +1,7 @@
 import { DOCUMENT, DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LucideChevronRight, LucideHandCoins } from '@lucide/angular';
 
 import { Category, QuantityCategory } from '../../core/models/category-data.model';
 import { Entry, QuantityEntry } from '../../core/models/entry.model';
@@ -27,6 +28,8 @@ import { EntryForm } from '../entries/entry-form';
   imports: [
     DatePipe,
     RouterLink,
+    LucideChevronRight,
+    LucideHandCoins,
     PageHeader,
     Card,
     Button,

@@ -3,6 +3,7 @@ import { LucideCheck, LucidePalette, LucideRotateCcw, LucideSparkles } from '@lu
 
 import { STATUS_LABELS } from '../../core/models/category.model';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
+import { MASCOTS, isMascotId } from '../../core/models/mascot.model';
 import {
   ACCENT_OPTIONS,
   AccentId,
@@ -12,10 +13,12 @@ import {
 } from '../../core/models/theme.model';
 import { BackupService } from '../../core/services/backup.service';
 import { MargenDatabase } from '../../core/services/margen-database';
+import { MascotService } from '../../core/services/mascot.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
+import { MascotAvatar } from '../../shared/ui/mascot-avatar/mascot-avatar';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
 import { loadDemoData } from './demo-data.loader';
@@ -29,6 +32,7 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
     PageHeader,
     Card,
     ConfirmationBadge,
+    MascotAvatar,
     ProgressBar,
     Button,
     SettingsBackup,
@@ -44,6 +48,7 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
 export class Settings {
   private readonly database = inject(MargenDatabase);
   protected readonly themeService = inject(ThemeService);
+  protected readonly mascotService = inject(MascotService);
   protected readonly restoringBackup = inject(BackupService).restoring;
   protected readonly demoAvailable = loadDemoData !== null;
   protected readonly demoBusy = signal(false);
@@ -52,6 +57,13 @@ export class Settings {
 
   protected readonly themes = THEME_OPTIONS;
   protected readonly accents = ACCENT_OPTIONS;
+  protected readonly mascots = Object.keys(MASCOTS)
+    .filter(isMascotId)
+    .map((id) => ({
+      id,
+      ...MASCOTS[id],
+      accentLabel: this.accents.find(({ id: accent }) => accent === MASCOTS[id].accent)?.label,
+    }));
   protected readonly defaultTheme = DEFAULT_THEME;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly statusPreviews = STATUS_PREVIEWS;

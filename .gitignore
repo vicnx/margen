@@ -30,10 +30,21 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
+/.chatgpt/
 /.angular/
 .env
 .env.*
 !.env.example
+# Credenciales locales y copias personales de MARGEN
+client_secret*.json
+credentials.json
+service-account*.json
+*.pem
+*.p12
+*.pfx
+*.key
+margen-copia-*.json
+margen-backup*.json
 *.local
 .sass-cache/
 /connect.lock

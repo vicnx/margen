@@ -7,7 +7,6 @@ import { Entry } from '../../core/models/entry.model';
 import { createId } from '../../core/utils/id';
 import {
   getCalendarPeriodKey,
-  getPeriodKey,
   getTodayKey,
   shiftCalendarDate,
 } from '../../core/utils/period';

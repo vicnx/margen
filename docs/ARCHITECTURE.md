@@ -2,12 +2,15 @@
 
 ## Stack principal
 
-- **Framework**: Angular 21 LTS (componentes standalone, signals, `inject()`, nuevo control flow `@if` / `@for`).
-- **Lenguaje**: TypeScript en modo estricto (`strict: true`, sin `any`).
+- **Framework**. Angular 21.2 (componentes standalone, signals, `inject()`, control flow `@if` / `@for`).
+- **Lenguaje**. TypeScript 5.9 en modo estricto (`strict: true`, sin `any`).
 - **Estilos**: Tailwind CSS 4.x combinado con variables CSS semánticas (`--bg-*`, `--text-*`, `--accent-*`, `--status-*`) para soportar múltiples temas y colores de acento sin duplicar clases.
 - **Iconos**: `@lucide/angular`.
 - **Enrutamiento**: Angular Router con `withHashLocation()` (`/#/dashboard`, `/#/categories`, `/#/categories/:id`, `/#/history`, `/#/settings`) para compatibilidad total con alojamiento estático en GitHub Pages sin depender de reescrituras del servidor ni trucos con `404.html`.
-- **Alojamiento y CI/CD**: GitHub Pages mediante artefactos oficiales y GitHub Actions (`.github/workflows/deploy.yml`). Las pruebas unitarias deben pasar antes de compilar con `--base-href /margen/` y publicar.
+- **Alojamiento y CI/CD**. GitHub Pages mediante [GitHub Actions](../.github/workflows/deploy.yml). Usa [Node.js 22](../.nvmrc), instala con `npm ci` y exige que las pruebas pasen antes de compilar con `--base-href /margen/` y publicar. El flujo se activa con los cambios enviados a `master` o manualmente.
+- **Pruebas**. Angular ejecuta Vitest con `npm test`. Las pruebas de integración de datos usan `fake-indexeddb`. La cobertura incluye periodos, cálculo de márgenes, preferencias, consultas y validación y restauración de copias.
+
+Las páginas informativas se sirven como HTML estático desde `public/about/`, `public/privacy/` y `public/terms/`, con `public/information.css`. Se enlazan por ruta relativa a la base del documento. Los enlaces internos usan `index.html` para poder abrirlos tras la precarga. Las rutas de directorio con y sin barra se excluyen del retorno de la PWA a Inicio. El worker compara estas rutas tras retirar el prefijo de su ámbito, por eso las exclusiones empiezan por `!/` y omiten `margen`. Las rutas públicas de directorio requieren que el servidor resuelva el índice.
 
 ## Estructura de carpetas (`src/app/`)
 
@@ -24,6 +27,7 @@ src/app/
     ├── categories/  # Gestión, margen e historial por periodo con desglose diario
     ├── entries/     # Formulario de alta y corrección de gastos y consumos
     ├── history/     # Listado de registros para consulta y corrección
+    ├── receivables/ # Deudas en euros, independientes de gastos y consumos
     └── settings/    # Selector de tema, acento, vista previa y créditos
 ```
 
@@ -33,4 +37,83 @@ src/app/
 2. **Solo frontend**: No existe backend, SSR ni autenticación. El tema, el color de acento y los datos de negocio se guardan en IndexedDB mediante Dexie. El almacenamiento no está cifrado.
 3. **Sistema de temas basado en atributos de datos**: `document.documentElement.dataset['theme']` y `dataset['accent']` activan conjuntos de variables CSS semánticas en `src/styles.css`. Las muestras de Ajustes usan los mismos atributos y colores. Los enlaces adaptan su acento al tema y los botones primarios usan un fondo más oscuro al pasar el puntero. Al arrancar, tema y acento se aplican juntos cuando termina la transacción de IndexedDB. Si falla, se conserva la apariencia inicial y se puede reintentar la migración en el siguiente arranque.
 4. **Carga inicial**: Inicio forma parte del paquete inicial. El formulario de registro se carga al abrirlo y el resto de pantallas se carga al navegar.
+5. **Uso sin conexión**. Los cambios locales habilitan el service worker oficial de Angular solo en producción. `ngsw-config.json` precarga el HTML, estilos, paquetes iniciales y diferidos, manifiesto e imágenes. El worker y el manifiesto se resuelven bajo `/margen/`, con URL de inicio y ámbito `./`. Los registros y las preferencias siguen en IndexedDB. La primera sesión necesita conexión hasta que termine la precarga. Consulta [las comprobaciones](PROJECT_STATUS.md) y [el checklist de Safari](RELEASE_READINESS.md#checklist-de-safari-en-iphone).
+6. **Actualizaciones de la PWA**. Angular instala cada compilación como una versión coherente. Una sesión abierta conserva su versión y, cuando la nueva está lista, una recarga puede adoptarla. MARGEN mantiene el ciclo del worker sin forzar cambios de versión en una página abierta, para evitar mezclar paquetes diferidos de distintas versiones o interrumpir formularios. Si el navegador elimina recursos antiguos y ya no se pueden descargar, esa versión puede necesitar una recarga con conexión. IndexedDB se conserva en el mismo origen y contexto de almacenamiento. [Angular · Ciclo de actualización](https://angular.dev/ecosystem/service-workers/communications)
 
+El informe [M-004](RELEASE_READINESS.md) documenta la comprobación de actualización de la PWA en el mismo origen, las pruebas de restauración atómica y los límites pendientes en Safari.
+
+## Modelo de datos
+
+### Persistencia actual
+
+Los datos de negocio y las preferencias visuales se guardan en IndexedDB mediante Dexie (`margen`, versión 4). La versión 3 añade índices para consultar por categoría y fecha, y para paginar por fecha e identificador. La versión 4 añade únicamente la tabla `receivables` y conserva categorías, registros y preferencias. El almacenamiento es local a este navegador y no está cifrado.
+
+#### Preferencias visuales
+
+- `ThemeId`: `'graphite' | 'light' | 'midnight' | 'forest'` (predeterminado: `'graphite'`).
+- `AccentId`: identificador del color de acento elegido por el usuario (por ejemplo `'emerald' | 'sky' | 'amber' | 'rose' | 'violet'`).
+- El tema y el acento se guardan en la tabla `preferences` con los identificadores `theme` y `accent`. Cada fila guarda la opción elegida en `value`.
+- Al iniciar, se recupera cada preferencia de IndexedDB. Si falta o es inválida, se recupera de la antigua clave `margen.preferences.v1` de `localStorage` o se usa el valor predeterminado. La clave antigua se elimina después de confirmar la transacción.
+- Los cambios locales añaden la fila `mascot` a la misma tabla. Al elegir una mascota, su identificador y el acento asociado se escriben en la misma transacción.
+
+#### Categorías (`Category`)
+
+- Identificador UUID, nombre, periodo, fechas ISO de creación/actualización y marca `archived`.
+- Las categorías monetarias guardan moneda ISO 4217 y límite en céntimos enteros (`limitMinorUnits`).
+- Las categorías cuantificables guardan una unidad y un límite numérico no negativo. El cero indica que la categoría no tiene límite.
+- Archivar conserva la categoría para mantener referencias del historial; no se elimina físicamente.
+
+#### Registros (`Entry`)
+
+- Identificador UUID, referencia de categoría, nombre de categoría al registrar, tipo, cantidad y límite vigente como snapshot.
+- Los importes monetarios se guardan en céntimos enteros. Las cantidades conservan sus decimales. Los totales cuantificables suman esos valores en base diez antes de convertir el resultado a un número para el margen y su presentación.
+- Los límites y los importes monetarios admiten hasta dos decimales. El límite admite cero para indicar que la categoría no tiene límite. El importe de un registro debe ser mayor que cero.
+- `occurredAt` guarda el instante ISO 8601 en UTC. `timeZone` y `periodKey` guardan la zona y el periodo local al registrar.
+- `createdAt` guarda el instante de alta en UTC y se conserva al corregir. Dentro de cada día, el detalle de categoría muestra la hora de alta del registro y ordena del último añadido al primero. Si el día de alta difiere del día asociado al registro, muestra también su fecha. Para registros antiguos sin `createdAt` usa `occurredAt` como referencia.
+- Las claves de periodo son `YYYY-MM-DD` para diario, `YYYY-Www` para semana ISO (lunes como primer día) y `YYYY-MM` para mensual.
+
+Los snapshots hacen que renombrar o cambiar límites en una categoría no reescriba el contexto de los registros anteriores. Un límite guardado de cero representa una categoría sin límite. Los periodos se asignan usando la zona horaria del navegador. Si se corrige la fecha, se recalcula la clave con la frecuencia original y la zona horaria del navegador en el momento de la corrección. Si se mantiene la fecha, se conservan el instante, la zona y la clave.
+
+Inicio y el detalle calculan el día local de `occurredAt` en la zona `timeZone` guardada. El margen y el historial asignan esos días a periodos diarios, semanales ISO o mensuales según la frecuencia vigente. `periodKey` conserva la referencia al periodo original. Los totales suman registros del mismo tipo y moneda o unidad. El periodo en curso y los futuros usan el límite vigente para el tipo y la unidad actuales. Para los periodos cerrados, la barra usa el último límite guardado en un registro compatible por frecuencia, tipo y moneda o unidad. Cuando solo existe un límite actual compatible, se identifica como tal en la fila. El listado de corrección mantiene accesibles los registros de categorías archivadas.
+
+Inicio consulta el periodo vigente de cada categoría mediante un intervalo UTC que tiene en cuenta las diferencias de zona horaria. Dentro de ese intervalo comprueba el día local de cada registro en su zona guardada. Historial carga 30 registros por vez y usa la fecha y el identificador del último registro como cursor para la siguiente página.
+
+#### Deudas a cobrar (`Receivable`)
+
+Se guardan por identificador en `receivables`, con persona obligatoria de hasta 80 caracteres, céntimos positivos, concepto opcional de hasta 200 caracteres, fecha local del calendario y marcas UTC de creación y actualización. `paidOn` vale `null` mientras la deuda está pendiente y toma la fecha local al cobrarla. Reabrirla borra esa fecha. El formulario interpreta los dígitos en céntimos antes de convertirlos a número y el total agrega con `BigInt`. No hay relación con las categorías ni los registros de gasto o consumo.
+
+El agrupamiento por nombre se calcula al presentar las deudas. No cambia la identidad, el importe ni la fecha de cada anotación, ni el formato de las copias.
+
+#### Copias de seguridad
+
+La integración opcional con Google Drive es la excepción autorizada al funcionamiento local. [Configuración](GOOGLE_DRIVE.md). El componente de Ajustes proporciona `DriveAuthService` y `DriveService` durante la vida de la pantalla. Google Identity Services se carga a petición desde Google. El cliente web solicita solo `drive.appdata` mediante [el flujo de token](https://developers.google.com/identity/oauth2/web/guides/use-token-model). La cuenta se identifica mediante `about.get`. El token y el correo permanecen en memoria. Desconectar descarta el acceso local. El permiso concedido se administra en Google.
+
+Cada guardado crea una nueva versión en `appDataFolder` mediante una [sesión de subida](https://developers.google.com/workspace/drive/api/guides/manage-uploads) y un PUT completo. Se valida el destino y se compara con el contenido leído antes de confirmar. No hay reanudación automática. La lista se ordena por fecha de creación y usa paginación. No se cachean llamadas a Drive en el worker ni se añade cifrado propio. La interfaz ya no gestiona archivos locales.
+
+El JSON `margen-backup` se guarda internamente como versión `2`, independiente del esquema IndexedDB. Incluye las deudas en `receivables`, además de categorías, registros y preferencias. Las versiones anteriores de la aplicación rechazan la v2 al reconocer una versión de archivo incompatible. Al restaurar una copia v2, sus deudas sustituyen a las locales. Al restaurar una copia v1 se conservan las deudas locales. La vista previa anticipa qué ocurre en cada caso.
+
+Los identificadores repetidos, los importes, las fechas, la mascota y las referencias a categorías se validan antes de confirmar. Una sola transacción abarca la restauración. Con la opción de apariencia desmarcada se conservan todas las preferencias locales. Una copia sin mascota mantiene la local cuando se restaura la apariencia. Una copia con mascota restaura los tres valores sin recalcular el acento.
+
+## Decisiones y evidencia histórica
+
+Las reglas de producto y trabajo proceden de la documentación del proyecto y de las instrucciones del propietario. Las elecciones técnicas históricas se describen con la evidencia disponible. Las propuestas abiertas se mantienen en el [roadmap](PROJECT_STATUS.md#trabajo-pendiente).
+
+### Producto y colaboración
+
+- **Ámbito personal y local**. MARGEN controla presupuestos y consumos medibles por categoría. El margen informa a partir del 80 % y marca el límite desde el 100 %. Se conserva la posibilidad de registrar al superarlo. Fuentes: [producto](PRODUCT.md) y [reglas Guardian](../AGENTS.md).
+- **Colaboración y aprobación**. El propietario decide el alcance. ChatGPT ayuda a planificar y diseñar. Codex implementa, comprueba y mantiene el contexto después de cada cambio, incluso parcial. El material de transferencia se adjunta manualmente desde `.chatgpt/` y se regenera a partir de los documentos compartidos. Fuente: solicitud del propietario del 4 de diciembre de 2026.
+
+### Diseño e implementación
+
+| Decisión observada | Motivo recuperado | Evidencia |
+|---|---|---|
+| Separar los temas de los colores de acento y usar variables semánticas | Permitir que ambos se combinen y que los componentes compartan las reglas de color. | [Guía de diseño](PRODUCT.md#diseño-visual-y-accesibilidad) y `6b7dbd5`. |
+| Usar un gráfico de los últimos seis periodos completos | Comparar periodos cerrados con una ventana consistente. El motivo exacto de elegir seis no está registrado. | [Producto](PRODUCT.md) y `4b10041`. |
+| Mantener la app en frontend con Angular standalone e IndexedDB | Guardar datos y preferencias en el navegador. La documentación anterior recoge la elección de Angular 21 frente a 22 por la compatibilidad prevista con Node.js 22, Lucide y Tailwind. | [Arquitectura](ARCHITECTURE.md). |
+| Usar rutas con hash y base `/margen/` | Permitir navegación en alojamiento estático sin reescrituras del servidor. | [Arquitectura](ARCHITECTURE.md) y `6b7dbd5`. |
+| Guardar importes en céntimos y conservar datos del momento del registro | Conservar el contexto histórico cuando cambia la categoría y evitar errores con decimales monetarios. | [Modelo de datos](#modelo-de-datos), `82a939d` y `09e2a3f`. |
+| Archivar categorías conservando sus registros | Mantener el historial disponible para consulta y corrección. | [Modelo de datos](#modelo-de-datos) y `7a9cb36`. |
+| Usar un JSON versionado y restauración transaccional | Trasladar los datos entre navegadores y evitar una sustitución parcial si falla una escritura. | [Modelo de datos](#modelo-de-datos) y `41ce006`. |
+| Exigir que CI ejecute las pruebas antes de publicar | Detener la compilación y publicación si falla la suite. | [Arquitectura](ARCHITECTURE.md) y `2269e38`. |
+
+El historial disponible no conserva el razonamiento de todas las decisiones visuales, los debates de aprobación ni un listado completo de alternativas descartadas. El [registro de actividad](CHANGELOG.md) identifica la evidencia que se pudo recuperar.

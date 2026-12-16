@@ -8,6 +8,8 @@ import { BackupService } from './backup.service';
 import { CategoryDataService } from './category-data.service';
 import { EntryDataService } from './entry-data.service';
 import { MargenDatabase } from './margen-database';
+import { MascotService } from './mascot.service';
+import { ReceivableService } from './receivable.service';
 import { ThemeService } from './theme.service';
 
 const storedEntry: QuantityEntry = {
@@ -23,6 +25,13 @@ const storedEntry: QuantityEntry = {
   occurredAt: '2026-03-01T10:00:00.000Z',
   timeZone: 'UTC',
   note: '',
+};
+
+const receivableDraft = {
+  person: 'Persona de prueba',
+  amount: '12,29',
+  concept: 'Comida de prueba',
+  date: '2026-03-01',
 };
 
 describe('MARGEN persistence', () => {
@@ -72,6 +81,59 @@ describe('MARGEN persistence', () => {
     expect(second.entries.map(({ id }) => id)).toEqual(['a', 'd']);
     expect(second.nextCursor).toBeNull();
     expect(await database.preferences.get('theme')).toEqual({ id: 'theme', value: 'light' });
+    expect(database.verno).toBe(4);
+    expect(await database.receivables.count()).toBe(0);
+  });
+
+  it('creates, edits, collects, reopens and deletes a receivable without touching expenses', async () => {
+    const receivables = TestBed.inject(ReceivableService);
+    await receivables.save(receivableDraft);
+    const [original] = await receivables.list();
+    expect(original).toMatchObject({ amountMinorUnits: 1229, paidOn: null, date: '2026-03-01' });
+
+    await receivables.setPaid(original.id, true);
+    await receivables.save(
+      { ...receivableDraft, person: '  Persona editada  ', amount: '0.29' },
+      original.id,
+    );
+    database.close();
+    await database.open();
+    const [paid] = await receivables.list();
+    expect(paid).toMatchObject({
+      id: original.id,
+      person: 'Persona editada',
+      amountMinorUnits: 29,
+      createdAt: original.createdAt,
+      paidOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
+
+    await receivables.setPaid(original.id, false);
+    expect((await receivables.list())[0].paidOn).toBeNull();
+    await receivables.remove(original.id);
+    expect(await receivables.list()).toEqual([]);
+    expect(await database.categories.count()).toBe(0);
+    expect(await database.entries.count()).toBe(0);
+  });
+
+  it('rejects invalid receivables and preserves the previous row if an update fails', async () => {
+    const receivables = TestBed.inject(ReceivableService);
+    await expect(receivables.save({ ...receivableDraft, person: '  ' })).rejects.toThrow('nombre');
+    await expect(receivables.save({ ...receivableDraft, amount: '0' })).rejects.toThrow('mayor');
+    await expect(receivables.save({ ...receivableDraft, amount: '1.234' })).rejects.toThrow(
+      'decimales',
+    );
+    await expect(receivables.save({ ...receivableDraft, date: '2026-02-30' })).rejects.toThrow(
+      'fecha',
+    );
+    expect(await receivables.list()).toEqual([]);
+    await receivables.save(receivableDraft);
+    const [original] = await receivables.list();
+    const failUpdate = vi
+      .spyOn(database.receivables, 'update')
+      .mockRejectedValueOnce(new Error('fallo'));
+    await expect(receivables.setPaid(original.id, true)).rejects.toThrow('fallo');
+    failUpdate.mockRestore();
+    expect(await receivables.list()).toEqual([original]);
   });
 
   it('uses the current category period and stored time zones at both UTC boundaries', async () => {
@@ -183,8 +245,42 @@ describe('MARGEN persistence', () => {
     expect(await database.entries.get(saved.id)).toEqual(saved);
   });
 
+  it('saves the mascot and its accent together and keeps both when a new selection fails', async () => {
+    const mascot = TestBed.inject(MascotService);
+    const theme = TestBed.inject(ThemeService);
+    await mascot.select('nimbo');
+
+    const previousSelection = [
+      { id: 'mascot', value: 'nimbo' },
+      { id: 'accent', value: 'sky' },
+    ];
+    expect(await database.preferences.bulkGet(['mascot', 'accent'])).toEqual(previousSelection);
+    expect(mascot.mascot()).toBe('nimbo');
+    expect(theme.accent()).toBe('sky');
+
+    const bulkPut = database.preferences.bulkPut.bind(database.preferences);
+    vi.spyOn(database.preferences, 'bulkPut').mockImplementationOnce((preferences) =>
+      bulkPut(preferences, { allKeys: true }).then(() => {
+        throw new Error('Storage write failed');
+      }),
+    );
+    await mascot.select('tiza');
+
+    expect(mascot.saveFailed()).toBe(true);
+    expect(await database.preferences.bulkGet(['mascot', 'accent'])).toEqual(previousSelection);
+    expect(mascot.mascot()).toBe('nimbo');
+    expect(theme.accent()).toBe('sky');
+
+    await mascot.select('tiza');
+    expect(mascot.saveFailed()).toBe(false);
+    expect(await database.preferences.get('accent')).toEqual({ id: 'accent', value: 'violet' });
+    expect(mascot.mascot()).toBe('tiza');
+    expect(theme.accent()).toBe('violet');
+  });
+
   it('restores a JSON round trip and lets the user keep their local appearance', async () => {
     const backups = TestBed.inject(BackupService);
+    const mascot = TestBed.inject(MascotService);
     const theme = TestBed.inject(ThemeService);
     const archived = await categories.create({
       type: 'quantity',
@@ -202,8 +298,10 @@ describe('MARGEN persistence', () => {
     await database.preferences.bulkPut([
       { id: 'theme', value: 'light' },
       { id: 'accent', value: 'amber' },
+      { id: 'mascot', value: 'tiza' },
     ]);
     const backup = parseBackup(JSON.stringify(await backups.createBackup()));
+    expect(backup.preferences.mascot).toBe('tiza');
 
     await categories.create({
       type: 'quantity',
@@ -216,18 +314,37 @@ describe('MARGEN persistence', () => {
     await database.preferences.bulkPut([
       { id: 'theme', value: 'forest' },
       { id: 'accent', value: 'sky' },
+      { id: 'mascot', value: 'nimbo' },
     ]);
+    await mascot.restoreSelection();
     await backups.restoreBackup(backup, false);
 
     expect(await database.categories.toArray()).toEqual(backup.categories);
     expect(await database.entries.toArray()).toEqual([saved]);
     expect(await database.preferences.get('theme')).toEqual({ id: 'theme', value: 'forest' });
     expect(theme.theme()).toBe('forest');
+    expect(mascot.mascot()).toBe('nimbo');
 
     await backups.restoreBackup(backup, true);
     expect(await database.preferences.get('accent')).toEqual({ id: 'accent', value: 'amber' });
     expect(theme.theme()).toBe('light');
     expect(theme.accent()).toBe('amber');
+    expect(mascot.mascot()).toBe('tiza');
+    expect(await database.preferences.get('mascot')).toEqual({ id: 'mascot', value: 'tiza' });
+  });
+
+  it('restores an older copy without changing the local mascot', async () => {
+    const backups = TestBed.inject(BackupService);
+    const mascot = TestBed.inject(MascotService);
+    await mascot.select('nimbo');
+    const current = await backups.createBackup();
+    const legacy = { ...current, version: 1, preferences: { theme: 'light', accent: 'amber' } };
+
+    await backups.restoreBackup(parseBackup(JSON.stringify(legacy)), true);
+
+    expect(mascot.mascot()).toBe('nimbo');
+    expect(await database.preferences.get('mascot')).toEqual({ id: 'mascot', value: 'nimbo' });
+    expect(await database.preferences.get('accent')).toEqual({ id: 'accent', value: 'amber' });
   });
 
   it('keeps the previous data if a restore transaction fails after clearing the tables', async () => {
@@ -259,5 +376,71 @@ describe('MARGEN persistence', () => {
     expect(await database.categories.toArray()).toEqual([category]);
     expect(await database.entries.toArray()).toEqual([original]);
     expect(await database.preferences.get('theme')).toEqual({ id: 'theme', value: 'forest' });
+  });
+
+  it('rolls back data and appearance if the mascot write fails', async () => {
+    const backups = TestBed.inject(BackupService);
+    const mascot = TestBed.inject(MascotService);
+    const theme = TestBed.inject(ThemeService);
+    await mascot.select('nimbo');
+    const backup = await backups.createBackup();
+    const category = await categories.create({
+      type: 'quantity',
+      name: 'Conservar',
+      unit: 'tazas',
+      period: 'daily',
+      limit: 0,
+    });
+    const put = database.preferences.put.bind(database.preferences);
+    vi.spyOn(database.preferences, 'put').mockImplementationOnce((preference) =>
+      put(preference).then(() => {
+        throw new Error('Storage write failed');
+      }),
+    );
+
+    await expect(
+      backups.restoreBackup(
+        { ...backup, preferences: { theme: 'light', accent: 'amber', mascot: 'tiza' } },
+        true,
+      ),
+    ).rejects.toThrow('Storage write failed');
+
+    expect(await database.categories.get(category.id)).toEqual(category);
+    expect(await database.preferences.get('mascot')).toEqual({ id: 'mascot', value: 'nimbo' });
+    expect(mascot.mascot()).toBe('nimbo');
+    expect(theme.accent()).toBe('sky');
+  });
+
+  it('restores current debts, preserves debts on legacy import and rolls back a failed restore', async () => {
+    const backups = TestBed.inject(BackupService);
+    const receivables = TestBed.inject(ReceivableService);
+    await receivables.save(receivableDraft);
+    await receivables.save({ ...receivableDraft, amount: '0,31' });
+    const [first] = await receivables.list();
+    await receivables.setPaid(first.id, true);
+    const backup = await backups.createBackup();
+    expect(backup.receivables.filter((record) => record.paidOn !== null)).toHaveLength(1);
+    expect(backup.receivables.filter((record) => record.paidOn === null)).toHaveLength(1);
+
+    await receivables.remove(first.id);
+    await backups.restoreBackup(parseBackup(JSON.stringify({ ...backup, version: 1 })), false);
+    expect(await receivables.list()).toHaveLength(1);
+    await backups.restoreBackup(parseBackup(JSON.stringify(backup)), false);
+    expect(await receivables.list()).toEqual(backup.receivables);
+
+    const category = await categories.create({
+      type: 'quantity',
+      name: 'Conservar',
+      unit: 'tazas',
+      period: 'daily',
+      limit: 0,
+    });
+    await expect(
+      backups.restoreBackup({ ...backup, receivables: [first, first] }, false),
+    ).rejects.toThrow();
+    expect(await receivables.list()).toEqual(backup.receivables);
+    expect(await database.categories.get(category.id)).toEqual(category);
+    await backups.restoreBackup({ ...backup, receivables: [] }, false);
+    expect(await receivables.list()).toEqual([]);
   });
 });

@@ -24,10 +24,78 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 - Junto al último `+1` guardado, Inicio ofrece **Deshacer** hasta que se guarda otro registro o se sale de la pantalla. La acción retira esa anotación y actualiza el total y el margen.
 - Los avisos de alta y edición de categorías aparecen en la tarjeta. El archivado se confirma en esa tarjeta y se comunica junto a la lista. Los errores de validación se muestran debajo del campo que se puede corregir.
 - En Ajustes se puede reintentar el guardado de un tema o color de acento aplicado para la sesión. Inicio y las barras del detalle de categoría usan los mismos avisos al acercarse al límite, alcanzarlo o superarlo.
-- En **Ajustes → Copias de seguridad** se puede descargar una copia JSON y abrirla en otro navegador. La restauración pide confirmación tras validar el archivo y permite elegir si también se recupera la apariencia.
+- En **Ajustes → Copias en Google Drive**, la versión local reemplaza la descarga y apertura de archivos por versiones manuales en el espacio de MARGEN de la cuenta elegida. Conectar es opcional. Se necesita internet para consultar y guardar copias. Se muestra la cuenta, se verifica cada subida y se pueden consultar versiones anteriores de cinco en cinco. No hay sincronización automática ni borrado de versiones.
+- **Revisar** valida la copia y muestra fecha y recuentos antes de confirmar la sustitución local. Permite conservar la apariencia actual o restaurar tema, acento y mascota. Una copia sin mascota mantiene la local. La sesión de Drive termina al desconectar, salir de Ajustes, recargar o caducar. [Activación y migración de archivos anteriores](GOOGLE_DRIVE.md).
+- Un límite de cero indica una categoría sin límite. Los registros deben tener un importe o una cantidad mayor que cero.
 - **Nunca se bloquean registros** por superar un límite; la interfaz informa mediante tres estados visuales coherentes en todos los temas:
   - `normal`: menos del 80 % consumido.
   - `aviso`: entre el 80 % y menos del 100 % consumido.
   - `excedido`: 100 % o más consumido.
 - Cambiar la frecuencia conserva los registros anteriores. Cada registro guarda el límite configurado al anotarlo.
 
+Desde el pie de Ajustes se accede a **Sobre MARGEN**, **Privacidad** y **Términos**. La política también se enlaza junto a la explicación del correo de la cuenta en el bloque de Drive. Son páginas públicas independientes, sin inicio de sesión. [Direcciones y publicación](GOOGLE_DRIVE.md).
+
+## Funcionalidades en revisión
+
+- **Ajustes → Mascota** ofrece Miga (esmeralda), Tiza (violeta) y Nimbo (cielo) en los cambios locales. Elegir una mascota aplica su acento y guarda ambas preferencias. El color se puede cambiar después en Ajustes. La mascota acompaña las confirmaciones y cambia de expresión según el margen. Al tocarla en la barra se puede consultar cuánto queda o cuánto se ha excedido el límite.
+- El manifiesto y los iconos de instalación están en la referencia de Git. Los cambios locales añaden el acceso a todas las pantallas y el registro sin conexión una vez completada la precarga inicial. Consulta [el estado de verificación](PROJECT_STATUS.md) para conocer su disponibilidad y [el checklist de Safari](RELEASE_READINESS.md#checklist-de-safari-en-iphone) para validar la instalación en iPhone.
+
+## Pantallas y estados de interfaz
+
+**Inicio → Me deben** se abre desde una tarjeta debajo de las categorías. Permite anotar quién debe dinero, un importe positivo en euros, el concepto opcional y la fecha, que empieza en el día actual. Cada persona aparece con su total en una fila desplegable. Al abrirla se ven las anotaciones con fecha, concepto, importe y acciones individuales. El agrupamiento ignora diferencias de mayúsculas y espacios y respeta las tildes. Las pendientes y cobradas se agrupan por separado. Marcar una anotación como cobrada la mueve al historial plegado y permite volver a dejarla pendiente. Se puede editar o eliminar con confirmación en ambos estados. La mascota elegida acompaña el estado vacío y las confirmaciones. Las deudas son independientes de los presupuestos y del historial de gastos y consumos.
+
+Las copias actuales incluyen las deudas pendientes y cobradas. La vista previa muestra cuántas contiene la copia y avisa si van a sustituir a las locales. Restaurar una copia antigua conserva las deudas que ya están en el navegador.
+
+| Pantalla | Comportamiento y casos límite | Código en `src/app/features/` |
+|---|---|---|
+| Inicio (`/#/dashboard`) | Muestra la fecha en español, los totales de hoy y los márgenes de los periodos en curso. Ofrece crear la primera categoría si la lista está vacía. Distingue la carga inicial, la actualización y el error con reintento. La tarjeta enlaza al detalle. | `dashboard/` |
+| Categorías (`/#/categories`) | Alta y edición con nombre de hasta 80 caracteres, icono, frecuencia y límite. Las cuantificables requieren una unidad de hasta 30 caracteres. El alta monetaria usa EUR. Se confirma el archivado en la tarjeta y los registros quedan en Historial. | `categories/categories.*` |
+| Detalle (`/#/categories/:id`) | Separa carga, error y categoría ausente. Permite desplegar cada periodo, consultar la gráfica y ver los registros agrupados por día y sus horas. Las categorías archivadas se identifican en el encabezado si se llega al detalle. | `categories/category-detail.*`, `categories/category-trend.*` |
+| Formulario de registro (en Inicio e Historial) | Pide importe o cantidad positiva, fecha y nota opcional. Usa la fecha de hoy por defecto para un alta. En Historial mantiene el tipo y el contexto original al corregir. Muestra errores junto al campo y permite cancelar. | `entries/entry-form.*` |
+| Historial (`/#/history`) | Lista global de registros, incluidos los de categorías archivadas. Permite corregir el importe o cantidad, la fecha y la nota. Distingue lista vacía, fallo de recarga y fallo al cargar una página adicional. | `history/` |
+| Me deben (`/#/me-deben`) | Tarjeta debajo de las categorías de Inicio. Total pendiente y desglose desplegable por persona. Historial de cobradas plegado. | `receivables/` |
+| Ajustes (`/#/settings`) | Permite elegir tema y acento, previsualizar estados del margen, gestionar copias y consultar los créditos. La opción de cargar o retirar datos de demostración se habilita en desarrollo. | `settings/` |
+
+La portada y las rutas desconocidas llevan a Inicio. En móvil hay navegación inferior y en ordenador se usa la barra lateral. Los patrones visuales y de accesibilidad se recogen en la sección siguiente.
+
+## Diseño visual y accesibilidad
+
+### Identidad y jerarquía
+
+La interfaz presenta un dato principal por tarjeta, con la cantidad o importe en primer plano, un indicador de margen y una acción clara para anotar. Los encabezados orientan por pantalla y las superficies elevadas agrupan formularios, confirmaciones e historial. El logotipo compartido por el menú y la pestaña vive en `public/favicon.svg`. La interfaz usa iconos Lucide para acciones y navegación, y emojis configurables para categorías.
+
+### Paleta y tipografía
+
+[Los estilos globales](../src/styles.css) son la referencia de colores. Los componentes consumen variables semánticas para superficies (`--bg-*`), texto (`--text-*`), bordes, acentos y estados de margen. Las muestras de Ajustes usan los mismos atributos `data-theme` y `data-accent` que el documento.
+
+| Tema | Fondo principal | Aspecto |
+|---|---|---|
+| Graphite | `#121316` | Carbón, predeterminado. |
+| Light | `#f6f7f5` | Claro cálido. |
+| Midnight | `#0b101b` | Azul nocturno. |
+| Forest | `#0f1714` | Verde bosque. |
+
+| Acento | Valor base de `--accent` | `--accent` en Light |
+|---|---|---|
+| Esmeralda (predeterminado) | `#42b889` | `#176647` |
+| Cielo | `#4aa3e8` | `#155e96` |
+| Ámbar | `#e09c34` | `#89550c` |
+| Rosa | `#ea8196` | `#a0354d` |
+| Violeta | `#a593f1` | `#5846b3` |
+
+El verde, el ámbar y el rojo comunican los estados del margen junto con etiquetas visibles. Los acentos suaves identifican la navegación activa y los fondos de iconos. Los botones primarios usan un acento sólido con texto blanco y un tono más oscuro al pasar el puntero. La fuente preferida declarada es Inter, con fuentes de sistema como alternativa. El repositorio no incluye una fuente Inter ni la carga desde una URL.
+
+### Componentes y respuesta visual
+
+En Light, el indicador ámbar de aviso usa `#b57412` para alcanzar un contraste de 3,10:1 sobre la pista. Los estados mantienen sus etiquetas visibles. [Auditoría M-004](RELEASE_READINESS.md).
+
+- `shared/ui/card/`, `button/` y `page-header/` definen tarjetas, acciones y títulos. Las tarjetas usan `rounded-2xl` y bordes sutiles. Botones, formularios y navegación usan radios de la familia `rounded-xl` o `0.75rem`.
+- `shared/ui/category-margin/` y `progress-bar/` representan el límite y el consumo. La barra se limita visualmente al 100 % y el texto permite leer el porcentaje o el estado. `features/categories/category-trend.*` muestra una gráfica de barras horizontales con importes en texto y marca los periodos sin registros compatibles.
+- `shared/ui/entry-confirmation/` y `confirmation-badge/` colocan el resultado cerca del importe o de la acción. Los errores de campo se asocian a las entradas y los contenedores anuncian carga o error mediante `role="status"` o `role="alert"`. Los elementos utilizables por teclado tienen un contorno de foco visible.
+- La navegación y los botones usan transiciones de unos 150 ms y la barra de margen de 300 ms. Los cambios locales incorporan sprites para las mascotas en `public/mascots/`, con parpadeo y movimiento solo cuando el usuario permite animaciones. La reacción distingue el margen normal, el aviso, el límite exacto y el exceso.
+
+### Diseño adaptable e instalación
+
+[AppShell](../src/app/core/layout/app-shell/app-shell.html) usa un encabezado superior y cuatro accesos en la barra inferior de móvil, con espacio reservado para el área segura inferior. A partir de `md`, la navegación pasa a la barra lateral y el contenido se centra con un ancho máximo `max-w-5xl`. Inicio pasa de una a dos y después a tres columnas según el ancho. Los formularios permiten teclado decimal en los campos numéricos.
+
+El [manifiesto](../public/manifest.webmanifest) ofrece modo `standalone`, iconos y ámbito relativo al despliegue. La instalación depende del navegador. La verificación del uso sin conexión y de la experiencia en iPhone figura en [el estado del proyecto](PROJECT_STATUS.md).

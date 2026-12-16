@@ -23,6 +23,12 @@ export const routes: Routes = [
     title: 'MARGEN — Historial',
   },
   {
+    path: 'me-deben',
+    loadComponent: () =>
+      import('./features/receivables/receivables').then((module) => module.Receivables),
+    title: 'MARGEN — Me deben',
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./features/settings/settings').then((module) => module.Settings),
     title: 'MARGEN — Ajustes',

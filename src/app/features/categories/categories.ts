@@ -13,7 +13,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
 
-import { Category, CategoryDefinition, CategoryDraft } from '../../core/models/category-data.model';
+import {
+  CATEGORY_NAME_MAX,
+  CATEGORY_UNIT_MAX,
+  Category,
+  CategoryDefinition,
+  CategoryDraft,
+} from '../../core/models/category-data.model';
 import { PERIOD_LABELS } from '../../core/models/category.model';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { FieldValidationError, FormField } from '../../core/models/field-error.model';
@@ -63,6 +69,8 @@ export class Categories implements OnInit {
   protected readonly archiveError = signal('');
   protected readonly busy = computed(() => this.loading() || this.saving() || this.archiving());
   protected readonly periodLabels = PERIOD_LABELS;
+  protected readonly nameMax = CATEGORY_NAME_MAX;
+  protected readonly unitMax = CATEGORY_UNIT_MAX;
   protected readonly iconOptions = [
     '🍽️',
     '🚬',
@@ -156,8 +164,6 @@ export class Categories implements OnInit {
 
   protected cancelEdit(): void {
     this.resetForm();
-    this.formError.set('');
-    this.fieldError.set(null);
   }
 
   protected clearFieldError(field: FormField): void {
@@ -194,6 +200,8 @@ export class Categories implements OnInit {
   private resetForm(): void {
     this.editingId = null;
     this.draft = this.emptyDraft();
+    this.formError.set('');
+    this.fieldError.set(null);
   }
 
   private emptyDraft(): CategoryDraft {

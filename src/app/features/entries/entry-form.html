@@ -65,7 +65,7 @@
             [id]="inputId + '-note'"
             name="note"
             rows="2"
-            maxlength="500"
+            [maxlength]="noteMax"
             [(ngModel)]="note"
             (ngModelChange)="clearFieldError('note')"
             [attr.aria-invalid]="noteError ? true : null"

@@ -1,0 +1,71 @@
+# M-004 — Preparación para el uso real
+
+**16 de diciembre de 2026 · Páginas de información para OAuth.** Pasaron 88 pruebas en 16 archivos y el build de Pages con 509,06 kB iniciales (aviso de 9,06 kB). Chrome local a 390 px bajo `/margen/` comprobó los cuatro enlaces de Ajustes, navegación con el worker activo y redirección local de cada directorio a su URL con barra, título, ancho y vuelta a la aplicación. Con el servidor respondiendo 503 se abrieron los tres índices precargados y el panel de Inicio. Queda verificar las URL publicadas sin sesión, propiedad del dominio, revisión de textos y acceso con Google según la [guía](GOOGLE_DRIVE.md).
+
+**16 de diciembre de 2026 · Drive pendiente de activación.** Las comprobaciones anteriores de archivos corresponden a la interfaz retirada. La versión local no permite crear copias externas hasta configurar el cliente. No se ha publicado.
+
+Con OAuth y Drive simulados pasaron 88 pruebas en 16 archivos, TypeScript de aplicación y pruebas y la compilación local para Pages (508,97 kB iniciales, aviso de 8,97 kB). Chrome a 390 px bajo `/margen/` con identificador ficticio y HTTPS externo bloqueado comprobó selección simulada, cancelación, restauración de una categoría, un registro y dos deudas con apariencia, nueva versión verificada, dos filas y desconexión. Falta validar la ventana real de Google, el permiso, la API y las restricciones del navegador.
+
+**Veredicto del 8 de diciembre de 2026: preparada con condiciones.** Se auditó `master` sobre `41ce006` con los cambios locales de PWA, mascotas y M-004. Los flujos probados de registro, restauración y actualización mantienen los datos. Para usar esta compilación a diario en iPhone, confirma el checklist en Safari sobre HTTPS con datos ficticios. Conserva una copia JSON fuera del navegador al empezar con datos reales. Esta revisión no se ha publicado.
+
+## Evidencia funcional y técnica
+
+| Área | Qué se verificó | Evidencia |
+|---|---|---|
+| Categorías y registros | Inicio vacío, alta cuantificable y monetaria, importe de 0,29 €, edición de nombre, frecuencia y límite, archivado sin borrar su registro, corrección offline con decimales y notas, pulsaciones consecutivas de +1 y deshacer. | Chrome con IndexedDB aislada. La suite valida además escrituras inválidas y reversión de correcciones. |
+| Cálculos y fechas | Céntimos enteros, sumas decimales, límite cero y umbrales de 80 % y 100 %. Cambios de día, fronteras UTC, semana ISO y cambios de mes y año. Historial agrupado, orden de periodos futuros y gráfica de periodos completos. | Pruebas unitarias e integración. En Chrome, Inicio y Detalle mostraron 2,5 cafés y el mismo progreso tras corregir el registro. Chrome también mostró las reacciones esperadas al 80 %, 100 % y 110 %. |
+| Historial y navegación | Rutas principales, redirección de ruta desconocida, Historial de categorías archivadas y carga de 30 a 60 filas. | Chrome y pruebas de cursor con fechas iguales, usuarios sin registros y recuperación de errores de recarga. |
+| Aspecto y accesibilidad | Cinco pantallas a 390 y 1280 px sin desbordamiento de documento. Recorrido de los cuatro temas, cinco acentos y tres mascotas. Ajustes, Inicio y Detalle inspeccionados en capturas. Activación por teclado del botón de resumen y movimiento reducido comprobados en el avatar. | Chrome. Contraste calculado para texto blanco de botón primario frente a los cinco acentos sólidos (mínimo 4,67:1) y para el indicador de aviso de Light (3,10:1 tras la corrección). |
+| Copias e integridad | Exportación y apertura del JSON por la interfaz, restauración con apariencia, mascota y acento independiente, copia antigua, rechazo de JSON corrupto, referencias ausentes, IDs repetidos y mascota inválida, restauración atómica tras fallo de escritura. | Chrome y suite, incluida migración IndexedDB v2→v3 con datos de prueba y reversión de restauración incluso si falla la escritura de mascota. |
+| PWA | Manifiesto válido e instalabilidad técnica en Chrome, iconos, ámbito e inicio bajo `/margen/`, 33 recursos precargados con hash y navegación sin red. Cambio de una compilación anterior a M-004 en el mismo origen, con las tres tablas de IndexedDB iguales y nueva recarga offline. | Chrome local, conexión al servidor cortada durante el flujo. Se solicitó la comprobación de actualización al worker en la prueba. M-001 ya verificó también la detección al navegar. La instalación física en iPhone sigue pendiente. |
+| Suite y compilaciones | 74 tests de 14 archivos, TypeScript de aplicación y pruebas, Prettier en los archivos de código modificados y compilaciones de producción para raíz y GitHub Pages. | Suite completa ejecutada con dos hilos, porque los procesos de Vitest del modo predeterminado agotaron el tiempo de arranque. Ambos builds terminaron con un aviso de 123 bytes sobre el presupuesto inicial (500,12 kB). |
+| Dependencias y producción | El registro de npm devolvió cero avisos para dependencias de producción. Los fixtures de demostración no aparecen en los paquetes generados ni sus controles en Ajustes de producción. | `npm audit --omit=dev`, inspección del artefacto y Chrome. Los textos de la plantilla condicional de desarrollo sí pueden quedar en el paquete. |
+
+## Hallazgos y riesgos
+
+| Prioridad | Hallazgo | Resolución o pendiente |
+|---|---|---|
+| P0 | No se observó pérdida o corrupción de datos en los escenarios ejecutados. | El almacenamiento depende del navegador. La eliminación de datos del sitio, el cambio de origen o la expulsión del almacenamiento requieren recuperar una copia externa. |
+| P1 | La copia omitía la mascota aunque se podía elegir una apariencia completa. | Corregido como M-003 con el campo opcional `preferences.mascot` en la versión 1. Con apariencia desmarcada se mantienen las preferencias locales. Si la copia antigua carece de mascota, se recuperan su tema y acento y se conserva la mascota local. Los cambios se aplican tras confirmar la transacción. |
+| P1 | Se reprodujo en la utilidad de suma que dos cantidades finitas de `1e308` dan un total infinito. La suma de céntimos también puede superar el rango entero seguro de `number` aunque cada registro quepa en él. | Pendiente definir rangos de producto y manejo de copias o registros existentes en esos extremos. La auditoría no cambia los límites de entrada. La conclusión sobre uso cotidiano se refiere a importes y consumos ordinarios. |
+| P2 | Indicador de aviso sobre la pista de Light con contraste de 2,75:1. | Corregido a 3,10:1 con un ajuste del color semántico de aviso. |
+| P2 | Validación de la PWA y de las áreas seguras, teclado y movimiento en Safari de iPhone. | Pendiente un dispositivo real y una compilación accesible por HTTPS. La prueba de escritorio no reproduce el teclado ni las políticas de almacenamiento de iOS. |
+| P3 | Aviso leve del presupuesto de JavaScript y CSS. Detalle lee todo el historial de su categoría. Las copias cargan el conjunto completo en memoria. | Una pasada en Chrome con 3.005 registros sintéticos detectó contenido tras 164 ms en Inicio, 16 ms en Historial y 169 ms en Detalle, incluido el sondeo de automatización. Se verificó la segunda página y no hubo errores de ejecución en consola. Son observaciones de una sesión y un equipo. Quedan fuera mediciones de memoria, dispositivos lentos e historiales de mayor tamaño. |
+
+### Alcance pendiente
+
+La suite simula fallos transaccionales y zonas horarias. Quedan fuera una interrupción física durante la escritura, el cambio de zona del sistema con una instalación real, la expulsión de almacenamiento por el SO y una auditoría de accesibilidad y memoria exhaustiva. Las capturas de Chrome con datos ficticios se conservan localmente en `.chatgpt/capturas/`. No se recuperó la especificación de M-002 en el contexto disponible. Se registra la evidencia sobre selector y apariencia sin dar por cerrado un alcance que no consta.
+
+## Revalidación con M-005
+
+Se mantiene el veredicto **preparada con condiciones**. Me deben añade una tabla local y un nuevo formato de exportación. En Chrome se actualizó la PWA de M-004 a M-005 bajo `/margen/`, se comprobó que la migración de IndexedDB v3 a v4 conservó categorías, registros y preferencias y que el paquete de Me deben se precargó. Con el servidor inaccesible se creó, editó, cobró, reabrió y eliminó una deuda, y se volvió a abrir la app. Se comprobó el total de 0,10 € más 0,20 €, el foco del formulario y de la confirmación, los cuatro temas, los cinco acentos, las tres mascotas y la vista de copias v1 y v2. Se capturaron tres estados móviles con datos ficticios en `.chatgpt/capturas/`.
+
+Pasaron **79 tests en 14 archivos**, incluidos el rechazo de deudas inválidas y la reversión de la restauración si falla la escritura de deudas. Pasaron TypeScript y las compilaciones de producción para raíz y GitHub Pages. Ambas avisaron de 1,62 kB sobre el presupuesto inicial. La instalación y la validación offline en Safari de iPhone permanecen pendientes.
+
+## Recuperación entre perfiles de Chrome · 16 de diciembre de 2026
+
+Se usó la compilación local existente `dist/margen-m005-grupos/browser` bajo `/margen/`, con dos perfiles temporales independientes y datos ficticios. En Ajustes se restauró una muestra en A y se descargó el JSON v2 al disco. Se comprobó mediante exportación que B no contenía categorías, registros ni deudas. En B se abrió el archivo de A, se confirmó la restauración con apariencia, se recargó la página y se exportó de nuevo.
+
+Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 unidades con nota, las dos deudas (pendiente y cobrada) y las preferencias Light, ámbar y Nimbo. Se excluyó la fecha de exportación. Después se restauró en B una v1 sin mascota ni deudas. Tras recargar, la nueva exportación confirmó Forest, ámbar y la conservación de Nimbo y ambas deudas.
+
+La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
+
+## Checklist de Safari en iPhone
+
+Usa una compilación de producción que incluya M-001, servida por **HTTPS** bajo `/margen/` y con certificado de confianza para el iPhone. La referencia publicada revisada aún no incluye este worker. La URL local HTTP de desarrollo sirve para revisar pantallas con conexión. El worker se desactiva en desarrollo y una IP de red local por HTTP no proporciona el contexto seguro requerido en Safari. Usa siempre el mismo origen y abre desde el mismo icono durante la prueba. [Angular · Entorno de prueba del service worker](https://angular.dev/ecosystem/service-workers/getting-started)
+
+- [ ] **Instalar con conexión.** Abre `/margen/` en Safari. Elige **Compartir → Añadir a pantalla de inicio** y activa **Abrir como app web** si aparece. Comprueba el nombre MARGEN y su icono. Abre desde el icono y verifica que llega a Inicio dentro de `/margen/`.
+- [ ] **Preparar datos.** Con la app instalada todavía conectada, crea una categoría cuantificable de prueba, anota un consumo y cambia tema y acento. Guarda los valores esperados. Deja abierta la pantalla Inicio para que termine la precarga.
+- [ ] **Reabrir sin conexión.** Cierra la app, activa modo avión y verifica que la Wi-Fi también esté apagada. Vuelve a abrir desde el icono. Deben aparecer Inicio, la categoría, el consumo y las preferencias guardadas.
+- [ ] **Navegar y registrar offline.** Abre Categorías, el detalle de la categoría, Historial y Ajustes. En Inicio usa **+1** y **Otra cantidad**. Corrige un registro offline y comprueba su importe o cantidad, fecha y nota en Historial. Revisa el nuevo margen en Inicio y en el detalle. Comprueba el teclado decimal, el foco, el área segura inferior y que Guardar siga accesible con el teclado abierto.
+- [ ] **Comprobar persistencia.** Cierra y reabre con el modo avión activo. Comprueba que se mantienen los consumos nuevos y el aspecto. Restablece la conexión, vuelve a abrir y comprueba los mismos valores.
+- [ ] **Probar Me deben.** Con una compilación que incluya M-005, abre Inicio → Me deben en modo avión. Guarda dos deudas ficticias de 0,10 € y 0,20 €. Comprueba que el total es 0,30 €, cobra una y vuelve a pendiente desde Ver cobradas. Reabre sin red y revisa que los datos siguen disponibles. Al recuperar conexión, comprueba las deudas en la vista previa de Drive.
+- [ ] **Comprobar una actualización.** Cuando haya otra compilación publicada en ese mismo origen, vuelve a abrir con conexión y permite que termine la descarga. Cierra y abre de nuevo. Verifica los datos anteriores y repite la apertura offline. Para esta prueba usa datos ficticios o crea una copia de seguridad antes de empezar. Mantén la instalación y sus datos durante el cambio de versión.
+
+Si falla un paso, registra la versión de iOS, la URL, si se abrió desde Safari o desde el icono, el estado de la red y el mensaje visible. Puedes consultar [el estado del proyecto](PROJECT_STATUS.md) para ver las comprobaciones realizadas en escritorio.
+
+### Comprobar la copia antes de usar datos reales
+
+- [ ] Completar [la configuración y prueba de recuperación](GOOGLE_DRIVE.md) en dos perfiles aislados con la misma cuenta de prueba. Verificar los recuentos, las deudas pendientes y cobradas, la mascota y un acento diferente al de su selección.
+- [ ] Repetir en Safari y desde el icono instalado por HTTPS. Cancelar el permiso y confirmar que sigue funcionando el registro local. Autorizar, guardar dos versiones y comprobar ambas desde otro perfil.
+- [ ] Antes del uso diario, comprobar una copia del origen definitivo. Conservar cualquier archivo antiguo hasta verificar la recuperación.

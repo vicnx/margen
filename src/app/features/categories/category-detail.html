@@ -87,6 +87,8 @@
                     <app-category-margin
                       [progress]="limit.progress"
                       [compact]="true"
+                      [periodDate]="period.date"
+                      [usingCurrentLimit]="limit.limitSource === 'current'"
                       [limitTitle]="
                         period.totals.length > 1 ? title + ' · ' + limit.progress.unit : title
                       "

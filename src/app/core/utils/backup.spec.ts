@@ -32,6 +32,7 @@ const backup = {
   exportedAt: '2026-03-03T10:00:00.000Z',
   categories: [category],
   entries: [entry],
+  receivables: [],
   preferences: { theme: 'light', accent: 'amber' },
 };
 
@@ -48,9 +49,18 @@ describe('parseBackup', () => {
 
   it('rejects invalid JSON and unsupported versions', () => {
     expect(() => parseBackup('{')).toThrow('JSON válido');
-    expect(() => parseBackup(JSON.stringify({ ...backup, version: 2 }))).toThrow(
+    expect(() => parseBackup(JSON.stringify({ ...backup, version: 3 }))).toThrow(
       'no es compatible',
     );
+  });
+
+  it('accepts a known mascot and rejects unknown or null values', () => {
+    const withMascot = (mascot: string | null) =>
+      JSON.stringify({ ...backup, preferences: { ...backup.preferences, mascot } });
+
+    expect(parseBackup(withMascot('nimbo')).preferences.mascot).toBe('nimbo');
+    expect(() => parseBackup(withMascot('unknown'))).toThrow('mascota');
+    expect(() => parseBackup(withMascot(null))).toThrow('mascota');
   });
 
   it.each([
@@ -73,5 +83,29 @@ describe('parseBackup', () => {
   it('copies recognized values only', () => {
     const source = { ...backup, entries: [{ ...entry, extra: 'ignored' }] };
     expect(parseBackup(JSON.stringify(source)).entries[0]).not.toHaveProperty('extra');
+  });
+
+  it('requires and validates debts in v2 without adding them to v1', () => {
+    const debt = {
+      id: 'debt-a',
+      person: 'Persona',
+      amountMinorUnits: 125,
+      concept: '',
+      date: '2026-03-01',
+      paidOn: null,
+      createdAt: category.createdAt,
+      updatedAt: category.updatedAt,
+    };
+    const parse = (patch: Record<string, unknown>) =>
+      parseBackup(JSON.stringify({ ...backup, ...patch }));
+    expect(parse({ receivables: [debt] })).toMatchObject({ receivables: [debt] });
+    expect(parse({ version: 1, receivables: undefined })).not.toHaveProperty('receivables');
+    expect(() => parse({ receivables: undefined })).toThrow('Las deudas');
+    expect(() => parse({ receivables: [debt, debt] })).toThrow('deuda repetido');
+    expect(() => parse({ receivables: [{ ...debt, paidOn: '2026-02-30' }] })).toThrow('paidOn');
+    expect(() => parse({ receivables: [{ ...debt, amountMinorUnits: 0 }] })).toThrow(
+      'amountMinorUnits',
+    );
+    expect(() => parse({ receivables: [{ ...debt, person: '' }] })).toThrow('person');
   });
 });

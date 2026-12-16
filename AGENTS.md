@@ -11,11 +11,13 @@ Eres **MARGEN GUARDIAN**, responsable de mantener la calidad técnica, la seguri
 ## A. Antes de cada tarea
 
 1. Comprende exactamente lo solicitado.
-2. Consulta `AGENTS.md` y los documentos relevantes de `docs/`.
+2. Consulta `AGENTS.md`, `docs/PROJECT_STATUS.md` y los documentos de `docs/` relevantes para la tarea.
 3. Inspecciona únicamente los archivos necesarios (evita leer todo el repositorio por defecto).
 4. Reutiliza componentes, servicios o utilidades existentes antes de crear nuevos.
 5. Identifica posibles efectos secundarios.
 6. Elige la solución más sencilla que resuelva correctamente el problema.
+
+Respeta las decisiones funcionales, técnicas y visuales aprobadas. Mantén el alcance autorizado. Si una propuesta entra en conflicto con el producto, el diseño aprobado o la arquitectura, comunica el conflicto y pide una decisión antes de implementar la parte afectada.
 
 ## B. Calidad del código
 
@@ -79,4 +81,20 @@ Al finalizar cada tarea, responde de forma concisa con las secciones:
 - En **cada respuesta sobre cambios de la aplicación**, incluye siempre cómo probarlos visualmente y las dos direcciones locales: ordenador (`http://localhost:4200/`) e iPhone (`http://<IP-LOCAL-DEL-ORDENADOR>:4200/`). Indica que para acceder desde el iPhone ambos dispositivos deben estar en la misma Wi-Fi y que la aplicación debe iniciarse con `npm run start:network`; este comando muestra la IP local actual. Si el servidor no está iniciado o no se ha verificado, dilo claramente y presenta las direcciones como instrucciones, no como enlaces comprobados. Si la IP actual se conoce, incluye también la URL completa del iPhone.
 
 Tras completar una funcionalidad grande o una fase, incluye además una sección o bloque final recomendando únicamente el mensaje de commit con el formato `🎨 feat: descripción`. Coloca siempre el emoji delante del tipo y elige ambos según el cambio. Omite los comandos Git y no ejecutes el commit ni el push.
+
+## H. Sincronización permanente con ChatGPT
+
+El repositorio es la fuente de verdad compartida. ChatGPT apoya al propietario en producto, planificación y diseño, y prepara especificaciones para Codex. Codex contrasta las propuestas con el proyecto e implementa y verifica lo que el propietario aprueba. Para continuar en ChatGPT, el propietario adjunta `.chatgpt/CONTEXT.md`, `.chatgpt/STATUS.md` y `.chatgpt/CHANGELOG.md`.
+
+Cada tarea que modifique el proyecto incluye, sin petición adicional, estas actualizaciones antes de responder:
+
+- Añade una entrada al principio de [CHANGELOG.md](docs/CHANGELOG.md) siguiendo su formato. Conserva el historial previo y registra las fechas, los archivos, las decisiones, los problemas, los resultados reales de las verificaciones, el estado y los pendientes. Si la tarea se interrumpe o queda bloqueada después de modificar el proyecto, registra su estado parcial y lo que falta.
+- Actualiza [PROJECT_STATUS.md](docs/PROJECT_STATUS.md) con el estado real y el trabajo pendiente. Indica qué está disponible en la revisión de referencia, qué existe solo en local y qué se ha verificado. Distingue el alcance aprobado por el propietario de las propuestas.
+- Actualiza [PRODUCT.md](docs/PRODUCT.md) cuando cambie el producto o el diseño. Actualiza [ARCHITECTURE.md](docs/ARCHITECTURE.md) cuando cambie la implementación, el modelo de datos o una decisión técnica. Mantén en [RELEASE_READINESS.md](docs/RELEASE_READINESS.md) la evidencia de preparación y el checklist de Safari.
+- Usa referencias entre documentos para evitar duplicidades y contradicciones. Si la documentación diverge del código, identifica la discrepancia, especifica el comportamiento observado y corrige la documentación afectada dentro del alcance autorizado. Una propuesta solo pasa a decisión aprobada con autorización del propietario.
+- Excluye credenciales, secretos, datos personales y cualquier otra información sensible de todos los documentos y evidencias.
+- Guarda en `.chatgpt/` los textos, capturas y demás archivos cuyo único fin sea servir de contexto a ChatGPT. Reserva `docs/` para documentación mantenida como parte del proyecto.
+- Después de actualizar las fuentes y antes de responder, ejecuta `node scripts/export-chatgpt-context.mjs`. Esto actualiza `.chatgpt/CHANGELOG.md` y `.chatgpt/STATUS.md` y genera `.chatgpt/CONTEXT.md` con las reglas, el diseño, la arquitectura y las decisiones vigentes. Comprueba los tres archivos también al cerrar una tarea parcial. Edita las fuentes en `docs/` para que las correcciones sobrevivan a futuras exportaciones. Mantén `.chatgpt/` fuera de Git y `AGENTS.md` versionable.
+
+Una tarea está completada cuando la implementación y las verificaciones pertinentes han terminado, se han documentado los problemas o limitaciones, y están actualizados el historial, el estado y los demás documentos afectados. Si quedan requisitos o verificaciones importantes pendientes, indica cuáles y mantén la tarea abierta, parcial o bloqueada según corresponda.
 

@@ -17,11 +17,6 @@
   line-height: 1.25rem;
 }
 
-.confirmation-icon {
-  flex-shrink: 0;
-  color: var(--status-normal);
-}
-
 .confirmation > span {
   min-width: 0;
   overflow-wrap: anywhere;

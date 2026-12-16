@@ -12,7 +12,7 @@ import {
 import { FormsModule } from '@angular/forms';
 
 import { Category } from '../../core/models/category-data.model';
-import { Entry, EntryDraft } from '../../core/models/entry.model';
+import { ENTRY_NOTE_MAX, Entry, EntryDraft } from '../../core/models/entry.model';
 import { FieldValidationError, FormField } from '../../core/models/field-error.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
@@ -37,6 +37,7 @@ export class EntryForm implements OnChanges {
   protected readonly error = signal('');
   protected readonly fieldError = signal<FieldValidationError | null>(null);
   protected readonly today = this.localDay.today;
+  protected readonly noteMax = ENTRY_NOTE_MAX;
   protected date: string | null = null;
   protected amount: number | null = null;
   protected note = '';

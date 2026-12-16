@@ -1,5 +1,7 @@
 import { CategoryProgress, CategoryType, PeriodType } from './category.model';
 
+export const ENTRY_NOTE_MAX = 500;
+
 interface EntryBase {
   readonly id: string;
   readonly categoryId: string;

@@ -90,6 +90,12 @@ export class ThemeService {
     void this.savePreferences([{ id: 'accent', value: accent }]);
   }
 
+  applySavedAccent(accent: AccentId): void {
+    this.saveVersions.accent++;
+    this.preferences.update((current) => ({ ...current, accent }));
+    this.failedPreferences.update((failed) => failed.filter((id) => id !== 'accent'));
+  }
+
   resetDefaults(): void {
     this.preferences.set(DEFAULT_PREFERENCES);
     void this.savePreferences([

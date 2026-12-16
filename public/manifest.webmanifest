@@ -1,9 +1,13 @@
 {
   "name": "MARGEN",
   "short_name": "MARGEN",
+  "id": "./",
+  "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "theme_color": "#121316",
+  "background_color": "#121316",
   "icons": [
     {
       "src": "icon-192.png",

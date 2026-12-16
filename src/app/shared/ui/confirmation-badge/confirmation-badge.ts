@@ -1,15 +1,17 @@
-import { Component, effect, input, signal } from '@angular/core';
-import { LucideCheck } from '@lucide/angular';
+import { Component, effect, inject, input, signal } from '@angular/core';
 
 import { ConfirmationNotice } from '../../../core/models/confirmation.model';
+import { MascotService } from '../../../core/services/mascot.service';
+import { MascotAvatar } from '../mascot-avatar/mascot-avatar';
 
 @Component({
   selector: 'app-confirmation-badge',
-  imports: [LucideCheck],
+  imports: [MascotAvatar],
   templateUrl: './confirmation-badge.html',
   styleUrl: './confirmation-badge.css',
 })
 export class ConfirmationBadge {
+  protected readonly mascot = inject(MascotService).mascot;
   readonly notice = input<ConfirmationNotice | null>(null);
   readonly persistent = input(false);
   protected readonly visible = signal<(ConfirmationNotice & { sequence: number }) | null>(null);

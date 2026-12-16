@@ -38,7 +38,7 @@
             (ngModelChange)="clearFieldError('name')"
             [attr.aria-invalid]="nameError ? true : null"
             [attr.aria-describedby]="nameError ? 'category-name-error' : null"
-            maxlength="80"
+            [maxlength]="nameMax"
             required
             class="field-input"
             placeholder="Ej. Cafés"
@@ -109,7 +109,7 @@
               (ngModelChange)="clearFieldError('unit')"
               [attr.aria-invalid]="unitError ? true : null"
               [attr.aria-describedby]="unitError ? 'category-unit-error' : null"
-              maxlength="30"
+              [maxlength]="unitMax"
               required
               class="field-input"
               placeholder="Ej. cafés, km, horas"

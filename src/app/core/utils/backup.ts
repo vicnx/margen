@@ -1,9 +1,20 @@
-import { BACKUP_FORMAT, BACKUP_VERSION, MargenBackup } from '../models/backup.model';
+import {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  LEGACY_BACKUP_VERSION,
+  MargenBackup,
+} from '../models/backup.model';
 import { Category } from '../models/category-data.model';
 import { PeriodType } from '../models/category.model';
 import { Entry } from '../models/entry.model';
+import { isMascotId } from '../models/mascot.model';
+import {
+  RECEIVABLE_CONCEPT_MAX,
+  RECEIVABLE_NAME_MAX,
+  Receivable,
+} from '../models/receivable.model';
 import { isAccentId, isThemeId } from '../models/theme.model';
-import { isValidTimeZone } from './period';
+import { isCalendarDay, isValidTimeZone } from './period';
 
 const isoPattern = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/;
 
@@ -16,13 +27,20 @@ export function parseBackup(text: string): MargenBackup {
   }
 
   const backup = object(value, 'La copia');
-  if (backup['format'] !== BACKUP_FORMAT || backup['version'] !== BACKUP_VERSION) {
+  const version = backup['version'];
+  if (
+    backup['format'] !== BACKUP_FORMAT ||
+    (version !== BACKUP_VERSION && version !== LEGACY_BACKUP_VERSION)
+  ) {
     throw new Error('El formato o la versión de la copia no es compatible con MARGEN.');
   }
   const exportedAt = timestamp(backup['exportedAt'], 'La fecha de exportación');
-  const { theme, accent } = object(backup['preferences'], 'Las preferencias');
+  const { theme, accent, mascot } = object(backup['preferences'], 'Las preferencias');
   if (!isThemeId(theme) || !isAccentId(accent)) {
     throw new Error('El tema o el acento de la copia no es válido.');
+  }
+  if (mascot !== undefined && !isMascotId(mascot)) {
+    throw new Error('La mascota de la copia no es válida.');
   }
 
   const categories = array(backup['categories'], 'Las categorías').map(readCategory);
@@ -37,13 +55,37 @@ export function parseBackup(text: string): MargenBackup {
   });
   uniqueIds(entries, 'registro');
 
-  return {
-    format: BACKUP_FORMAT,
-    version: BACKUP_VERSION,
+  const content = {
     exportedAt,
     categories,
     entries,
-    preferences: { theme, accent },
+    preferences: { theme, accent, ...(mascot === undefined ? {} : { mascot }) },
+  };
+  if (version === LEGACY_BACKUP_VERSION) return { ...content, format: BACKUP_FORMAT, version };
+
+  const receivables = array(backup['receivables'], 'Las deudas').map(readReceivable);
+  uniqueIds(receivables, 'deuda');
+  return { ...content, format: BACKUP_FORMAT, version, receivables };
+}
+
+function readReceivable(value: unknown, index: number): Receivable {
+  const label = `La deuda ${index + 1}`;
+  const row = object(value, label);
+  const { date, paidOn, concept } = row;
+  if (!isCalendarDay(date)) throw invalid(label, 'date');
+  if (paidOn !== null && !isCalendarDay(paidOn)) throw invalid(label, 'paidOn');
+  if (typeof concept !== 'string' || concept.length > RECEIVABLE_CONCEPT_MAX) {
+    throw invalid(label, 'concept');
+  }
+  return {
+    id: requiredText(row['id'], label, 'id'),
+    person: requiredText(row['person'], label, 'person', RECEIVABLE_NAME_MAX).trim(),
+    amountMinorUnits: amount(row['amountMinorUnits'], label, 'amountMinorUnits', true, true),
+    concept: concept.trim(),
+    date,
+    paidOn,
+    createdAt: timestamp(row['createdAt'], `${label} (createdAt)`),
+    updatedAt: timestamp(row['updatedAt'], `${label} (updatedAt)`),
   };
 }
 

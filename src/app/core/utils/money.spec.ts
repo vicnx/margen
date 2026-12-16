@@ -11,6 +11,13 @@ describe('toMinorUnits', () => {
     expect(() => toMinorUnits(amount)).toThrow('un máximo de dos decimales');
   });
 
+  it('converts typed decimal amounts without losing cents at the integer boundary', () => {
+    expect(toMinorUnits('0,10') + toMinorUnits('0.2')).toBe(30);
+    expect(toMinorUnits('90071992547409,91')).toBe(Number.MAX_SAFE_INTEGER);
+    expect(() => toMinorUnits('90071992547409,92')).toThrow('importe válido');
+    expect(() => toMinorUnits('1e3')).toThrow('importe válido');
+  });
+
   it.each([-0.01, NaN, Infinity, Number.MAX_SAFE_INTEGER])(
     'rejects invalid or unsafe amounts like %s',
     (amount) => {

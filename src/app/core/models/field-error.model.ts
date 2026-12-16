@@ -1,4 +1,5 @@
-export type FormField = 'name' | 'limit' | 'unit' | 'amount' | 'date' | 'note';
+export type FormField =
+  'name' | 'limit' | 'unit' | 'amount' | 'date' | 'note' | 'person' | 'concept';
 
 export class FieldValidationError extends Error {
   constructor(

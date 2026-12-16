@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Category } from '../models/category-data.model';
-import { CategoryType } from '../models/category.model';
+import { CategoryType, PeriodType } from '../models/category.model';
 import {
   Entry,
+  ENTRY_NOTE_MAX,
   EntryDraft,
   EntryPage,
   EntryPageCursor,
@@ -11,12 +12,13 @@ import {
   QuickEntryUndoResult,
 } from '../models/entry.model';
 import { FieldValidationError } from '../models/field-error.model';
-import { getEntryCalendarPeriod, getEntryDay } from '../utils/entry-history';
+import { getEntryCalendarPeriod, getEntryDay, getEntryRecordedAt } from '../utils/entry-history';
 import { createId } from '../utils/id';
 import { toMinorUnits } from '../utils/money';
 import {
   getCalendarPeriodKey,
   getCalendarPeriodStart,
+  getLocalTimeZone,
   getPeriodKey,
   isValidTimeZone,
   shiftCalendarDate,
@@ -30,7 +32,7 @@ export class EntryDataService {
   async listForCategory(categoryId: string): Promise<Entry[]> {
     const entries = await this.database.entries.where('categoryId').equals(categoryId).toArray();
     return entries.sort((first, second) =>
-      (second.createdAt ?? second.occurredAt).localeCompare(first.createdAt ?? first.occurredAt),
+      getEntryRecordedAt(second).localeCompare(getEntryRecordedAt(first)),
     );
   }
 
@@ -91,16 +93,13 @@ export class EntryDataService {
         if (expectedType && category.type !== expectedType) {
           throw new Error('La categoría cambió de tipo. Vuelve a abrir Inicio para actualizarla.');
         }
-        const date = readDate(draft.date);
         const entryBase = {
           id: createId(),
           categoryId,
           categoryNameSnapshot: category.name,
           createdAt: new Date().toISOString(),
           period: category.period,
-          occurredAt: date.occurredAt,
-          timeZone: date.timeZone,
-          periodKey: getPeriodKey(new Date(date.occurredAt), category.period, date.timeZone),
+          ...readEntryDate(draft.date, category.period),
           note: draft.note.trim(),
         };
         const entry: Entry =
@@ -109,14 +108,14 @@ export class EntryDataService {
                 ...entryBase,
                 type: 'monetary',
                 currency: category.currency,
-                amountMinorUnits: readAmount(draft.amount, true),
+                amountMinorUnits: readAmount(draft.amount, category.type),
                 limitMinorUnitsSnapshot: category.limitMinorUnits,
               }
             : {
                 ...entryBase,
                 type: 'quantity',
                 unit: category.unit,
-                amount: readAmount(draft.amount, false),
+                amount: readAmount(draft.amount, category.type),
                 limitSnapshot: category.limit,
               };
         validateEntry(entry);
@@ -131,20 +130,15 @@ export class EntryDataService {
       const existing = await this.database.entries.get(id);
       if (!existing) throw new Error('El registro ya no está disponible.');
 
-      const dateChanged = draft.date !== getEntryDay(existing);
-      const date = dateChanged ? readDate(draft.date) : existing;
       const changes = {
-        occurredAt: date.occurredAt,
-        timeZone: date.timeZone,
-        periodKey: dateChanged
-          ? getPeriodKey(new Date(date.occurredAt), existing.period, date.timeZone)
-          : existing.periodKey,
+        ...(draft.date !== getEntryDay(existing) ? readEntryDate(draft.date, existing.period) : {}),
         note: draft.note.trim(),
       };
+      const amount = readAmount(draft.amount, existing.type);
       const entry: Entry =
         existing.type === 'monetary'
-          ? { ...existing, ...changes, amountMinorUnits: readAmount(draft.amount, true) }
-          : { ...existing, ...changes, amount: readAmount(draft.amount, false) };
+          ? { ...existing, ...changes, amountMinorUnits: amount }
+          : { ...existing, ...changes, amount };
       validateEntry(entry);
       await this.database.entries.put(entry);
       return entry;
@@ -178,8 +172,8 @@ export class EntryDataService {
   }
 }
 
-function readDate(value: string) {
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+function readEntryDate(value: string, period: PeriodType) {
+  const timeZone = getLocalTimeZone();
   const selectedDate = new Date(`${value}T12:00:00`);
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
@@ -191,10 +185,15 @@ function readDate(value: string) {
 
   const now = new Date();
   const occurredAt = value === getPeriodKey(now, 'daily', timeZone) ? now : selectedDate;
-  return { occurredAt: occurredAt.toISOString(), timeZone };
+  return {
+    occurredAt: occurredAt.toISOString(),
+    timeZone,
+    periodKey: getPeriodKey(occurredAt, period, timeZone),
+  };
 }
 
-function readAmount(amount: number | null, monetary: boolean): number {
+function readAmount(amount: number | null, type: CategoryType): number {
+  const monetary = type === 'monetary';
   if (amount === null || !Number.isFinite(amount) || amount <= 0) {
     throw new FieldValidationError(
       'amount',
@@ -217,8 +216,8 @@ function validateEntry(entry: Entry): void {
   ) {
     throw new Error('El registro debe incluir una fecha, zona horaria y periodo válidos.');
   }
-  if (entry.note.length > 500) {
-    throw new FieldValidationError('note', 'La nota no puede superar los 500 caracteres.');
+  if (entry.note.length > ENTRY_NOTE_MAX) {
+    throw new FieldValidationError('note', `La nota no puede superar los ${ENTRY_NOTE_MAX} caracteres.`);
   }
 
   if (entry.type === 'monetary') {

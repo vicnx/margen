@@ -129,4 +129,21 @@
       }
     </section>
   }
+
+  <app-card class="relative" padding="sm" [interactive]="true">
+    <a routerLink="/me-deben" class="stretched-card-link flex min-h-11 items-center gap-3">
+      <span
+        class="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
+      >
+        <svg lucideHandCoins [size]="20" aria-hidden="true"></svg>
+      </span>
+      <span class="flex-1 font-semibold">Me deben</span>
+      <svg
+        lucideChevronRight
+        [size]="18"
+        class="shrink-0 text-[var(--text-secondary)]"
+        aria-hidden="true"
+      ></svg>
+    </a>
+  </app-card>
 </div>
