@@ -6,7 +6,7 @@ Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva i
 
 - **Objetivo y cambios.** El propietario facilitó el identificador público y autorizó el commit y el despliegue de la aplicación completa, incluido `43cd3ba`. Se configuró `DRIVE_CLIENT_ID` en `drive-auth.service.ts` y se actualizaron README, guía de Drive, producto, arquitectura, estado y preparación. No se añadieron secretos ni permisos de Google.
 - **Comprobaciones.** Pasaron 88 pruebas en 16 archivos y el build de Pages con aviso de 9,06 kB. La salida contiene el identificador en un paquete JavaScript y los índices de presentación, privacidad y términos.
-- **Pendientes al preparar la publicación.** Comprobar el despliegue y los enlaces públicos. La activación en Google Cloud, el consentimiento, la prueba real de Drive y Safari siguen pendientes.
+- **Publicación.** El push a `master` incluyó `43cd3ba` y `bb941a6`. El [despliegue de GitHub Pages](https://github.com/vicnx/margen/actions/runs/49747792926) terminó correctamente. Inicio, presentación, privacidad, términos y el paquete de Ajustes respondieron HTTP 200 con el contenido esperado. Se actualizó el estado y la evidencia de preparación. La activación en Google Cloud, el consentimiento, la prueba real de Drive y Safari siguen pendientes.
 
 ## 2026-12-16 · Revisión previa al commit local
 

@@ -1,6 +1,6 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 16 de diciembre de 2026.** Rama `master`, base `41ce0060c9d6d36e9b54b6b2d960be9fe2d734a0` como referencia anterior y revisión que reúne PWA, mascotas, Me deben, Google Drive y páginas informativas. Los resultados de la publicación de la base proceden de GitHub Actions. La compilación local auditada está **preparada con condiciones**. La recuperación entre perfiles se verificó con archivos en la versión anterior. La integración local de Drive sustituye ese flujo y requiere [configuración OAuth y prueba real](GOOGLE_DRIVE.md). Antes del uso diario en iPhone quedan la validación en Safari real y la comprobación de una copia del origen definitivo. [Informe de preparación](RELEASE_READINESS.md).
+**Actualizado el 16 de diciembre de 2026.** GitHub Pages publicó la aplicación de `master` en la revisión [`bb941a6`](https://github.com/vicnx/margen/actions/runs/49747792926). Se comprobaron el inicio, las tres páginas informativas y el paquete que incluye el ID público del cliente web. La recuperación entre perfiles se verificó con archivos en la versión anterior. Drive sustituye ese flujo y requiere [activación OAuth y prueba real](GOOGLE_DRIVE.md). Antes del uso diario en iPhone quedan la validación en Safari real y la comprobación de una copia del origen definitivo. [Informe de preparación](RELEASE_READINESS.md).
 
 ## Disponible en la referencia anterior `41ce006`
 
@@ -14,9 +14,9 @@
 
 Para los comportamientos y casos límite consulta [Producto](PRODUCT.md). Las pruebas automatizadas, la compilación y el despliegue de la base terminaron correctamente en el [flujo de GitHub Actions de `41ce006`](https://github.com/vicnx/margen/actions/runs/46866658381). Se comprobó el resultado de esos pasos. La interacción con el navegador y la disponibilidad en vivo quedan sin verificar en esta revisión documental.
 
-## Versión preparada para GitHub Pages
+## Versión publicada en GitHub Pages `bb941a6`
 
-El propietario quiere abrir Drive a usuarios externos sin lista de pruebas. Las páginas de presentación, privacidad y términos están incluidas en la compilación y enlazadas desde Ajustes. Se probaron en Chrome con y sin conexión. Siguen pendientes la revisión de los textos e identidad de contacto para uso público, la comprobación del despliegue, la verificación de propiedad y la configuración de producción en Google. [Guía de producción](GOOGLE_DRIVE.md#acceso-público-en-producción).
+El propietario quiere abrir Drive a usuarios externos sin lista de pruebas. Las páginas de presentación, privacidad y términos están incluidas en la compilación y enlazadas desde Ajustes. Se probaron en Chrome con y sin conexión. Siguen pendientes la revisión de los textos e identidad de contacto para uso público, la verificación de propiedad y la configuración de producción en Google. [Guía de producción](GOOGLE_DRIVE.md#acceso-público-en-producción).
 
 | Área | Estado observado | Pendiente |
 |---|---|---|
@@ -49,7 +49,7 @@ Las fases de base visual, persistencia, categorías, registros, historial y copi
 | M-004 · Preparación para uso real | Recuperación externa v2 y compatibilidad v1 comprobadas en Chrome con datos ficticios. Pendientes Safari en iPhone y copia del origen definitivo. | Acordada antes de nuevas funcionalidades. | Pendiente comprobación en dispositivo. | [Informe y checklist](RELEASE_READINESS.md). |
 | Definir rangos para valores extraordinariamente grandes | Propuesta pendiente de decisión. | Sin confirmar. | Depende de la compatibilidad con los datos anteriores. | Acordar qué hacer con importes y consumos cuyos totales superan la representación numérica actual. |
 | Notificaciones | Idea previa pendiente de definición y aprobación. | Sin confirmar. | Por determinar. Depende de la disponibilidad de avisos en cada plataforma. | Definir casos de uso, frecuencia, permisos y plataformas. Podrían recordar un registro o avisar de un umbral. |
-| Google Drive | Sustitución autorizada de archivos por Drive. Implementación local parcial hasta comprobar el servicio real. | Actual. | Pendiente configuración externa. | [Guía de activación](GOOGLE_DRIVE.md). |
+| Google Drive | Sustitución autorizada de archivos por Drive. Cliente web publicado, acceso real pendiente. | Actual. | Pendiente configuración externa. | [Guía de activación](GOOGLE_DRIVE.md). |
 
 ## Últimos cambios
 
