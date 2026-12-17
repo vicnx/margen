@@ -2,6 +2,20 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-17 · Conexión directa y cuenta de Drive recordada
+
+- **Objetivo.** Eliminar el clic de preparación y conservar la conexión al salir de Ajustes. Antes se destruía el servicio al cambiar de pantalla.
+- **Cambios.** SettingsBackup y BackupConnection usan los servicios de Drive en la raíz de Angular. DriveAuthService separa caducidad y desconexión. El modelo OAuth admite sugerir el correo confirmado al renovar. Se actualizan pruebas, privacidad, producto, arquitectura, guía de Drive, estado y preparación.
+- **Decisión.** Se guarda el correo en este navegador hasta desconectar u olvidar la cuenta. El token temporal permanece en memoria. Si el navegador bloquea la ventana tras cargar Google, se indica cómo reintentar.
+- **Verificación y estado.** 94 pruebas correctas, build de Pages con aviso de tamaño y Chrome con Google simulado. [Evidencia](RELEASE_READINESS.md). Solo local. Pendiente Safari y autorización real.
+
+## 2026-12-17 · Copias manuales y opcionales en Ajustes
+
+- **Decisión y alcance.** El propietario descartó la bienvenida, las copias automáticas, los recordatorios y el borrado programado. Se retiró ese trabajo experimental antes de publicar. Se mantiene la entrada directa a Inicio, el esquema IndexedDB v4 y la restauración manual sin fusión entre dispositivos.
+- **Cambios.** En `features/settings/`, la tarjeta de copias usa componentes de conexión, historial y vista previa. `DriveBackupService` coordina las acciones y `DriveService` devuelve el ID tras verificar la copia. La política de privacidad explica el identificador de referencia local. Se ajustaron pruebas, README, guía de Drive, producto, arquitectura, estado y preparación.
+- **Problemas y comprobaciones.** Una copia nueva de otro dispositivo podía pasar inadvertida. La app ahora interrumpe ese intento de guardado para que se revise la versión. En Chrome con Google simulado se probó la apertura sin Google, la autorización voluntaria, el guardado, el conflicto, la cancelación, la recuperación y la desconexión. Pasaron 92 pruebas en 17 archivos y la compilación para Pages con aviso de tamaño. [Detalles](RELEASE_READINESS.md).
+- **Estado.** Implementación local. El propietario confirma que OAuth está publicado. Quedan la prueba con una cuenta de Google y Safari en iPhone. Sin commit ni despliegue.
+
 ## 2026-12-16 · Configuración del cliente web de Google para Pages
 
 - **Objetivo y cambios.** El propietario facilitó el identificador público y autorizó el commit y el despliegue de la aplicación completa, incluido `43cd3ba`. Se configuró `DRIVE_CLIENT_ID` en `drive-auth.service.ts` y se actualizaron README, guía de Drive, producto, arquitectura, estado y preparación. No se añadieron secretos ni permisos de Google.

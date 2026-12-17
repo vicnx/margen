@@ -1,0 +1,74 @@
+@let operation = cloud.operation();
+@if (cloud.account()) {
+  <div class="space-y-3 rounded-xl bg-[var(--bg-muted)] px-3 py-4 sm:px-4">
+    @if (cloud.latest(); as last) {
+      <div>
+        <p class="text-xs font-medium text-[var(--text-secondary)]">Última copia en Drive</p>
+        <time [attr.datetime]="last.createdTime" class="font-semibold">{{
+          last.createdTime | date: 'medium'
+        }}</time>
+      </div>
+      @if (cloud.different()) {
+        <p role="status" class="text-sm leading-relaxed">
+          Este navegador no reconoce la última copia. Puede ser de otro dispositivo.
+        </p>
+      }
+    } @else {
+      <p class="font-medium">Aún no tienes copias en esta cuenta</p>
+    }
+    <p class="text-sm text-[var(--text-secondary)]">
+      Guarda categorías, registros, deudas y apariencia sin borrar copias anteriores.
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <app-button size="sm" variant="primary" [disabled]="busy()" (click)="cloud.save()">
+        <svg lucideCloudUpload [size]="17" aria-hidden="true"></svg>
+        {{
+          operation === 'save'
+            ? 'Guardando y verificando…'
+            : cloud.different()
+              ? 'Guardar aparte'
+              : 'Guardar copia'
+        }}
+      </app-button>
+      @if (cloud.latest(); as last) {
+        <app-button size="sm" [disabled]="busy()" (click)="cloud.read(last)"
+          >Revisar última</app-button
+        >
+      }
+    </div>
+  </div>
+}
+<div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+  @if (previous().length || cloud.nextPage()) {
+    <h3 class="text-sm font-semibold">Copias anteriores</h3>
+  }
+  <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cloud.refresh()">
+    <svg lucideRefreshCw [size]="15" aria-hidden="true"></svg>Actualizar lista
+  </app-button>
+</div>
+@if (operation === 'list' || operation === 'read') {
+  <p role="status" class="text-sm text-[var(--text-secondary)]">
+    {{ operation === 'read' ? 'Validando copia…' : 'Consultando Drive…' }}
+  </p>
+}
+<ul>
+  @for (copy of previous(); track copy.id) {
+    <li class="flex flex-wrap items-center justify-between gap-2 border-t py-2">
+      <time [attr.datetime]="copy.createdTime" class="text-sm">{{
+        copy.createdTime | date: 'medium'
+      }}</time>
+      <app-button
+        size="sm"
+        [disabled]="busy()"
+        [ariaLabel]="'Revisar copia del ' + (copy.createdTime | date: 'medium')"
+        (click)="cloud.read(copy)"
+        >Revisar</app-button
+      >
+    </li>
+  }
+</ul>
+@if (cloud.nextPage(); as token) {
+  <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cloud.refresh(token)"
+    >Ver más copias</app-button
+  >
+}

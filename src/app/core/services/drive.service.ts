@@ -8,7 +8,7 @@ const api = 'https://www.googleapis.com/drive/v3';
 const upload = 'https://www.googleapis.com/upload/drive/v3/files';
 const filename = 'margen-backup.json';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class DriveService {
   private readonly auth = inject(DriveAuthService);
 
@@ -42,7 +42,7 @@ export class DriveService {
     return page;
   }
 
-  async save(backup: CurrentBackup): Promise<void> {
+  async save(backup: CurrentBackup): Promise<string> {
     const content = JSON.stringify(backup);
     parseBackup(content);
     const session = await this.request(upload + '?uploadType=resumable&fields=id,createdTime', {
@@ -67,6 +67,7 @@ export class DriveService {
     if ((await this.content(file.id)) !== content) {
       throw new Error('No se pudo verificar la nueva copia. Actualiza la lista antes de repetir.');
     }
+    return file.id;
   }
 
   async read(file: DriveCopy): Promise<MargenBackup> {
@@ -97,7 +98,7 @@ export class DriveService {
       );
     }
     if (response.status === 401) {
-      this.auth.disconnect();
+      this.auth.expire();
       throw new Error('La sesión de Google ha caducado. Vuelve a conectar.');
     }
     if (response.status === 403)

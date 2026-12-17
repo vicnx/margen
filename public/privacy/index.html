@@ -19,7 +19,7 @@
       <a class="open" href="../">Abrir MARGEN <span aria-hidden="true">↗</span></a>
     </header>
     <main>
-      <p class="label">Actualizado el 16 de diciembre de 2026</p>
+      <p class="label">Actualizado el 17 de diciembre de 2026</p>
       <h1>Política de privacidad</h1>
       <p class="intro">
         MARGEN guarda tus registros en el navegador. Tú decides si quieres enviar una copia a tu
@@ -40,16 +40,19 @@
       </p>
       <h2>Qué ocurre al conectar Google Drive</h2>
       <p>
-        Cuando pulsas «Conectar Google Drive», se carga la biblioteca de autorización de Google.
-        Google gestiona la selección de cuenta y el consentimiento. MARGEN solicita el permiso
+        Cuando pulsas «Conectar con Google Drive» o «Renovar acceso», se carga la biblioteca de
+        autorización de Google. Google gestiona la selección de cuenta y el consentimiento. MARGEN
+        solicita el permiso
         <code>drive.appdata</code>, limitado a su espacio de aplicación en Drive. No solicita acceso
         general a tus documentos.
       </p>
       <ul>
         <li>
           Tras autorizar el acceso, MARGEN consulta tu dirección de correo para mostrar la cuenta
-          elegida. Conserva el correo y el token de acceso en memoria durante la sesión de Ajustes.
-          El correo de la cuenta y el token no se incluyen en la copia.
+          elegida. Guarda tu correo en el almacenamiento local de este navegador para recordar la
+          cuenta y sugerirla a Google cuando solicites renovar el acceso. El correo puede verse en
+          Ajustes en este dispositivo. El token de acceso solo se conserva en memoria. El correo de
+          la cuenta y el token no se incluyen en la copia.
         </li>
         <li>
           Al guardar, el navegador envía a Google los registros y preferencias indicados arriba,
@@ -59,7 +62,9 @@
         <li>
           Para listar versiones, MARGEN consulta sus identificadores y fechas. Al revisar una copia
           descarga y valida sus datos. Solo sustituye los datos locales cuando confirmas la
-          restauración.
+          restauración. Tras guardar o restaurar, MARGEN recuerda en el almacenamiento local del
+          navegador el identificador de esa copia para avisarte si la última versión de Drive es
+          distinta. Puedes borrar este identificador eliminando los datos del sitio.
         </li>
       </ul>
       <h2>Quién recibe los datos</h2>
@@ -95,8 +100,10 @@
           aplicaciones» y elimina sus datos ocultos. Puedes perder todas las versiones.
         </li>
         <li>
-          <strong>Permisos.</strong> Desconectar, salir de Ajustes o recargar termina la sesión
-          local. Puedes retirar el permiso en
+          <strong>Permisos.</strong> Salir de Ajustes mantiene la conexión. Recargar o cerrar la
+          aplicación elimina el token. Cuando caduca, puedes renovar el acceso. «Desconectar» u
+          «Olvidar cuenta» eliminan el correo recordado y el acceso local. Puedes retirar el permiso
+          en
           <a href="https://myaccount.google.com/connections"
             >las conexiones de tu cuenta de Google</a
           >. Retirar el acceso y borrar copias son acciones distintas.

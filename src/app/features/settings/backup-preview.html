@@ -1,0 +1,82 @@
+@let selected = backup();
+<section
+  class="space-y-4 border-t pt-4"
+  aria-labelledby="backup-preview-heading"
+  [attr.aria-busy]="restoring()"
+>
+  <div>
+    <h3
+      #previewHeading
+      id="backup-preview-heading"
+      tabindex="-1"
+      class="text-sm font-semibold text-[var(--text-primary)]"
+    >
+      Copia lista para restaurar
+    </h3>
+  </div>
+
+  <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+    <div>
+      <dt class="text-[var(--text-secondary)]">Fecha de la copia</dt>
+      <dd class="font-medium text-[var(--text-primary)]">
+        {{ selected.exportedAt | date: 'medium' }}
+      </dd>
+    </div>
+    <div>
+      <dt class="text-[var(--text-secondary)]">Categorías</dt>
+      <dd class="font-medium text-[var(--text-primary)]">
+        {{ selected.categories.length }}
+      </dd>
+    </div>
+    <div>
+      <dt class="text-[var(--text-secondary)]">Registros</dt>
+      <dd class="font-medium text-[var(--text-primary)]">
+        {{ selected.entries.length }}
+      </dd>
+    </div>
+    @if ('receivables' in selected) {
+      <div>
+        <dt class="text-[var(--text-secondary)]">Deudas</dt>
+        <dd class="font-medium text-[var(--text-primary)]">
+          {{ selected.receivables.length }}
+        </dd>
+      </div>
+    }
+  </dl>
+
+  <p class="text-sm text-[var(--text-primary)]">
+    Restaurar sustituye las categorías y los registros guardados en este navegador.
+    @if ('receivables' in selected) {
+      También sustituye las deudas por las de la copia.
+    } @else {
+      Esta copia antigua conserva las deudas de este navegador.
+    }
+    Si quieres conservar los datos actuales, cancela y guarda una copia antes de continuar.
+  </p>
+  <label class="flex w-fit items-center gap-2 text-sm text-[var(--text-primary)]">
+    <input
+      #appearance
+      type="checkbox"
+      class="size-4 accent-[var(--accent)]"
+      [checked]="restoreAppearance()"
+      [disabled]="busy()"
+      (change)="restoreAppearance.set(appearance.checked)"
+    />
+    Restaurar también el tema, el color de acento y la mascota si figura en la copia
+  </label>
+
+  <div class="flex flex-wrap gap-2">
+    <app-button
+      size="sm"
+      variant="primary"
+      [disabled]="busy()"
+      [focusableWhenDisabled]="true"
+      (click)="restore.emit(restoreAppearance())"
+    >
+      {{ restoring() ? 'Restaurando…' : 'Restaurar copia' }}
+    </app-button>
+    <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cancel.emit()"
+      >Cancelar</app-button
+    >
+  </div>
+</section>

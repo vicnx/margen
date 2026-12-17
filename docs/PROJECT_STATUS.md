@@ -1,6 +1,10 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 16 de diciembre de 2026.** GitHub Pages publicó la aplicación de `master` en la revisión [`bb941a6`](https://github.com/vicnx/margen/actions/runs/49747792926). Se comprobaron el inicio, las tres páginas informativas y el paquete que incluye el ID público del cliente web. La recuperación entre perfiles se verificó con archivos en la versión anterior. Drive sustituye ese flujo y requiere [activación OAuth y prueba real](GOOGLE_DRIVE.md). Antes del uso diario en iPhone quedan la validación en Safari real y la comprobación de una copia del origen definitivo. [Informe de preparación](RELEASE_READINESS.md).
+**Actualizado el 17 de diciembre de 2026.** GitHub Pages publicó la aplicación de `master` en la revisión [`bb941a6`](https://github.com/vicnx/margen/actions/runs/49747792926). Se comprobaron el inicio, las tres páginas informativas y el paquete que incluye el ID público del cliente web. La recuperación entre perfiles se verificó con archivos en la versión anterior. El propietario confirmó la publicación de OAuth. La recuperación con una cuenta real sigue [pendiente de comprobación](GOOGLE_DRIVE.md). Antes del uso diario en iPhone quedan la validación en Safari real y la comprobación de una copia del origen definitivo. [Informe de preparación](RELEASE_READINESS.md).
+
+## Ajustes de copias solo en local · 17 de diciembre
+
+El propietario eligió copias manuales y opcionales desde Ajustes. Se descartaron la pantalla de acceso, los recordatorios, la automatización y la limpieza de versiones. Inicio abre directamente y la base de datos sigue en v4. Un único botón inicia la conexión. Navegar conserva la sesión. Al recargar o caducar el permiso se recuerda el correo para renovar el acceso. La tarjeta separa conexión, historial y vista previa. Se avisa si Drive muestra una versión distinta y se vuelve a consultar antes de guardar. La sincronización entre dispositivos queda aplazada. Esta revisión no se ha enviado a GitHub. [Evidencia y pendientes](RELEASE_READINESS.md).
 
 ## Disponible en la referencia anterior `41ce006`
 
@@ -16,11 +20,11 @@ Para los comportamientos y casos límite consulta [Producto](PRODUCT.md). Las pr
 
 ## Versión publicada en GitHub Pages `bb941a6`
 
-El propietario quiere abrir Drive a usuarios externos sin lista de pruebas. Las páginas de presentación, privacidad y términos están incluidas en la compilación y enlazadas desde Ajustes. Se probaron en Chrome con y sin conexión. Siguen pendientes la revisión de los textos e identidad de contacto para uso público, la verificación de propiedad y la configuración de producción en Google. [Guía de producción](GOOGLE_DRIVE.md#acceso-público-en-producción).
+El propietario quiere abrir Drive a usuarios externos sin lista de pruebas. Las páginas de presentación, privacidad y términos están incluidas en la compilación y enlazadas desde Ajustes. Se probaron en Chrome con y sin conexión. La publicación de OAuth fue confirmada por el propietario. No se ha revisado la consola ni la verificación de dominio desde esta sesión. [Guía de producción](GOOGLE_DRIVE.md#acceso-público-en-producción).
 
 | Área | Estado observado | Pendiente |
 |---|---|---|
-| Google Drive | Copias manuales, versiones, verificación y restauración en Ajustes. Se retiraron los controles de archivos. Pasaron 88 pruebas en 16 archivos, TypeScript, compilación Pages y prueba móvil en Chrome con Google simulado. | ID público del cliente web integrado. Falta activar OAuth en Google y comprobar la autorización y la recuperación con datos ficticios en Drive. |
+| Google Drive | Copias manuales, versiones, verificación y restauración en Ajustes. Se retiraron los controles de archivos. Pasaron 88 pruebas en 16 archivos, TypeScript, compilación Pages y prueba móvil en Chrome con Google simulado. | ID público del cliente web integrado. Falta comprobar la autorización y la recuperación con datos ficticios en Drive. |
 | PWA y uso sin conexión | **M-001 validada en Chrome de escritorio** con dos compilaciones locales bajo `/margen/`. El manifiesto pasó la comprobación de instalabilidad de Chrome. Tras la precarga, se recargó sin acceso al servidor y se navegaron todas las pantallas. Se creó una categoría y un consumo y se cambió el tema offline. La segunda compilación se instaló y adoptó mediante recarga y conservó las tres tablas de IndexedDB. | [Instalación y ciclo offline en Safari de iPhone](RELEASE_READINESS.md#checklist-de-safari-en-iphone) con una compilación de producción HTTPS. La comprobación de escritorio fue local. |
 | Mascotas y copias | Chrome comprobó el selector, temas y acentos, y el movimiento reducido. M-003 resuelto en la copia local. Las copias restauran mascota y acento por separado y las anteriores conservan la selección local. | Confirmar la experiencia instalada en Safari. No se dispone de la especificación de M-002 para certificar su alcance original. |
 | M-005 · Me deben | Implementada y probada localmente. La tarjeta queda debajo de las categorías de Inicio. Las deudas se agrupan por persona con totales y desglose de cada anotación. Pendientes y cobradas se muestran por separado. La migración conserva los datos y las copias v1 conservan las deudas locales. Las v2 incluyen ambas listas. | Comprobar la app instalada en Safari. La comprobación de Chrome fue local. |
@@ -49,7 +53,7 @@ Las fases de base visual, persistencia, categorías, registros, historial y copi
 | M-004 · Preparación para uso real | Recuperación externa v2 y compatibilidad v1 comprobadas en Chrome con datos ficticios. Pendientes Safari en iPhone y copia del origen definitivo. | Acordada antes de nuevas funcionalidades. | Pendiente comprobación en dispositivo. | [Informe y checklist](RELEASE_READINESS.md). |
 | Definir rangos para valores extraordinariamente grandes | Propuesta pendiente de decisión. | Sin confirmar. | Depende de la compatibilidad con los datos anteriores. | Acordar qué hacer con importes y consumos cuyos totales superan la representación numérica actual. |
 | Notificaciones | Idea previa pendiente de definición y aprobación. | Sin confirmar. | Por determinar. Depende de la disponibilidad de avisos en cada plataforma. | Definir casos de uso, frecuencia, permisos y plataformas. Podrían recordar un registro o avisar de un umbral. |
-| Google Drive | Sustitución autorizada de archivos por Drive. Cliente web publicado, acceso real pendiente. | Actual. | Pendiente configuración externa. | [Guía de activación](GOOGLE_DRIVE.md). |
+| Google Drive | Sustitución autorizada de archivos por Drive. Cliente web publicado, acceso real pendiente. | Actual. | Pendiente prueba con cuenta real. | [Guía de activación](GOOGLE_DRIVE.md). |
 
 ## Últimos cambios
 

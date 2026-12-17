@@ -20,7 +20,8 @@ export interface GoogleOAuth {
     client_id: string;
     scope: string;
     include_granted_scopes: false;
-    prompt: 'select_account';
+    prompt: 'select_account' | '';
+    login_hint?: string;
     callback: (response: GoogleTokenResponse) => void;
     error_callback: (error: { type: string }) => void;
   }): { requestAccessToken(): void };

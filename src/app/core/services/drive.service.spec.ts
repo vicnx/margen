@@ -21,15 +21,21 @@ const upload = 'https://www.googleapis.com/upload/drive/v3/files?upload_id=test'
 
 describe('Google Drive', () => {
   const request = vi.fn<typeof fetch>();
+  const optionsUsed = vi.fn();
   let auth: DriveAuthService;
   let drive: DriveService;
   let response: GoogleTokenResponse;
 
   beforeEach(() => {
+    localStorage.removeItem('margen.drive.account');
+    optionsUsed.mockClear();
     response = { scope, access_token: 'test-only', expires_in: '3600' };
     const oauth2: GoogleOAuth = {
       initTokenClient: (options) => ({
-        requestAccessToken: () => options.callback(response),
+        requestAccessToken: () => {
+          optionsUsed(options);
+          options.callback(response);
+        },
       }),
     };
     vi.stubGlobal('google', { accounts: { oauth2 } });
@@ -46,6 +52,7 @@ describe('Google Drive', () => {
   });
 
   afterEach(() => {
+    localStorage.removeItem('margen.drive.account');
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -69,6 +76,41 @@ describe('Google Drive', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('remembers the email after expiry and forgets it on explicit disconnect', async () => {
+    vi.useFakeTimers();
+    await auth.connect();
+    auth.rememberAccount('demo@example.invalid');
+    vi.advanceTimersByTime(3570000);
+    expect(auth.connected()).toBe(false);
+    expect(auth.remembered()).toBe('demo@example.invalid');
+    await auth.connect();
+    expect(optionsUsed).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        login_hint: 'demo@example.invalid',
+        prompt: '',
+      }),
+    );
+    await auth.connect(true);
+    expect(optionsUsed).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        login_hint: undefined,
+        prompt: 'select_account',
+      }),
+    );
+    auth.disconnect();
+    expect(auth.remembered()).toBe('');
+    expect(localStorage.getItem('margen.drive.account')).toBeNull();
+  });
+
+  it('keeps the remembered account when Drive rejects a token', async () => {
+    await auth.connect();
+    auth.rememberAccount('demo@example.invalid');
+    request.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    await expect(drive.list()).rejects.toThrow('caducado');
+    expect(auth.connected()).toBe(false);
+    expect(auth.remembered()).toBe('demo@example.invalid');
+  });
+
   it('lists only the private folder and follows pagination', async () => {
     await auth.connect();
     request.mockResolvedValueOnce(Response.json({ files: [file], nextPageToken: 'more' }));
@@ -87,7 +129,7 @@ describe('Google Drive', () => {
       .mockResolvedValueOnce(new Response(null, { headers: { Location: upload } }))
       .mockResolvedValueOnce(Response.json(file))
       .mockResolvedValueOnce(Response.json(backup));
-    await drive.save(backup);
+    await expect(drive.save(backup)).resolves.toBe(file.id);
     expect(request.mock.calls[0][1]?.method).toBe('POST');
     expect(JSON.parse(String(request.mock.calls[0][1]?.body)).parents).toEqual(['appDataFolder']);
     expect(request.mock.calls[1][0]).toBe(upload);

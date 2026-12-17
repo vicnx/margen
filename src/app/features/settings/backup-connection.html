@@ -1,0 +1,56 @@
+@if (auth.connected()) {
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <p class="min-w-0 break-all text-sm font-medium">
+      {{ cloud.account() || (busy() ? 'Consultando tu cuenta…' : 'Cuenta sin verificar') }}
+    </p>
+    <div class="flex flex-wrap">
+      <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cloud.connect(true)"
+        >Cambiar cuenta</app-button
+      >
+      <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cloud.disconnect()"
+        >Desconectar</app-button
+      >
+    </div>
+  </div>
+} @else {
+  @if (auth.remembered(); as email) {
+    <p class="break-all text-sm font-medium">{{ email }}</p>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      Cuenta recordada. Renueva el acceso para consultar tus copias.
+    </p>
+  } @else {
+    <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+      Conecta tu cuenta para guardar o recuperar copias manualmente. Este navegador recordará tu
+      correo hasta que desconectes la cuenta.
+    </p>
+  }
+  @if (!auth.configured) {
+    <p class="mt-3 text-sm">
+      Falta configurar Google Drive. Puedes seguir usando MARGEN sin cuenta.
+    </p>
+  } @else if (!auth.secure) {
+    <p class="mt-3 text-sm">Abre MARGEN mediante HTTPS o localhost para usar Drive.</p>
+  } @else {
+    <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <app-button variant="primary" [disabled]="busy()" (click)="cloud.connect()">
+        @if (cloud.operation() === 'connect') {
+          Conectando…
+        } @else {
+          {{ auth.remembered() ? 'Renovar acceso' : 'Conectar con Google Drive' }}
+        }
+      </app-button>
+      <a
+        class="py-2 text-sm text-[var(--text-secondary)] underline underline-offset-2"
+        href="privacy/index.html"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Privacidad</a
+      >
+    </div>
+  }
+  @if (auth.remembered()) {
+    <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cloud.disconnect()">
+      Olvidar cuenta
+    </app-button>
+  }
+}

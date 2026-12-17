@@ -27,14 +27,14 @@
 - 📅 **Historial.** Revisa y corrige registros. Abre una categoría para ver sus totales agrupados por día, semana o mes, según el periodo elegido.
 - 🗂️ **Categorías a tu medida.** Edita los límites y los periodos en cualquier momento. Puedes archivar una categoría cuando dejes de usarla.
 - 🎨 **Apariencia personalizable.** Elige entre cuatro temas y cinco colores de acento. La interfaz se adapta a ordenador y móvil.
-- 💾 **Copias de seguridad.** Guarda y recupera copias manuales en Google Drive desde Ajustes. El acceso depende de la [activación de OAuth](docs/GOOGLE_DRIVE.md) y está pendiente de validación real.
+- 💾 **Copias de seguridad.** Guarda y recupera copias manuales en Google Drive desde Ajustes. La conexión es opcional. Consulta [cómo guardar y recuperar una copia](docs/GOOGLE_DRIVE.md).
 - 🔒 **Datos en tu navegador.** Las categorías, los registros y las preferencias se guardan en IndexedDB. Puedes usar MARGEN sin crear una cuenta.
 
 ## 📲 Instalar y usar sin conexión
 
 Abre [MARGEN](https://vicnx.github.io/margen/) con conexión. Si tu navegador ofrece **Instalar**, usa esa opción para abrirlo como aplicación. En iPhone, usa **Safari → Compartir → Añadir a pantalla de inicio** y activa **Abrir como app web** si aparece. [Guía de Apple](https://support.apple.com/es-es/guide/iphone/iphea86e5236/27/ios/27)
 
-El uso sin conexión se ha probado en Chrome y sigue pendiente de verificación en Safari de iPhone. Consulta el [estado del proyecto](docs/PROJECT_STATUS.md) para conocer su disponibilidad. **Ajustes → Copias en Google Drive** requiere conexión a internet.
+El uso sin conexión se ha probado en Chrome y sigue pendiente de verificación en Safari de iPhone. Consulta el [estado del proyecto](docs/PROJECT_STATUS.md) para conocer su disponibilidad. Usar Google Drive desde Ajustes requiere conexión a internet.
 
 ## Documentación del proyecto
 

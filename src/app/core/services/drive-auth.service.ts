@@ -10,7 +10,9 @@ export const DRIVE_CLIENT_ID = new InjectionToken<string>('Google Drive client I
 
 const scope = 'https://www.googleapis.com/auth/drive.appdata';
 
-@Injectable()
+const accountKey = 'margen.drive.account';
+
+@Injectable({ providedIn: 'root' })
 export class DriveAuthService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
@@ -20,12 +22,12 @@ export class DriveAuthService {
   private expiryTimer?: ReturnType<typeof setTimeout>;
   private readonly active = signal(false);
   readonly connected = this.active.asReadonly();
-  readonly ready = signal(!!this.oauth);
+  readonly remembered = signal(this.readAccount());
   readonly configured = /^[\w-]+\.apps\.googleusercontent\.com$/.test(this.clientId);
   readonly secure = this.document.defaultView?.isSecureContext === true;
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.disconnect());
+    this.destroyRef.onDestroy(() => this.expire());
   }
 
   private get oauth(): GoogleOAuth | undefined {
@@ -37,8 +39,7 @@ export class DriveAuthService {
     return browser?.google?.accounts?.oauth2;
   }
 
-  // Separar la carga del SDK mantiene la apertura de la ventana en el gesto del usuario.
-  async prepare(): Promise<void> {
+  private async prepare(): Promise<void> {
     if (!this.configured || !this.secure)
       throw new Error('Revisa la configuración de Google Drive.');
     if (!this.oauth) {
@@ -62,12 +63,13 @@ export class DriveAuthService {
         this.document.head.append(script);
       });
     }
-    this.ready.set(true);
   }
 
-  async connect(): Promise<void> {
+  async connect(changeAccount = false): Promise<void> {
+    if (!this.oauth) await this.prepare();
+    const hint = changeAccount ? '' : this.remembered();
     const oauth = this.oauth;
-    if (!oauth || !this.ready()) throw new Error('Primero prepara la conexión con Google.');
+    if (!oauth) throw new Error('No se pudo cargar Google. Vuelve a intentarlo.');
     const response = await new Promise<GoogleTokenResponse>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error('La autorización ha caducado. Vuelve a intentarlo.')),
@@ -79,7 +81,8 @@ export class DriveAuthService {
             client_id: this.clientId,
             scope,
             include_granted_scopes: false,
-            prompt: 'select_account',
+            prompt: hint ? '' : 'select_account',
+            login_hint: hint || undefined,
             callback: (result) => {
               clearTimeout(timer);
               resolve(result);
@@ -90,7 +93,7 @@ export class DriveAuthService {
                 new Error(
                   error.type === 'popup_closed'
                     ? 'Has cerrado la ventana de Google.'
-                    : 'Permite las ventanas emergentes para conectar con Google.',
+                    : 'Pulsa de nuevo para abrir Google. Si sigue bloqueado, permite las ventanas emergentes.',
                 ),
               );
             },
@@ -101,7 +104,7 @@ export class DriveAuthService {
         reject(new Error('No se pudo iniciar la autorización de Google.'));
       }
     });
-    if (this.destroyRef.destroyed) throw new Error('Se cerró la pantalla de Ajustes.');
+    if (this.destroyRef.destroyed) throw new Error('Se cerró la aplicación.');
     const duration = Number(response.expires_in) * 1000 - 30000;
     if (
       response.error ||
@@ -112,22 +115,47 @@ export class DriveAuthService {
     ) {
       throw new Error('Google no concedió acceso a las copias de MARGEN. Vuelve a conectar.');
     }
-    this.disconnect();
+    this.expire();
     this.token = response.access_token;
     this.expiresAt = Date.now() + duration;
     this.active.set(true);
-    this.expiryTimer = setTimeout(() => this.disconnect(), duration);
+    this.expiryTimer = setTimeout(() => this.expire(), duration);
   }
 
   authorization(): string {
     if (!this.token || Date.now() >= this.expiresAt) {
-      this.disconnect();
+      this.expire();
       throw new Error('La sesión de Google ha caducado. Vuelve a conectar.');
     }
     return 'Bearer ' + this.token;
   }
 
+  private readAccount(): string {
+    try {
+      const email = this.document.defaultView?.localStorage.getItem(accountKey) ?? '';
+      return email.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(email) ? email : '';
+    } catch {
+      return '';
+    }
+  }
+
+  rememberAccount(email: string): void {
+    this.remembered.set(email);
+    try {
+      const storage = this.document.defaultView?.localStorage;
+      if (email) storage?.setItem(accountKey, email);
+      else storage?.removeItem(accountKey);
+    } catch {
+      // Si el navegador bloquea el almacenamiento, solo se recuerda durante esta sesión.
+    }
+  }
+
   disconnect(): void {
+    this.expire();
+    this.rememberAccount('');
+  }
+
+  expire(): void {
     clearTimeout(this.expiryTimer);
     this.token = '';
     this.expiresAt = 0;
