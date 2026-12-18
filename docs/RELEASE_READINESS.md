@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**18 de diciembre de 2026 · Me deben, lista local sobre 973fc95.** Chrome con cuatro deudas ficticias de tres personas. Se probaron alta, desglose, cobro individual, reversión, edición, cancelación y confirmación de borrado. Sin desbordamiento de página a 320, 390, 768 y 1280 px al 100 % y 200 %, incluso con nombre largo e importe de trece cifras enteras. Pendiente Safari.
+
 **18 de diciembre de 2026 · Botón compacto en local.** Chrome midió 85 × 44 px a 320 px y 119 × 44 px a 390, 430 y 1280 px. La ida y vuelta mantuvo la misma pestaña. Pendiente Safari.
 
 **18 de diciembre de 2026 · Navegación local sobre 805fb6f.** Chrome táctil a 390 px bajo /margen/ mantuvo una única pestaña con el mismo identificador al tocar Me deben y volver con Inicio. El toque inicial tampoco creó otra pestaña antes del cambio. Se desconoce la causa de la duplicación observada por el propietario.
@@ -101,6 +103,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] En Me deben, abrir una persona con varias deudas, cobrar una y devolverla a pendientes. Verificar el total y los controles con texto ampliado.
 
 - [ ] Abrir Me deben desde Inicio y regresar en la misma pestaña, también en la PWA.
 

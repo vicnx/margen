@@ -19,6 +19,11 @@ export interface ReceivableDraft {
   date: string;
 }
 
+export interface ReceivableEditor {
+  readonly id?: string;
+  readonly draft: ReceivableDraft;
+}
+
 export interface ReceivableGroup {
   readonly key: string;
   readonly person: string;

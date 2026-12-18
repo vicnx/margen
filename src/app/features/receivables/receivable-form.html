@@ -1,0 +1,71 @@
+@let editing = editor();
+@let invalid = fieldError();
+<app-card padding="sm">
+  <form class="@container space-y-4" (ngSubmit)="save.emit()">
+    <h2 class="text-base font-semibold">{{ editing.id ? 'Editar deuda' : 'Nueva deuda' }}</h2>
+    <fieldset class="grid min-w-0 gap-4 @min-[25rem]:grid-cols-2" [disabled]="busy()">
+      <label class="field-label col-span-full" for="receivable-person">
+        Persona
+        <input
+          id="receivable-person"
+          name="person"
+          class="field-input"
+          required
+          [maxlength]="nameMax"
+          autocomplete="off"
+          [(ngModel)]="editing.draft.person"
+          [attr.aria-invalid]="invalid?.field === 'person' ? true : null"
+          [attr.aria-describedby]="invalid?.field === 'person' ? 'receivable-field-error' : null"
+        />
+      </label>
+      <label class="field-label" for="receivable-amount">
+        Importe (€)
+        <input
+          id="receivable-amount"
+          name="amount"
+          class="field-input"
+          required
+          inputmode="decimal"
+          placeholder="0,00"
+          [(ngModel)]="editing.draft.amount"
+          [attr.aria-invalid]="invalid?.field === 'amount' ? true : null"
+          [attr.aria-describedby]="invalid?.field === 'amount' ? 'receivable-field-error' : null"
+        />
+      </label>
+      <label class="field-label" for="receivable-date">
+        Fecha de la deuda
+        <input
+          id="receivable-date"
+          name="date"
+          class="field-input"
+          type="date"
+          required
+          [(ngModel)]="editing.draft.date"
+          [attr.aria-invalid]="invalid?.field === 'date' ? true : null"
+          [attr.aria-describedby]="invalid?.field === 'date' ? 'receivable-field-error' : null"
+        />
+      </label>
+      <label class="field-label col-span-full" for="receivable-concept">
+        Concepto (opcional)
+        <input
+          id="receivable-concept"
+          name="concept"
+          class="field-input"
+          [maxlength]="conceptMax"
+          [(ngModel)]="editing.draft.concept"
+          [attr.aria-invalid]="invalid?.field === 'concept' ? true : null"
+          [attr.aria-describedby]="invalid?.field === 'concept' ? 'receivable-field-error' : null"
+        />
+      </label>
+    </fieldset>
+    @if (invalid) {
+      <p id="receivable-field-error" class="field-error" role="alert">{{ invalid.message }}</p>
+    }
+    <div class="form-actions flex flex-wrap gap-2">
+      <app-button type="submit" variant="primary" [disabled]="busy()">{{
+        editing.id ? 'Guardar cambios' : 'Guardar deuda'
+      }}</app-button>
+      <app-button variant="ghost" [disabled]="busy()" (click)="cancel.emit()">Cancelar</app-button>
+    </div>
+  </form>
+</app-card>

@@ -1,14 +1,18 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `805fb6f`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `973fc95`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Navegación de Me deben · Solo en local
+## Lista de Me deben · Solo en local
+
+Se destaca el total, se anticipan fecha y concepto de deudas individuales y se separan el formulario y las acciones. [Pruebas](RELEASE_READINESS.md). Pendientes revisión del propietario y Safari real. El siguiente punto propuesto es ordenar las categorías de Inicio arrastrando.
+
+## Navegación de Me deben · En la referencia
 
 El acceso de la cabecera se ajusta al contenido. Inicio y Me deben usan botones internos para el viaje de ida y vuelta en la misma pestaña. [Prueba y limitaciones](RELEASE_READINESS.md).
 
-## Fecha de Me deben · Solo en local
+## Fecha de Me deben · En la referencia
 
-Formulario adaptable al ancho real y ajuste de campos de fecha en iOS. [Mediciones y pruebas pendientes en Safari](RELEASE_READINESS.md). El siguiente punto es la revisión general de Me deben.
+Formulario adaptable al ancho real y ajuste de campos de fecha en iOS. [Mediciones y pruebas pendientes en Safari](RELEASE_READINESS.md).
 
 ## Revisión de avisos · En la referencia
 

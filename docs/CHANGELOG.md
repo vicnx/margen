@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Lista móvil de Me deben
+
+- **Objetivo.** Identificar deudas individuales sin abrir cada fila y distinguir las acciones de cada anotación.
+- **Cambios.** Receivables destaca el total y muestra inicial, fecha y concepto o recuento. ReceivableForm y ReceivableActions separan edición y acciones. ReceivableEditor en receivable.model.ts tipa el estado de edición. Sin cambios en IndexedDB. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** 109 pruebas, compilación para Pages, Prettier y git diff --check correctos. [Recorrido en Chrome](RELEASE_READINESS.md). El paquete de la ruta pasa de 16,15 a 19,79 kB.
+- **Estado.** Local sobre 973fc95. Pendientes Safari y revisión del propietario.
+
 ## 2026-12-18 · Botón compacto de Me deben
 
 - **Corrección.** En dashboard-header.css, el acceso heredaba flex: 1 de los filtros. Se acotaron los selectores y se recuperó el espaciado para pantallas estrechas. Actualizados producto, arquitectura, estado y preparación.

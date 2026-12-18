@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  margin-top: 0.75rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.actions app-button:first-child {
+  flex-grow: 1;
+  --button-width: 100%;
+}

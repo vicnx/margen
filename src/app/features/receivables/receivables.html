@@ -11,7 +11,7 @@
       actions
       id="receivable-new"
       variant="primary"
-      [disabled]="busy() || !!editor() || !!loadError()"
+      [disabled]="busy() || !!editor() || !!deleteId() || !!loadError()"
       (click)="openEditor()"
       >Añadir deuda</app-button
     >
@@ -29,97 +29,37 @@
   <app-confirmation-badge [notice]="notice()" [floating]="true" />
 
   @if (editor(); as editing) {
-    @let invalid = fieldError();
-    <app-card padding="sm">
-      <form class="@container space-y-4" (ngSubmit)="save()">
-        <h2 class="text-base font-semibold">{{ editing.id ? 'Editar deuda' : 'Nueva deuda' }}</h2>
-        <fieldset class="grid min-w-0 gap-4 @min-[25rem]:grid-cols-2" [disabled]="busy()">
-          <label class="field-label col-span-full" for="receivable-person">
-            Persona
-            <input
-              id="receivable-person"
-              name="person"
-              class="field-input"
-              required
-              [maxlength]="nameMax"
-              autocomplete="off"
-              [(ngModel)]="editing.draft.person"
-              [attr.aria-invalid]="invalid?.field === 'person' ? true : null"
-              [attr.aria-describedby]="
-                invalid?.field === 'person' ? 'receivable-field-error' : null
-              "
-            />
-          </label>
-          <label class="field-label" for="receivable-amount">
-            Importe (€)
-            <input
-              id="receivable-amount"
-              name="amount"
-              class="field-input"
-              required
-              inputmode="decimal"
-              placeholder="0,00"
-              [(ngModel)]="editing.draft.amount"
-              [attr.aria-invalid]="invalid?.field === 'amount' ? true : null"
-              [attr.aria-describedby]="
-                invalid?.field === 'amount' ? 'receivable-field-error' : null
-              "
-            />
-          </label>
-          <label class="field-label" for="receivable-date">
-            Fecha de la deuda
-            <input
-              id="receivable-date"
-              name="date"
-              class="field-input"
-              type="date"
-              required
-              [(ngModel)]="editing.draft.date"
-              [attr.aria-invalid]="invalid?.field === 'date' ? true : null"
-              [attr.aria-describedby]="invalid?.field === 'date' ? 'receivable-field-error' : null"
-            />
-          </label>
-          <label class="field-label col-span-full" for="receivable-concept">
-            Concepto (opcional)
-            <input
-              id="receivable-concept"
-              name="concept"
-              class="field-input"
-              [maxlength]="conceptMax"
-              [(ngModel)]="editing.draft.concept"
-              [attr.aria-invalid]="invalid?.field === 'concept' ? true : null"
-              [attr.aria-describedby]="
-                invalid?.field === 'concept' ? 'receivable-field-error' : null
-              "
-            />
-          </label>
-        </fieldset>
-        @if (invalid) {
-          <p id="receivable-field-error" class="field-error" role="alert">{{ invalid.message }}</p>
-        }
-        <div class="flex flex-wrap gap-2">
-          <app-button type="submit" variant="primary" [disabled]="busy() || !!loadError()"
-            >Guardar deuda</app-button
-          >
-          <app-button variant="ghost" [disabled]="busy()" (click)="closeEditor()"
-            >Cancelar</app-button
-          >
-        </div>
-      </form>
-    </app-card>
+    <app-receivable-form
+      [editor]="editing"
+      [busy]="busy() || !!loadError()"
+      [fieldError]="fieldError()"
+      (save)="save()"
+      (cancel)="closeEditor()"
+    />
   }
 
   @if (!loadError()) {
     <app-card padding="sm">
-      <h2
-        id="receivable-pending"
-        tabindex="-1"
-        class="text-sm font-medium text-[var(--text-secondary)]"
-      >
-        Total pendiente
-      </h2>
+      <div class="flex items-center justify-between gap-2">
+        <h2
+          id="receivable-pending"
+          tabindex="-1"
+          class="text-sm font-medium text-[var(--text-secondary)]"
+        >
+          Total pendiente
+        </h2>
+        <svg
+          [lucideIcon]="icons.handCoins"
+          [size]="22"
+          class="shrink-0 text-[var(--accent)]"
+          aria-hidden="true"
+        ></svg>
+      </div>
       @if (!loading()) {
-        <p class="mt-1 break-words text-3xl font-semibold tabular-nums" aria-live="polite">
+        <p
+          class="break-words text-[var(--accent)] text-3xl font-semibold tabular-nums"
+          aria-live="polite"
+        >
           {{ total() }}
         </p>
         @if (pending().length) {
@@ -172,22 +112,25 @@
             <li>
               <details
                 #personDetails
-                class="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                class="group @container rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                 (toggle)="onGroupToggle(personDetails, person)"
               >
-                <summary
-                  class="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden"
-                >
-                  <span class="min-w-0 flex-1 break-words font-semibold"
-                    >{{ person.person }}
-                    <span class="block text-xs font-normal text-[var(--text-secondary)]"
-                      >{{ person.records.length }}
-                      {{ person.records.length === 1 ? 'deuda' : 'deudas' }}</span
-                    >
-                  </span>
-                  <strong class="min-w-0 break-all tabular-nums">{{
-                    formatAmount(person.total)
-                  }}</strong>
+                <summary class="person">
+                  <span aria-hidden="true" class="initial">{{ initial(person.person) }}</span>
+                  <span class="identity">
+                    <span class="block font-semibold">{{ person.person }}</span>
+                    <span class="block truncate text-sm text-[var(--text-secondary)]">
+                      @if (person.records.length === 1) {
+                        @let debt = person.records[0]!;
+                        {{ debt.date | date: 'd MMM' }} ·
+                        {{ debt.concept || 'Sin concepto' }}
+                      } @else {
+                        {{ person.records.length }}
+                        {{ group.isPaid ? 'deudas cobradas' : 'deudas pendientes' }}
+                      }
+                    </span></span
+                  >
+                  <strong class="amount tabular-nums">{{ formatAmount(person.total) }}</strong>
                   <svg
                     [lucideIcon]="icons.chevronDown"
                     [size]="18"
@@ -195,9 +138,11 @@
                     aria-hidden="true"
                   ></svg>
                 </summary>
-                <ul class="divide-y border-t border-[var(--border-subtle)]">
+                <ul
+                  class="divide-y border-t border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] rounded-b-2xl"
+                >
                   @for (record of person.records; track record.id) {
-                    <li class="p-4">
+                    <li class="p-3">
                       <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                         <h3 class="min-w-0 break-words font-medium">
                           {{ record.concept || 'Sin concepto' }}
@@ -212,56 +157,17 @@
                           · Cobrada el {{ record.paidOn | date: 'mediumDate' }}
                         }
                       </p>
-                      <div class="mt-3 flex flex-wrap gap-1.5">
-                        <app-button
-                          [variant]="group.isPaid ? 'secondary' : 'primary'"
-                          [ariaLabel]="
-                            (group.isPaid ? 'Volver a pendiente: ' : 'Marcar como cobrada: ') +
-                            record.person
-                          "
-                          [disabled]="busy() || !!editor() || !!deleteId() || !!loadError()"
-                          (click)="changeStatus(record)"
-                        >
-                          {{ group.isPaid ? 'Volver a pendiente' : 'Marcar como cobrada' }}
-                        </app-button>
-                        <app-button
-                          [id]="'receivable-edit-' + record.id"
-                          variant="ghost"
-                          [ariaLabel]="'Editar deuda de ' + record.person"
-                          [disabled]="busy() || !!editor() || !!deleteId() || !!loadError()"
-                          (click)="openEditor(record)"
-                          >Editar</app-button
-                        >
-                        <app-button
-                          [id]="'receivable-delete-' + record.id"
-                          variant="ghost"
-                          [ariaLabel]="'Eliminar deuda de ' + record.person"
-                          [ariaExpanded]="deleteId() === record.id"
-                          [disabled]="busy() || !!editor() || !!deleteId() || !!loadError()"
-                          (click)="confirmDelete(record)"
-                          >Eliminar</app-button
-                        >
-                      </div>
-                      @if (deleteId() === record.id) {
-                        <div class="mt-3 space-y-2 border-t pt-3">
-                          <p class="break-words text-sm">
-                            ¿Eliminar la deuda de {{ record.person }}?
-                          </p>
-                          <div class="flex flex-wrap gap-2">
-                            <app-button
-                              [id]="'receivable-cancel-delete-' + record.id"
-                              [disabled]="busy()"
-                              (click)="cancelDelete(record)"
-                              >Cancelar</app-button
-                            >
-                            <app-button
-                              [disabled]="busy() || !!loadError()"
-                              (click)="remove(record)"
-                              >Confirmar eliminación</app-button
-                            >
-                          </div>
-                        </div>
-                      }
+                      <app-receivable-actions
+                        [debt]="record"
+                        [busy]="busy() || !!loadError()"
+                        [disabled]="busy() || !!editor() || !!deleteId() || !!loadError()"
+                        [confirming]="deleteId() === record.id"
+                        (togglePaid)="changeStatus(record)"
+                        (edit)="openEditor(record)"
+                        (requestDelete)="confirmDelete(record)"
+                        (cancelDelete)="cancelDelete(record)"
+                        (remove)="remove(record)"
+                      />
                     </li>
                   }
                 </ul>

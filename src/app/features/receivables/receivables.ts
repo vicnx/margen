@@ -8,20 +8,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
 import { icons } from '../../core/models/icons';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { FieldValidationError } from '../../core/models/field-error.model';
-import {
-  RECEIVABLE_CONCEPT_MAX,
-  RECEIVABLE_NAME_MAX,
-  Receivable,
-  ReceivableDraft,
-  ReceivableGroup,
-} from '../../core/models/receivable.model';
+import { Receivable, ReceivableEditor, ReceivableGroup } from '../../core/models/receivable.model';
 import { MascotService } from '../../core/services/mascot.service';
 import { ReceivableService } from '../../core/services/receivable.service';
 import { formatMoneyInput } from '../../core/utils/money';
@@ -34,6 +27,9 @@ import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmati
 import { MascotAvatar } from '../../shared/ui/mascot-avatar/mascot-avatar';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
+import { ReceivableForm } from './receivable-form';
+import { ReceivableActions } from './receivable-actions';
+
 const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
 @Component({
@@ -43,7 +39,8 @@ const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'
     LoadError,
     ConfirmationBadge,
     DatePipe,
-    FormsModule,
+    ReceivableForm,
+    ReceivableActions,
     LucideDynamicIcon,
     MascotAvatar,
     PageHeader,
@@ -61,15 +58,13 @@ export class Receivables implements OnInit {
   private readonly records = signal<Receivable[]>([]);
 
   protected readonly mascot = inject(MascotService).mascot;
-  protected readonly nameMax = RECEIVABLE_NAME_MAX;
-  protected readonly conceptMax = RECEIVABLE_CONCEPT_MAX;
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly loadError = signal('');
   protected readonly error = signal('');
   protected readonly fieldError = signal<FieldValidationError | null>(null);
   protected readonly notice = signal<ConfirmationNotice | null>(null);
-  protected readonly editor = signal<{ id?: string; draft: ReceivableDraft } | null>(null);
+  protected readonly editor = signal<ReceivableEditor | null>(null);
   protected readonly deleteId = signal<string | null>(null);
   protected readonly paidOpen = signal(false);
   protected readonly busy = computed(() => this.loading() || this.saving());
@@ -108,6 +103,10 @@ export class Receivables implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected initial(name: string): string {
+    return Array.from(name)[0] ?? '';
   }
 
   protected formatAmount(amount: number | bigint): string {

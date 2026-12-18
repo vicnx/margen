@@ -1,3 +1,51 @@
 :host {
   display: block;
 }
+.person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(48%) auto;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  cursor: pointer;
+  border-radius: 1rem;
+  list-style: none;
+}
+.person::-webkit-details-marker {
+  display: none;
+}
+.initial {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--accent-soft);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.amount {
+  overflow-wrap: anywhere;
+}
+@container (width < 20rem) {
+  .person {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem;
+  }
+  .initial {
+    display: none;
+  }
+  .amount {
+    grid-column: 1;
+  }
+  .person svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
