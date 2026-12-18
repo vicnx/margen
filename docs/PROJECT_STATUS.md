@@ -1,8 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `4bb5930`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `883d759`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Registro móvil · Solo en local
+## Navegación móvil · Solo en local
+
+La barra inferior destaca el destino activo y permite volver arriba al tocarlo de nuevo. El router restablece el desplazamiento al cambiar de pantalla. Se revisó el movimiento reducido en Chrome. [Comprobaciones y pendientes de iPhone](RELEASE_READINESS.md).
+
+## Registro móvil · En la referencia
 
 Inicio e Historial comparten un formulario con fecha visible, Hoy, Ayer y entrada decimal con coma o punto. Comprobados el alta de ayer y la corrección a hoy en Chrome. Pendiente teclado real de Safari. [Evidencia](RELEASE_READINESS.md).
 

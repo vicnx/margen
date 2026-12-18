@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Navegación inferior y respuesta al pulsar
+
+- **Objetivo.** Continuar la revisión de diseño. Al cambiar desde Ajustes, Categorías heredaba parte del desplazamiento anterior.
+- **Cambios.** app.config.ts habilita la gestión de desplazamiento de Angular. AppShell destaca el icono activo, elimina el desenfoque y permite volver arriba al repetir pestaña. Button y styles.css limitan las transiciones y dan respuesta a la pulsación. Con texto ampliado se evitan desalineaciones mostrando solo etiquetas en dos filas. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Nueva prueba en app.spec.ts. Pasaron 104 pruebas, Prettier y compilación con aviso de tamaño. [Pruebas en Chrome y medidas](RELEASE_READINESS.md).
+- **Estado.** Local sobre 883d759. Pendiente comprobar gestos, área segura y teclado en iPhone.
+
 ## 2026-12-18 · Registro móvil de gastos y consumos
 
 - **Objetivo.** Continuar la revisión móvil. La fecha quedaba plegada junto a la nota y el navegador interpretaba los decimales.

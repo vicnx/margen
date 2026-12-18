@@ -176,6 +176,23 @@
 }
 
 @layer components {
+  /* Angular inserta la pantalla junto al outlet. La navegación permanece fija. */
+  @media (prefers-reduced-motion: no-preference) {
+    main router-outlet + * {
+      animation: page-enter 120ms ease-out;
+    }
+
+    @keyframes page-enter {
+      from {
+        opacity: 0.78;
+      }
+    }
+  }
+
+  :is(app-button button, .mobile-nav a):active:not(:disabled, [aria-disabled='true']) {
+    opacity: 0.72;
+  }
+
   .stretched-card-link::after {
     position: absolute;
     inset: 0;

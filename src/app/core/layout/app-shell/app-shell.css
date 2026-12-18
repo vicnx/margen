@@ -9,6 +9,32 @@
   }
 }
 
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 1.875rem;
+  border-radius: 999px;
+}
+
+.selected {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.selected .tab-icon {
+  background: var(--accent-solid);
+  color: var(--accent-contrast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-icon {
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+}
+
 /* Las etiquetas de las cuatro pestañas necesitan más espacio al ampliar el texto. */
 @container (width < 19rem) {
   .mobile-nav {
@@ -16,12 +42,21 @@
   }
 
   .mobile-nav a {
-    flex-direction: row;
-    min-height: 44px;
-    flex-wrap: wrap;
+    min-height: max(44px, 1.5rem);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .tab-icon {
+    display: none;
+  }
+
+  .selected {
+    background: var(--accent-solid);
+    color: var(--accent-contrast);
   }
 
   main {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(max(112px, 4.5rem) + env(safe-area-inset-bottom));
   }
 }
