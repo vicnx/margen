@@ -19,6 +19,7 @@ import {
 import { getCalendarPeriodKey } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { LoadError } from '../../shared/ui/load-error/load-error';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { MascotAvatar } from '../../shared/ui/mascot-avatar/mascot-avatar';
@@ -34,6 +35,7 @@ import { DashboardOverview } from './dashboard-overview';
     MascotAvatar,
     DashboardHeader,
     Card,
+    LoadError,
     Button,
     CategoryMargin,
     DashboardOverview,
@@ -204,7 +206,7 @@ export class Dashboard {
         this.document
           .getElementById(`quick-add-${entry.categoryId}`)
           ?.querySelector('button')
-          ?.focus();
+          ?.focus({ preventScroll: true });
       }
 
       if (result.status === 'changed') {

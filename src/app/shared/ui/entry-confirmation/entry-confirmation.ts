@@ -27,7 +27,10 @@ export class EntryConfirmation {
     if (!saved) return null;
 
     const message = this.getMessage(saved);
-    return { message, announcement: `${saved.categoryNameSnapshot}. ${message}.` };
+    return {
+      message: `${message} · ${saved.categoryNameSnapshot}`,
+      announcement: `${saved.categoryNameSnapshot}. ${message}.`,
+    };
   });
 
   private getMessage(saved: Entry): string {

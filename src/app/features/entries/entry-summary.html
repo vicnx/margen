@@ -4,7 +4,6 @@
   <strong class="font-semibold text-[var(--text-primary)]">
     {{ value.amount | entryAmount: value.type : value.unit }}
   </strong>
-  <ng-content select="[entry-confirmation]" />
   @if (showDate()) {
     <span
       >· <time [attr.datetime]="date()">{{ date() | date: 'mediumDate' }}</time></span

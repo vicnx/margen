@@ -1,6 +1,8 @@
 # M-004 — Preparación para el uso real
 
-**18 de diciembre de 2026 · Navegación móvil, solo en local.** 104 pruebas en 18 archivos. Compilación de Pages con 531,43 kB iniciales sobre 500 kB. Chrome a 390 px, tras bajar 800 px en Ajustes, Categorías pasó de abrirse a 244 px a abrirse arriba. Atrás recuperó los 525 px probados en Ajustes. Repetir Inicio conservó el borrador 12,50 y volvió arriba. Comprobados el cambio de opacidad al pulsar Guardar, la desactivación de la animación con movimiento reducido y las etiquetas a 320, 390 y 430 px con texto al 100 % y 200 %. Con texto ampliado la barra mide 117 px. A 768 px se oculta.
+**18 de diciembre de 2026 · Confirmaciones, solo en local.** Pasaron 105 pruebas en 18 archivos con un trabajador tras bloquearse la ejecución con dos. Compilación de Pages con 533,73 kB iniciales sobre 500 kB. Chrome a 390 px con datos ficticios. El primer +1 desplazaba las siguientes tarjetas 44 px. Tras el cambio, las seis mantuvieron su posición. Comprobados Deshacer tras dos registros, cancelación de formulario, actualización de categoría, corrección en Historial y cobro. Se corrigió el desbordamiento de Deshacer con texto al 200 %. Sin desbordamiento del aviso a 320, 390, 768 y 1280 px al 100 % y al 200 %.
+
+**18 de diciembre de 2026 · Navegación móvil, en 49f6482.** 104 pruebas en 18 archivos. Compilación de Pages con 531,43 kB iniciales sobre 500 kB. Chrome a 390 px, tras bajar 800 px en Ajustes, Categorías pasó de abrirse a 244 px a abrirse arriba. Atrás recuperó los 525 px probados en Ajustes. Repetir Inicio conservó el borrador 12,50 y volvió arriba. Comprobados el cambio de opacidad al pulsar Guardar, la desactivación de la animación con movimiento reducido y las etiquetas a 320, 390 y 430 px con texto al 100 % y 200 %. Con texto ampliado la barra mide 117 px. A 768 px se oculta.
 
 **18 de diciembre de 2026 · Registro móvil, en 883d759.** Pasaron 103 pruebas en 18 archivos y la compilación para Pages con 527,53 kB sobre 500 kB. Chrome sin desbordamiento en el formulario a 320, 390, 768 y 1280 px. Con datos ficticios rechazó 12,345 € y guardó 12,50 € de ayer con nota. El mes pasó de 164,35 a 176,85 € y Hoy mantuvo 24,50 €. Al corregir a 10.25 para hoy desde Historial se vieron 174,60 € y 34,75 €. Un consumo de 1,125 se añadió a 8 y mostró 9,125.
 
@@ -85,6 +87,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] En Inicio comprobar Deshacer sobre la barra inferior, teclado al abrir y cancelar un gasto, VoiceOver al repetir +1 y texto ampliado. Verificar los avisos en Categorías, Historial y Me deben.
 
 - [ ] Comprobar la barra inferior desde el icono y Safari, pulsación, cambio de pestaña, vuelta arriba con borrador, Atrás en listas largas y Reducir movimiento.
 

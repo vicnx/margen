@@ -106,7 +106,7 @@ describe('History', () => {
     const rows = view.querySelectorAll('li');
     expect(rows).toHaveLength(2);
     expect(rows[0]?.textContent).toContain('3 cigarros');
-    expect(rows[0]?.querySelector('.confirmation')?.textContent).toContain('Registro corregido');
+    expect(view.querySelector('.confirmation')?.textContent).toContain('Registro corregido');
 
     listPage.mockResolvedValueOnce({ entries: [corrected, second], nextCursor: null });
     clickButton('Reintentar');

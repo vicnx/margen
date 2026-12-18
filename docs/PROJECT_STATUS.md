@@ -1,8 +1,22 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `883d759`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `49f6482`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Navegación móvil · Solo en local
+## Confirmaciones y errores · Solo en local
+
+Inicio, Categorías, Historial y Me deben comparten confirmaciones flotantes y el aviso de fallo de carga con reintento. Deshacer sigue asociado al último +1. [Verificación y pendientes en iPhone](RELEASE_READINESS.md).
+
+## Después del rediseño completo · Pendientes de valorar
+
+El propietario pide revisar estos puntos uno a uno al terminar el rediseño. Aún no se ha decidido su implementación.
+
+1. Comprobar si Fecha sigue siendo más largo que los demás campos de Me deben, en especial en iPhone.
+2. Revisar la pantalla completa de Me deben.
+3. Valorar ordenar las categorías de Inicio arrastrándolas.
+4. Ampliar las opciones de iconos de categoría.
+5. Decidir entre retirar las mascotas o mostrar en Inicio un personaje grande de cuerpo entero, animado y con expresiones según el estado conjunto de las categorías.
+
+## Navegación móvil · En la referencia
 
 La barra inferior destaca el destino activo y permite volver arriba al tocarlo de nuevo. El router restablece el desplazamiento al cambiar de pantalla. Se revisó el movimiento reducido en Chrome. [Comprobaciones y pendientes de iPhone](RELEASE_READINESS.md).
 

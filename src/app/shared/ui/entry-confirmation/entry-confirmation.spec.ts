@@ -43,15 +43,15 @@ describe('EntryConfirmation', () => {
     expect(firstAnnouncement).toBeTruthy();
     expect(element.querySelector('.confirmation')?.textContent).toContain('+1 guardado');
 
-    vi.advanceTimersByTime(1500);
+    vi.advanceTimersByTime(2500);
     fixture.componentRef.setInput('entry', { ...entry, id: 'second' });
     fixture.detectChanges();
     expect(element.querySelector('[role=status]')?.firstElementChild).not.toBe(firstAnnouncement);
-    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(1500);
     fixture.detectChanges();
     expect(element.querySelector('.confirmation')?.textContent).toContain('+1 guardado');
 
-    vi.advanceTimersByTime(1500);
+    vi.advanceTimersByTime(2500);
     fixture.detectChanges();
     expect(element.querySelector('.confirmation')).toBeNull();
   });
@@ -85,7 +85,7 @@ describe('EntryConfirmation', () => {
     fixture.componentRef.setInput('persistent', false);
     fixture.detectChanges();
     expect(element.querySelector('[role=status]')?.textContent).toContain('Registro deshecho');
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(4000);
     fixture.detectChanges();
     expect(element.querySelector('.confirmation')).toBeNull();
   });

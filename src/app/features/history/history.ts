@@ -6,6 +6,7 @@ import { EntryDataService } from '../../core/services/entry-data.service';
 import { getEntryDay } from '../../core/utils/entry-history';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -20,6 +21,7 @@ const PAGE_SIZE = 30;
     DatePipe,
     PageHeader,
     Card,
+    LoadError,
     Button,
     ConfirmationBadge,
     EntryConfirmation,

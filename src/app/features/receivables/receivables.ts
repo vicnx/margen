@@ -28,6 +28,7 @@ import { getTodayKey } from '../../core/utils/period';
 import { groupReceivables } from '../../core/utils/receivable-groups';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { MascotAvatar } from '../../shared/ui/mascot-avatar/mascot-avatar';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -38,6 +39,7 @@ const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'
   imports: [
     Button,
     Card,
+    LoadError,
     ConfirmationBadge,
     DatePipe,
     FormsModule,
@@ -118,6 +120,7 @@ export class Receivables implements OnInit {
     this.deleteId.set(null);
     this.error.set('');
     this.fieldError.set(null);
+    this.notice.set(null);
     this.editor.set({
       id: record?.id,
       draft: {

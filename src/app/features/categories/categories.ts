@@ -18,6 +18,7 @@ import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -30,6 +31,7 @@ import { CategoryForm } from './category-form';
     RouterLink,
     PageHeader,
     Card,
+    LoadError,
     Button,
     ConfirmationBadge,
     EntryAmountPipe,
@@ -50,10 +52,7 @@ export class Categories implements OnInit {
   protected readonly loading = signal(true);
   protected readonly editor = signal<Category | 'new' | null>(null);
   protected readonly listError = signal('');
-  protected readonly categoryNotice = signal<{ id: string; notice: ConfirmationNotice } | null>(
-    null,
-  );
-  protected readonly archivedNotice = signal<ConfirmationNotice | null>(null);
+  protected readonly notice = signal<ConfirmationNotice | null>(null);
   protected readonly archiveTargetId = signal<string | null>(null);
   protected readonly archiving = signal(false);
   protected readonly archiveError = signal('');
@@ -67,7 +66,7 @@ export class Categories implements OnInit {
   protected openEditor(category?: Category): void {
     if (this.busy()) return;
     this.archiveTargetId.set(null);
-    this.categoryNotice.set(null);
+    this.notice.set(null);
     this.editor.set(category ?? 'new');
     this.focusResult('category-form-title');
   }
@@ -82,12 +81,8 @@ export class Categories implements OnInit {
     const creating = this.editor() === 'new';
     this.editor.set(null);
     await this.loadCategories();
-    this.categoryNotice.set({
-      id: saved.id,
-      notice: {
-        message: creating ? 'Creada' : 'Actualizada',
-        announcement: 'Categoría ' + saved.name + (creating ? ' creada.' : ' actualizada.'),
-      },
+    this.notice.set({
+      message: (creating ? 'Creada' : 'Actualizada') + ' · ' + saved.name,
     });
     this.focusResult('category-link-' + saved.id);
   }
@@ -109,7 +104,7 @@ export class Categories implements OnInit {
       await this.categoryData.archive(category.id);
       this.archiveTargetId.set(null);
       await this.loadCategories();
-      this.archivedNotice.set({ message: `Se archivó «${category.name}»` });
+      this.notice.set({ message: `Se archivó «${category.name}»` });
       this.focusResult('category-list-title');
     } catch {
       this.archiveError.set('No se pudo archivar la categoría.');

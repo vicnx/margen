@@ -9,8 +9,7 @@
   />
 
   @if (error()) {
-    <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">{{ error() }}</p>
-    <app-button size="sm" (click)="load()">Reintentar</app-button>
+    <app-load-error [message]="error()" (retry)="load()" />
   } @else if (loading()) {
     <p role="status" class="text-sm text-[var(--text-secondary)]">
       {{ hasData() ? 'Actualizando registros…' : 'Cargando categorías y registros…' }}
@@ -50,7 +49,6 @@
     <section aria-label="Totales por categoría" class="categories">
       @for (item of visibleItems(); track item.category.id) {
         @let category = item.category;
-        @let notice = feedback && feedback.entry.categoryId === category.id ? feedback : null;
         <app-card class="relative" padding="sm" [interactive]="true">
           <app-dashboard-overview
             [category]="category"
@@ -67,26 +65,6 @@
             [compact]="true"
             [dashboardMetrics]="item.metrics"
           />
-          <div class="flex flex-wrap items-center gap-x-2">
-            <app-entry-confirmation
-              [entry]="notice?.entry ?? null"
-              [today]="today()"
-              [action]="notice?.kind === 'undone' ? 'undone' : 'saved'"
-              [persistent]="notice?.kind === 'quick'"
-            />
-            @if (notice?.kind === 'quick') {
-              <app-button
-                class="relative z-10"
-                size="sm"
-                variant="ghost"
-                [ariaLabel]="'Deshacer la última unidad de ' + category.name"
-                [disabled]="quickEntryPending() || addingToId() !== null"
-                [focusableWhenDisabled]="true"
-                (click)="undoQuickEntry($event)"
-                >Deshacer</app-button
-              >
-            }
-          </div>
           @if (saveError && saveError.categoryId === category.id) {
             <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">
               {{ saveError.message }}
@@ -115,5 +93,22 @@
         </app-card>
       }
     </section>
+    <app-entry-confirmation
+      [entry]="addingToId() ? null : (feedback?.entry ?? null)"
+      [today]="today()"
+      [action]="feedback?.kind === 'undone' ? 'undone' : 'saved'"
+      [persistent]="feedback?.kind === 'quick'"
+    >
+      @if (feedback && feedback.kind === 'quick') {
+        <app-button
+          size="sm"
+          [ariaLabel]="'Deshacer la última unidad de ' + feedback.entry.categoryNameSnapshot"
+          [disabled]="quickEntryPending()"
+          [focusableWhenDisabled]="true"
+          (click)="undoQuickEntry($event)"
+          >Deshacer</app-button
+        >
+      }
+    </app-entry-confirmation>
   }
 </div>

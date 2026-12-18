@@ -5,7 +5,7 @@ import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { MonetaryCategory } from '../../core/models/category-data.model';
+import { Category, MonetaryCategory } from '../../core/models/category-data.model';
 import { MonetaryEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
@@ -15,7 +15,7 @@ import { Dashboard } from './dashboard';
 
 registerLocaleData(localeEs);
 
-describe('Dashboard monetary totals', () => {
+describe('Dashboard totals and confirmations', () => {
   const today = '2026-12-18';
   const category: MonetaryCategory = {
     id: 'food',
@@ -43,7 +43,11 @@ describe('Dashboard monetary totals', () => {
     note: '',
   };
 
-  async function render(categories: MonetaryCategory[], entries: MonetaryEntry[]) {
+  async function render(
+    categories: Category[],
+    entries: MonetaryEntry[],
+    actions: Partial<EntryDataService> = {},
+  ) {
     TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [
@@ -51,7 +55,10 @@ describe('Dashboard monetary totals', () => {
         { provide: LOCALE_ID, useValue: 'es-ES' },
         { provide: LocalDayService, useValue: { today: signal(today), refresh: () => today } },
         { provide: CategoryDataService, useValue: { listActive: async () => categories } },
-        { provide: EntryDataService, useValue: { listForCurrentPeriods: async () => entries } },
+        {
+          provide: EntryDataService,
+          useValue: { listForCurrentPeriods: async () => entries, ...actions },
+        },
       ],
     });
     await TestBed.compileComponents();
@@ -59,7 +66,7 @@ describe('Dashboard monetary totals', () => {
     const view = fixture.nativeElement as HTMLElement;
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(view.textContent).toContain('Añadir gasto');
+      expect(view.querySelectorAll('app-card')).toHaveLength(categories.length);
     });
     return { fixture, view };
   }
@@ -79,8 +86,54 @@ describe('Dashboard monetary totals', () => {
     const form = fixture.debugElement.query(By.directive(EntryForm)).componentInstance as EntryForm;
     form.saved.emit(entry);
     fixture.detectChanges();
-    return view.querySelector('app-card')!.textContent;
+    return view.textContent;
   }
+
+  it('offers one undo action for the latest quick entry only', async () => {
+    const water = {
+      ...category,
+      id: 'water',
+      name: 'Agua',
+      type: 'quantity',
+      unit: 'vasos',
+      limit: 8,
+    } as const;
+    const entry = {
+      id: 'first',
+      categoryId: water.id,
+      categoryNameSnapshot: water.name,
+      type: water.type,
+      unit: water.unit,
+      amount: 1,
+      limitSnapshot: water.limit,
+      period: water.period,
+      periodKey: '2026-12',
+      timeZone: 'UTC',
+      occurredAt: today + 'T10:00:00Z',
+      note: '',
+    };
+    const latest = { ...entry, id: 'latest' };
+    const undoQuickEntry = vi.fn().mockResolvedValue({ status: 'removed' });
+    const { fixture, view } = await render([water], [], {
+      create: vi.fn().mockResolvedValueOnce(entry).mockResolvedValueOnce(latest),
+      undoQuickEntry,
+    });
+    const add = view.querySelector<HTMLButtonElement>('#quick-add-water button')!;
+    for (const total of [1, 2]) {
+      add.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(view.querySelector('app-dashboard-total')?.textContent).toContain(String(total));
+      expect(view.querySelectorAll('.floating button')).toHaveLength(1);
+    }
+    view.querySelector<HTMLButtonElement>('.floating button')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(undoQuickEntry).toHaveBeenCalledExactlyOnceWith(latest);
+    expect(view.querySelector('app-dashboard-total')?.textContent).toContain('1');
+    expect(view.querySelector('.floating button')).toBeNull();
+    expect(view.querySelector('.floating')?.textContent).toContain('Registro deshecho');
+  });
 
   it('filters at 80%, distinguishes the exact limit from excess and restores all categories', async () => {
     const limits = [0, 1000, 1000, 1000, 1000];

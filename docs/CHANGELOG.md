@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Confirmaciones, Deshacer y errores de carga
+
+- **Objetivo.** Evitar el salto de 44 px al sumar una unidad y unificar los reintentos.
+- **Cambios.** ConfirmationBadge admite avisos flotantes y acciones proyectadas. EntryConfirmation se reutiliza por pantalla en Dashboard e History. Simplificados Categories, Receivables y EntrySummary. AppShell comparte los márgenes de navegación. LoadError reúne el mensaje y el reintento de cuatro pantallas. Se mantienen los errores de campo y los mensajes de Drive. Actualizados producto, arquitectura, estado y preparación.
+- **Comprobaciones.** Ajustadas las pruebas de confirmación y añadido el caso de dos +1 y un único Deshacer. Tras bloquearse Vitest con dos trabajadores, pasaron 105 pruebas con uno. Prettier y compilación correctos con aviso de tamaño. Se corrigió el desbordamiento al ampliar el texto. [Mediciones en Chrome](RELEASE_READINESS.md).
+- **Estado.** Solo en local sobre 49f6482. Falta Safari real. Las propuestas posteriores al rediseño quedan anotadas en [estado](PROJECT_STATUS.md), sin implementar.
+
 ## 2026-12-18 · Navegación inferior y respuesta al pulsar
 
 - **Objetivo.** Continuar la revisión de diseño. Al cambiar desde Ajustes, Categorías heredaba parte del desplazamiento anterior.

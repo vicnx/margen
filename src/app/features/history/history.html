@@ -3,16 +3,12 @@
   <app-confirmation-badge [notice]="correctionOutsidePage()" [persistent]="true" />
 
   @if (error(); as loadError) {
-    <div class="space-y-2">
-      <p role="alert" class="field-error">{{ loadError }}</p>
-      <app-button
-        size="sm"
-        [disabled]="loading() !== null || editingId() !== null"
-        [focusableWhenDisabled]="true"
-        (click)="load()"
-        >{{ loading() === 'refresh' ? 'Reintentando…' : 'Reintentar' }}</app-button
-      >
-    </div>
+    <app-load-error
+      [message]="loadError"
+      [disabled]="editingId() !== null || loading() !== null"
+      [retrying]="loading() === 'refresh'"
+      (retry)="load()"
+    />
   }
 
   @let records = entries();
@@ -27,7 +23,10 @@
       </p>
     </app-card>
   } @else {
-    @let corrected = correctedEntry();
+    <app-entry-confirmation
+      action="corrected"
+      [entry]="correctionOutsidePage() ? null : correctedEntry()"
+    />
     @for (group of days(); track $index) {
       <section class="space-y-2">
         <h2 class="text-sm font-semibold text-[var(--text-secondary)] first-letter:uppercase">
@@ -49,13 +48,7 @@
                       [entry]="entry"
                       [showDate]="false"
                       [showTime]="!!entry.createdAt"
-                    >
-                      <app-entry-confirmation
-                        entry-confirmation
-                        [entry]="corrected?.id === entry.id ? corrected : null"
-                        action="corrected"
-                      />
-                    </app-entry-summary>
+                    />
                   </div>
                   @if (editingId() !== entry.id) {
                     <app-button

@@ -13,6 +13,7 @@ import { MascotAvatar } from '../mascot-avatar/mascot-avatar';
 export class ConfirmationBadge {
   protected readonly mascot = inject(MascotService).mascot;
   readonly notice = input<ConfirmationNotice | null>(null);
+  readonly floating = input(false);
   readonly persistent = input(false);
   protected readonly visible = signal<(ConfirmationNotice & { sequence: number }) | null>(null);
   private sequence = 0;
@@ -23,7 +24,10 @@ export class ConfirmationBadge {
       this.visible.set(notice ? { ...notice, sequence: ++this.sequence } : null);
       if (!notice || this.persistent()) return;
 
-      const timer = globalThis.setTimeout(() => this.visible.set(null), 2000);
+      const timer = globalThis.setTimeout(
+        () => this.visible.set(null),
+        this.floating() ? 4000 : 2000,
+      );
       onCleanup(() => globalThis.clearTimeout(timer));
     });
   }

@@ -13,3 +13,8 @@
   min-width: 0;
   container-type: inline-size;
 }
+
+/* Permite desplazar la última tarjeta por encima de Deshacer. */
+:host:has(app-entry-confirmation app-button) {
+  padding-bottom: 8rem;
+}

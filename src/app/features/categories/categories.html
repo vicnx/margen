@@ -25,11 +25,10 @@
         >
           Tus categorías ({{ categories().length }})
         </h2>
-        <app-confirmation-badge [notice]="archivedNotice()" />
+        <app-confirmation-badge [notice]="notice()" [floating]="true" />
       </div>
       @if (listError()) {
-        <p class="field-error" role="alert">{{ listError() }}</p>
-        <app-button size="sm" [disabled]="busy()" (click)="loadCategories()">Reintentar</app-button>
+        <app-load-error [message]="listError()" [disabled]="busy()" (retry)="loadCategories()" />
       } @else if (loading() && categories().length === 0) {
         <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando…</p>
       } @else if (categories().length === 0) {
@@ -38,7 +37,6 @@
         >
       } @else {
         <div class="category-grid">
-          @let confirmation = categoryNotice();
           @for (category of categories(); track category.id) {
             @let confirmArchive = archiveTargetId() === category.id;
             <app-card padding="sm" class="relative" [interactive]="true">
@@ -49,22 +47,15 @@
                   >{{ category.icon ?? '🍽️' }}</span
                 >
                 <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3 class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
-                      <a
-                        [id]="'category-link-' + category.id"
-                        [routerLink]="['/categories', category.id]"
-                        class="stretched-card-link"
-                      >
-                        {{ category.name }}
-                      </a>
-                    </h3>
-                    <app-confirmation-badge
-                      [notice]="
-                        confirmation && confirmation.id === category.id ? confirmation.notice : null
-                      "
-                    />
-                  </div>
+                  <h3 class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
+                    <a
+                      [id]="'category-link-' + category.id"
+                      [routerLink]="['/categories', category.id]"
+                      class="stretched-card-link"
+                    >
+                      {{ category.name }}
+                    </a>
+                  </h3>
                   @let limit =
                     category.type === 'monetary' ? category.limitMinorUnits : category.limit;
                   @let unit = category.type === 'monetary' ? category.currency : category.unit;

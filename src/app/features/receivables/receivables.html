@@ -19,15 +19,12 @@
     <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando deudas…</p>
   }
   @if (loadError()) {
-    <div class="space-y-2">
-      <p role="alert" class="field-error">{{ loadError() }}</p>
-      <app-button [disabled]="busy()" (click)="load()">Reintentar</app-button>
-    </div>
+    <app-load-error [message]="loadError()" [disabled]="busy()" (retry)="load()" />
   }
   @if (error()) {
     <p role="alert" class="field-error">{{ error() }}</p>
   }
-  <app-confirmation-badge [notice]="notice()" />
+  <app-confirmation-badge [notice]="notice()" [floating]="true" />
 
   @if (editor(); as editing) {
     @let invalid = fieldError();

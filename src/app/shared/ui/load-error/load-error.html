@@ -1,0 +1,10 @@
+<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3">
+  <p role="alert" class="field-error min-w-0 flex-[1_1_12rem]">{{ message() }}</p>
+  <app-button
+    size="sm"
+    [disabled]="disabled() || retrying()"
+    [focusableWhenDisabled]="true"
+    (click)="retry.emit()"
+    >{{ retrying() ? 'Reintentando…' : 'Reintentar' }}</app-button
+  >
+</div>

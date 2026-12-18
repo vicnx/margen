@@ -7,8 +7,11 @@
 </span>
 
 @if (confirmation) {
-  <span class="confirmation" aria-hidden="true">
-    <app-mascot-avatar [mascot]="mascot()" class="size-6" />
-    <span>{{ confirmation.message }}</span>
+  <span class="confirmation" [class.floating]="floating()">
+    <span class="content" aria-hidden="true">
+      <app-mascot-avatar [mascot]="mascot()" class="size-6" />
+      <span>{{ confirmation.message }}</span>
+    </span>
+    <ng-content />
   </span>
 }
