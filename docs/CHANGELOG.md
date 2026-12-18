@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Lectura en bloque de los registros de Inicio
+
+- **Objetivo y decisión.** Reducir la espera al volver a Inicio. El propietario indica que funciona bien sin ahorro de batería. Se mantiene la interfaz y se aplazan la investigación del gasto y el zoom.
+- **Archivos.** En `entry-data.service.ts` se filtra después de leer el intervalo indexado y se omite la transacción sin categorías. En `data.integration.spec.ts` se comprueban periodos distintos en una consulta y el caso vacío. Actualizados arquitectura, estado y preparación.
+- **Resultados.** Con 3.000 registros la mediana bajó de 694 a 129 ms en Chrome. La primera suite quedó bloqueada. Pasaron 95 pruebas al limitar los procesos a dos y compiló Pages con aviso de tamaño. [Mediciones y límites](RELEASE_READINESS.md).
+- **Estado.** Solo en local. Pendiente validar la mejora en iPhone con y sin ahorro de batería.
+
 ## 2026-12-17 · Conexión directa y cuenta de Drive recordada
 
 - **Objetivo.** Eliminar el clic de preparación y conservar la conexión al salir de Ajustes. Antes se destruía el servicio al cambiar de pantalla.

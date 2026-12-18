@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 17 de diciembre de 2026.** GitHub Pages publicó la aplicación de `master` en la revisión [`bb941a6`](https://github.com/vicnx/margen/actions/runs/49747792926). Se comprobaron el inicio, las tres páginas informativas y el paquete que incluye el ID público del cliente web. La recuperación entre perfiles se verificó con archivos en la versión anterior. El propietario confirmó la publicación de OAuth. La recuperación con una cuenta real sigue [pendiente de comprobación](GOOGLE_DRIVE.md). Antes del uso diario en iPhone quedan la validación en Safari real y la comprobación de una copia del origen definitivo. [Informe de preparación](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia es `2a09684` en `master` y `origin/master`. Los hashes del manifiesto de GitHub Pages coincidieron con la compilación anterior a la optimización. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Ajustes de copias solo en local · 17 de diciembre
+## Optimización de Inicio solo en local · 18 de diciembre
 
-El propietario eligió copias manuales y opcionales desde Ajustes. Se descartaron la pantalla de acceso, los recordatorios, la automatización y la limpieza de versiones. Inicio abre directamente y la base de datos sigue en v4. Un único botón inicia la conexión. Navegar conserva la sesión. Al recargar o caducar el permiso se recuerda el correo para renovar el acceso. La tarjeta separa conexión, historial y vista previa. Se avisa si Drive muestra una versión distinta y se vuelve a consultar antes de guardar. La sincronización entre dispositivos queda aplazada. Esta revisión no se ha enviado a GitHub. [Evidencia y pendientes](RELEASE_READINESS.md).
+Inicio lee los registros del periodo en bloque. La mejora se aprecia sobre todo con cientos de registros activos en las [mediciones de Chrome](RELEASE_READINESS.md). El propietario informa de buena fluidez sin ahorro de batería. Falta comparar la revisión en el iPhone con ambos modos. Quedan para pasos separados el gasto monetario que no se refleja en Inicio y el zoom móvil.
+
+## Ajustes de copias en la referencia · 17 de diciembre
+
+El propietario eligió copias manuales y opcionales desde Ajustes. Se descartaron la pantalla de acceso, los recordatorios, la automatización y la limpieza de versiones. Inicio abre directamente y la base de datos sigue en v4. Un único botón inicia la conexión. Navegar conserva la sesión. Al recargar o caducar el permiso se recuerda el correo para renovar el acceso. La tarjeta separa conexión, historial y vista previa. Se avisa si Drive muestra una versión distinta y se vuelve a consultar antes de guardar. La sincronización entre dispositivos queda aplazada. [Evidencia y pendientes](RELEASE_READINESS.md).
 
 ## Disponible en la referencia anterior `41ce006`
 

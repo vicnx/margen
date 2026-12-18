@@ -59,6 +59,8 @@ export class EntryDataService {
     categories: readonly Pick<Category, 'id' | 'period'>[],
     today: string,
   ): Promise<Entry[]> {
+    if (categories.length === 0) return Promise.resolve([]);
+
     const table = this.database.entries;
     return this.database.transaction('r', table, async () => {
       const byCategory = await Promise.all(
@@ -69,11 +71,12 @@ export class EntryDataService {
           const from = `${shiftCalendarDate(start, 'daily', -1)}T00:00:00.000Z`;
           const until = `${shiftCalendarDate(next, 'daily', 1)}T00:00:00.000Z`;
           const key = getCalendarPeriodKey(today, period);
-          return table
+          // Filtrar después de toArray permite leer el intervalo en bloque sin recorrer un cursor.
+          const entries = await table
             .where('[categoryId+occurredAt]')
             .between([id, from], [id, until])
-            .filter((entry) => getEntryCalendarPeriod(entry, period) === key)
             .toArray();
+          return entries.filter((entry) => getEntryCalendarPeriod(entry, period) === key);
         }),
       );
       return byCategory.flat();

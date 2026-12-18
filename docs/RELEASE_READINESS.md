@@ -1,5 +1,15 @@
 # M-004 — Preparación para el uso real
 
+**18 de diciembre de 2026 · Inicio, optimización local frente a 2a09684.** Las sumas de los archivos del manifiesto de Pages coincidieron con la compilación anterior. En Chrome a 390 px con CPU ralentizada cuatro veces se midió desde la navegación por hash en Ajustes hasta detectar el primer margen de Inicio. Se usaron tres categorías monetarias, registros sintéticos del mes y un gasto adicional por vuelta. Medianas de cinco vueltas tras una inicial, en compilaciones para Pages con el worker preparado.
+
+| Registros iniciales | Antes | Después |
+|---:|---:|---:|
+| 12 | 53 ms | 48 ms |
+| 600 | 182 ms | 66 ms |
+| 3.000 | 694 ms | 129 ms |
+
+El importe final coincidió en ambas ejecuciones. La prueba mide carga de contenido, no fluidez del desplazamiento ni consumo energético. Se detuvo la primera suite bloqueada y con dos procesos pasaron 95 pruebas en 17 archivos. Compilación correcta con aviso de 518,74 kB iniciales sobre un presupuesto de 500 kB. Pendiente comprobar la revisión en Safari real.
+
 **17 de diciembre de 2026 · Cuenta recordada, solo en local.** Pasaron 94 pruebas en 17 archivos y el build de Pages (518,69 kB iniciales, aviso de 18,69 kB). Chrome con Google simulado a 390 y 1280 px confirmó conexión en un clic, copias, conflictos, restauración, navegación sin nueva autorización, recarga sin carga automática de Google, renovación con el correo recordado, cambio y desconexión. En Safari real sobre HTTPS queda verificar el primer clic con red lenta, el posible bloqueo de la ventana y la renovación con una cuenta real.
 
 **17 de diciembre de 2026 · Copias manuales en Ajustes, solo en local.** Pasaron 92 pruebas en 17 archivos y la compilación para Pages con 518,69 kB iniciales (aviso de 18,69 kB sobre el presupuesto). En Chrome a 390 y 1280 px con Google simulado se comprobó el flujo de copias. Inicio abre directamente, Google se carga al solicitarlo y conectar la cuenta no guarda datos en Drive. Se verificaron guardado manual, detección de una versión nueva antes de guardar, revisión, cancelación, restauración y desconexión. El propietario confirma que OAuth está publicado. Queda probar en Safari de iPhone sobre HTTPS con una cuenta real y datos ficticios, incluyendo la recuperación en otro dispositivo y el aviso al volver al primero.
@@ -57,6 +67,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] Comparar el regreso desde Ajustes a Inicio y el desplazamiento con ahorro de batería activado y desactivado, desde el mismo icono y con los mismos datos.
 
 Usa una compilación de producción que incluya M-001, servida por **HTTPS** bajo `/margen/` y con certificado de confianza para el iPhone. La revisión publicada `bb941a6` incluye este worker. La URL local HTTP de desarrollo sirve para revisar pantallas con conexión. El worker se desactiva en desarrollo y una IP de red local por HTTP no proporciona el contexto seguro requerido en Safari. Usa siempre el mismo origen y abre desde el mismo icono durante la prueba. [Angular · Entorno de prueba del service worker](https://angular.dev/ecosystem/service-workers/getting-started)
 

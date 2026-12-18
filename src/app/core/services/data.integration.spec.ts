@@ -181,6 +181,25 @@ describe('MARGEN persistence', () => {
     ).toEqual(['east', 'tomorrow', 'west']);
   });
 
+  it('keeps daily and monthly results separate when loading the dashboard', async () => {
+    const today = '2026-03-02';
+    await database.entries.bulkAdd([
+      storedEntry,
+      { ...storedEntry, id: 'monthly', categoryId: 'other' },
+      { ...storedEntry, id: 'today', occurredAt: today + 'T10:00:00.000Z', periodKey: today },
+    ]);
+
+    expect(await entries.listForCurrentPeriods([], today)).toEqual([]);
+    const current = await entries.listForCurrentPeriods(
+      [
+        { id: storedEntry.categoryId, period: 'daily' },
+        { id: 'other', period: 'monthly' },
+      ],
+      today,
+    );
+    expect(current.map((entry) => entry.id)).toEqual(['today', 'monthly']);
+  });
+
   it('creates and corrects an entry and keeps it accessible once its category is archived', async () => {
     const category = await categories.create({
       type: 'monetary',
