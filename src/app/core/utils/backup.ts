@@ -94,6 +94,8 @@ function readCategory(value: unknown, index: number): Category {
   const row = object(value, label);
   const archived = row['archived'];
   if (typeof archived !== 'boolean') throw invalid(label, 'archived');
+  const showToday = row['showToday'];
+  if (showToday !== undefined && typeof showToday !== 'boolean') throw invalid(label, 'showToday');
   const icon = row['icon'];
   if (icon !== undefined && typeof icon !== 'string') throw invalid(label, 'icon');
 
@@ -104,6 +106,7 @@ function readCategory(value: unknown, index: number): Category {
     createdAt: timestamp(row['createdAt'], `${label} (createdAt)`),
     updatedAt: timestamp(row['updatedAt'], `${label} (updatedAt)`),
     archived,
+    ...(showToday === undefined ? {} : { showToday }),
     ...(icon === undefined ? {} : { icon }),
   };
 

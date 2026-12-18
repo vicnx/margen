@@ -37,6 +37,14 @@ const backup = {
 };
 
 describe('parseBackup', () => {
+  it('preserves the optional daily total setting and rejects non-boolean values', () => {
+    const withToday = (showToday: unknown) =>
+      JSON.stringify({ ...backup, categories: [{ ...category, showToday }] });
+    expect(parseBackup(withToday(true)).categories[0]?.showToday).toBe(true);
+    expect(parseBackup(withToday(false)).categories[0]?.showToday).toBe(false);
+    expect(() => parseBackup(withToday('false'))).toThrow('showToday');
+  });
+
   it('accepts archived categories and older entries with their original type and no creation timestamp', () => {
     const restored = parseBackup('\uFEFF' + JSON.stringify(backup));
 

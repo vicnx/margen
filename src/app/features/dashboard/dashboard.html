@@ -1,6 +1,6 @@
 <div class="space-y-5">
   <app-page-header
-    title="Hoy"
+    title="Inicio"
     [subtitle]="(displayedDay() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''"
   />
 
@@ -29,7 +29,7 @@
     @let feedback = entryFeedback();
     @let saveError = quickEntryError();
     <section
-      aria-label="Registros de hoy"
+      aria-label="Totales por categoría"
       class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3"
     >
       @for (item of items(); track item.category.id) {
@@ -52,11 +52,7 @@
           <div
             class="mt-3 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]"
           >
-            @for (total of item.totals; track total.type + ':' + total.unit) {
-              <span class="break-words">{{
-                total.amount | entryAmount: total.type : total.unit
-              }}</span>
-            }
+            <app-dashboard-total [period]="category.period" [totals]="item.totals" />
             <app-entry-confirmation
               [entry]="notice?.entry ?? null"
               [today]="today()"
@@ -76,6 +72,9 @@
               >
             }
           </div>
+          @if (item.extraToday.length) {
+            <app-dashboard-total class="text-sm" period="daily" [totals]="item.extraToday" />
+          }
           <app-category-margin [progress]="item.progress" [compact]="true" />
 
           @if (addingToId() === category.id) {

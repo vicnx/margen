@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { LucideChevronRight, LucideHandCoins } from '@lucide/angular';
 
 import { Category, QuantityCategory } from '../../core/models/category-data.model';
-import { Entry, QuantityEntry } from '../../core/models/entry.model';
+import { Entry, EntryTotal, QuantityEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
@@ -18,10 +18,10 @@ import { getCalendarPeriodKey } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
-import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntryForm } from '../entries/entry-form';
+import { DashboardTotal } from './dashboard-total';
 
 @Component({
   selector: 'app-dashboard',
@@ -34,7 +34,7 @@ import { EntryForm } from '../entries/entry-form';
     Card,
     Button,
     CategoryMargin,
-    EntryAmountPipe,
+    DashboardTotal,
     EntryConfirmation,
     EntryForm,
   ],
@@ -89,11 +89,19 @@ export class Dashboard {
     return categories.map((category) => {
       const entriesByDay = byCategory.get(category.id) ?? new Map<string, readonly Entry[]>();
       const progress = getCategoryProgress(category, entriesByDay, day);
-      const totals = sumEntryAmounts(entriesByDay.get(day) ?? []);
-      if (totals.length === 0) {
-        totals.push({ type: progress.type, unit: progress.unit, amount: 0 });
+      const periodTotal = { type: progress.type, unit: progress.unit, amount: progress.consumed };
+      const daily = category.period === 'daily';
+      let todayTotals: EntryTotal[] = [];
+      if (daily || category.showToday) {
+        todayTotals = sumEntryAmounts(entriesByDay.get(day) ?? []);
+        if (!todayTotals.length) todayTotals.push({ ...periodTotal, amount: 0 });
       }
-      return { category, totals, progress };
+      return {
+        category,
+        progress,
+        totals: daily ? todayTotals : [periodTotal],
+        extraToday: daily ? [] : todayTotals,
+      };
     });
   });
 

@@ -1,5 +1,11 @@
 # M-004 — Preparación para el uso real
 
+**18 de diciembre de 2026 · Detalles de categorías, solo en local.** Pasaron 99 pruebas y la compilación para Pages con 520,20 kB iniciales (aviso de 20,20 kB). Chrome confirmó 12 px entre acciones de edición a 390 y 1280 px, salto a dos filas con 12 px a 320 px y ausencia de desbordamiento. Se probó cancelar y volver a crear. En el detalle se comprobaron los textos compactos y completos al 100 % y 200 %. Pendiente Safari real.
+
+**18 de diciembre de 2026 · Hoy opcional, solo en local.** Pasaron 99 pruebas en 18 archivos y el build de Pages con 520,15 kB iniciales (aviso de 20,15 kB). Chrome a 390 px verificó crear y editar un consumo semanal, sumar una unidad, recargar, desactivar Hoy y pasar a diario sin duplicar la fila. En una categoría mensual antigua sin límite, 12,50 € de hoy y 7,50 € de ayer sumaron 20,00 €. Al activar Hoy se añadió la fila de 12,50 €. Se validó la lectura de copias con y sin la preferencia y el rechazo de tipos inválidos. Pendientes Safari y restauración en Drive real. Esta revisión sustituye la presentación anterior.
+
+**18 de diciembre de 2026 · Gastos de otros días, solo en local.** Pasaron 97 pruebas en 18 archivos y el build de Pages con 519,54 kB iniciales (aviso de 19,54 kB). Chrome móvil a 390 px con datos ficticios sin límite mostró 12,50 € de hoy y 20,00 € de esta semana o mes tras guardar 7,50 € de ayer. La tarjeta diaria mantuvo 12,50 €. En la mensual se comprobó Historial, el regreso a Inicio, un gasto de 1,23 € del mes anterior con aviso, recarga y ausencia de desbordamiento horizontal. Pendiente repetir en Safari desde el icono.
+
 **18 de diciembre de 2026 · Inicio, optimización local frente a 2a09684.** Las sumas de los archivos del manifiesto de Pages coincidieron con la compilación anterior. En Chrome a 390 px con CPU ralentizada cuatro veces se midió desde la navegación por hash en Ajustes hasta detectar el primer margen de Inicio. Se usaron tres categorías monetarias, registros sintéticos del mes y un gasto adicional por vuelta. Medianas de cinco vueltas tras una inicial, en compilaciones para Pages con el worker preparado.
 
 | Registros iniciales | Antes | Después |

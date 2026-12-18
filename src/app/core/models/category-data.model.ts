@@ -10,6 +10,7 @@ interface CategoryBase {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly archived: boolean;
+  readonly showToday?: boolean;
   readonly icon?: string;
 }
 
@@ -34,6 +35,7 @@ export type CategoryDefinition =
   | Omit<QuantityCategory, 'id' | 'createdAt' | 'updatedAt' | 'archived'>;
 
 export interface CategoryDraft {
+  showToday: boolean;
   type: CategoryType;
   name: string;
   period: PeriodType;

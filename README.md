@@ -20,7 +20,7 @@
 
 1. **Fija un límite por categoría.** Usa dinero para un presupuesto, como **200 € al mes** para alimentación, o unidades para un contador, como **3 tazas al día**. Puedes elegir un periodo diario, semanal o mensual.
 2. **Apunta lo que gastas o consumes.** Registra el importe de un gasto o toca **+1** para sumar una unidad. También puedes introducir otra cantidad, cambiar la fecha y añadir una nota.
-3. **Consulta tu margen.** En Inicio ves lo registrado hoy y el progreso de cada límite en su periodo. La barra avisa al llegar al **80 %** y señala cuando alcanzas o superas el **100 %**. Puedes seguir registrando en cualquier momento.
+3. **Consulta tu margen.** En Inicio ves el acumulado de cada periodo y el progreso de cada límite. En categorías semanales o mensuales puedes activar **Mostrar «Hoy» en Inicio**. La barra avisa al llegar al **80 %** y señala cuando alcanzas o superas el **100 %**. Puedes seguir registrando en cualquier momento.
 
 ## ✨ Funciones
 
@@ -44,7 +44,7 @@ El [estado actual](docs/PROJECT_STATUS.md) indica qué está disponible y qué q
 
 ### 🏠 Inicio
 
-Los registros de hoy, los avisos de límite y los botones para añadir gastos o consumos.
+Los totales por categoría, los avisos de límite y los botones para añadir gastos o consumos.
 
 <p align="center">
   <img src="docs/capturas/inicio.png" width="425" alt="Inicio de MARGEN en móvil con los márgenes de Alimentación, Café y Ocio">

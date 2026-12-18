@@ -3,6 +3,7 @@ import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
 
 import { Entry } from '../../../core/models/entry.model';
 import { getEntryDay } from '../../../core/utils/entry-history';
+import { getCalendarPeriodKey } from '../../../core/utils/period';
 import { ConfirmationBadge } from '../confirmation-badge/confirmation-badge';
 import { EntryAmountPipe } from '../entry-amount.pipe';
 
@@ -32,16 +33,19 @@ export class EntryConfirmation {
   private getMessage(saved: Entry): string {
     if (this.action() === 'corrected') return 'Registro corregido';
     if (this.action() === 'undone') return 'Registro deshecho';
-    const today = this.today();
-    if (today) {
-      const day = getEntryDay(saved);
-      if (day !== today) return `Guardado el ${formatDate(day, 'mediumDate', this.locale)}`;
-    }
-
     const amount =
       saved.type === 'monetary'
         ? this.entryAmount.transform(saved.amountMinorUnits, saved.type, saved.currency)
         : formatNumber(saved.amount, this.locale, '1.0-10');
+    const today = this.today();
+    const day = getEntryDay(saved);
+    if (today && day !== today) {
+      const date = formatDate(day, 'mediumDate', this.locale);
+      if (saved.type !== 'monetary') return `Guardado el ${date}`;
+      const outside =
+        getCalendarPeriodKey(day, saved.period) !== getCalendarPeriodKey(today, saved.period);
+      return `+${amount} el ${date}${outside ? ' · Fuera del periodo actual' : ''}`;
+    }
     return `+${amount} guardado`;
   }
 }

@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia es `2a09684` en `master` y `origin/master`. Los hashes del manifiesto de GitHub Pages coincidieron con la compilación anterior a la optimización. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia es `186f05f` en `master` y `origin/master`. Los hashes del manifiesto de GitHub Pages coincidieron con la compilación anterior a la optimización. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Optimización de Inicio solo en local · 18 de diciembre
+## Totales por periodo y Hoy opcional · Solo en local
 
-Inicio lee los registros del periodo en bloque. La mejora se aprecia sobre todo con cientos de registros activos en las [mediciones de Chrome](RELEASE_READINESS.md). El propietario informa de buena fluidez sin ahorro de batería. Falta comparar la revisión en el iPhone con ambos modos. Quedan para pasos separados el gasto monetario que no se refleja en Inicio y el zoom móvil.
+Las tarjetas de gastos y consumos muestran el total del periodo aunque la categoría no tenga límite. En las semanales y mensuales se puede añadir Hoy al crear o editar. Viene desactivado también para las existentes. Las diarias solo muestran Hoy. La preferencia se incluye en copias y se aceptan versiones anteriores. La confirmación indica si el gasto queda fuera del periodo. La edición de categorías separa y alinea sus acciones. Las barras compactas evitan repetir la palabra límite. Falta validar en iPhone. El zoom móvil queda para el siguiente paso.
+
+## Optimización de Inicio en la referencia · 18 de diciembre
+
+Inicio lee los registros del periodo en bloque. La mejora se aprecia sobre todo con cientos de registros activos en las [mediciones de Chrome](RELEASE_READINESS.md). El propietario informa de buena fluidez sin ahorro de batería. Falta comparar la revisión en el iPhone con ambos modos.
 
 ## Ajustes de copias en la referencia · 17 de diciembre
 

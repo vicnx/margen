@@ -108,7 +108,7 @@ export class Categories implements OnInit {
         );
       }
 
-      const common = { name, period, icon };
+      const common = { name, period, icon, showToday: period !== 'daily' && this.draft.showToday };
       const definition: CategoryDefinition =
         type === 'monetary'
           ? { ...common, type, currency, limitMinorUnits: toMinorUnits(limit, 'limit') }
@@ -150,6 +150,7 @@ export class Categories implements OnInit {
       type: category.type,
       name: category.name,
       period: category.period,
+      showToday: category.showToday ?? false,
       limit: category.type === 'monetary' ? category.limitMinorUnits / 100 : category.limit,
       currency: category.type === 'monetary' ? category.currency : 'EUR',
       unit: category.type === 'quantity' ? category.unit : '',
@@ -212,6 +213,7 @@ export class Categories implements OnInit {
       unit: '',
       type: 'monetary',
       period: 'monthly',
+      showToday: false,
       icon: this.iconOptions[0],
     };
   }

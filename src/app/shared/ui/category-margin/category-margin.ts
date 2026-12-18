@@ -43,7 +43,9 @@ export class CategoryMargin {
   });
   protected readonly statusLabel = computed(() => {
     const { status, remaining } = this.metrics();
-    return status === 'exceeded' && remaining === 0 ? 'Límite alcanzado' : STATUS_LABELS[status];
+    if (status !== 'exceeded') return STATUS_LABELS[status];
+    if (this.compact()) return remaining === 0 ? 'Alcanzado' : 'Excedido';
+    return remaining === 0 ? 'Límite alcanzado' : STATUS_LABELS[status];
   });
   protected readonly percentageLabel = computed(() => {
     const { percentage, remaining, status } = this.metrics();

@@ -2,6 +2,26 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Acciones y avisos de categorías
+
+- **Problema y cambios.** En categories.html, Guardar cambios y Cancelar estaban pegados y desalineados. Ahora comparten una fila flexible con separación y el signo + queda para crear. En category-margin.ts se evita repetir límite en las etiquetas compactas de Inicio y detalle, incluso al alcanzar el 100 %. Se actualizaron producto, estado y preparación.
+- **Verificación.** Pasaron 99 pruebas y el build de Pages con aviso de tamaño. [Chrome en tres anchos y avisos de límite](RELEASE_READINESS.md).
+- **Estado.** Local. Pendiente comprobar en Safari.
+
+## 2026-12-18 · Total del periodo y Hoy opcional por categoría
+
+- **Decisión.** Inicio prioriza el acumulado del periodo. En categorías semanales o mensuales de ambos tipos se puede añadir el total diario al crear o editar. Se eligió desactivarlo por defecto, incluidas las categorías existentes. Las diarias lo muestran una sola vez. Se cambió el encabezado de Hoy a Inicio.
+- **Archivos.** Modelo category-data, formulario categories, dashboard, componente DashboardTotal, lector backup y pruebas de Inicio y copias. Actualizados README, producto, arquitectura, estado y preparación. Sin migración.
+- **Resultados.** Las copias anteriores carecían del campo opcional. Se admiten y se rechazan valores que no sean booleanos. Pasaron 99 pruebas, la compilación para Pages con aviso de tamaño y la [revisión en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local. Pendientes iPhone y Drive real.
+
+## 2026-12-18 · Gastos de otros días visibles en Inicio
+
+- **Problema.** En categorías sin límite los gastos de días anteriores aparecían en Historial, pero la tarjeta solo mostraba el total de hoy. Se reprodujo el comportamiento con decimales.
+- **Decisión y archivos.** En `dashboard.html` se etiqueta Hoy y se muestra el acumulado monetario semanal o mensual ya calculado. En `entry-confirmation.ts` se indican importe, fecha y, cuando corresponde, que queda fuera del periodo. Sin cambios de persistencia. Se añadieron pruebas en `dashboard.spec.ts` y se actualizaron producto, arquitectura, estado y preparación.
+- **Verificación.** Tras ajustar la carga diferida y la espera de los datos en las nuevas pruebas, pasaron 97 pruebas y la compilación para Pages con aviso de tamaño. [Comprobaciones en Chrome](RELEASE_READINESS.md).
+- **Estado.** Solo local. Pendiente confirmar en el iPhone y tratar el zoom por separado.
+
 ## 2026-12-18 · Lectura en bloque de los registros de Inicio
 
 - **Objetivo y decisión.** Reducir la espera al volver a Inicio. El propietario indica que funciona bien sin ahorro de batería. Se mantiene la interfaz y se aplazan la investigación del gasto y el zoom.

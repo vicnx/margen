@@ -119,20 +119,41 @@
             }
           </div>
         }
+        @if (draft.period !== 'daily') {
+          <label class="flex cursor-pointer items-start gap-3 py-1 text-sm sm:col-span-2">
+            <input
+              type="checkbox"
+              name="showToday"
+              [(ngModel)]="draft.showToday"
+              class="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
+            />
+            <span>
+              <span class="font-medium">Mostrar «Hoy» en Inicio</span>
+              <span class="mt-1 block text-[var(--text-secondary)]">
+                Añade el total de hoy debajo del acumulado
+                {{ draft.period === 'weekly' ? 'semanal' : 'mensual' }}.
+              </span>
+            </span>
+          </label>
+        }
       </fieldset>
 
       @if (formError()) {
         <p class="field-error" role="alert">{{ formError() }}</p>
       }
-      <app-button type="submit" variant="primary" [disabled]="busy()">
-        <svg lucidePlus [size]="16"></svg
-        ><span>{{
-          saving() ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear categoría'
-        }}</span>
-      </app-button>
-      @if (editingId) {
-        <app-button [disabled]="busy()" (click)="cancelEdit()">Cancelar</app-button>
-      }
+      <div class="flex flex-wrap items-center gap-3">
+        <app-button type="submit" variant="primary" [disabled]="busy()">
+          @if (!editingId) {
+            <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+          }
+          <span>{{
+            saving() ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear categoría'
+          }}</span>
+        </app-button>
+        @if (editingId) {
+          <app-button [disabled]="busy()" (click)="cancelEdit()">Cancelar</app-button>
+        }
+      </div>
     </form>
   </app-card>
 
