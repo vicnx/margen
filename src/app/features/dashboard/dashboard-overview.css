@@ -17,20 +17,9 @@
   --button-width: 100%;
 }
 
-.icon {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  border-radius: 0.65rem;
-  background: var(--bg-muted);
-  font-size: 1.125rem;
-}
-
 @container (width < 21rem) {
   .category-overview {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .actions {

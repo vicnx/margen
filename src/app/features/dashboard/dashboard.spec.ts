@@ -98,6 +98,13 @@ describe('Dashboard totals and confirmations', () => {
     expect(actions).toEqual(['/categories?first=monetary', '/categories?first=quantity']);
   });
 
+  it('keeps the return destination on a category link from Home', async () => {
+    const { view } = await render([category], []);
+    const link = view.querySelector('app-category-link a');
+    expect(link?.getAttribute('href')).toBe('/categories/food?from=dashboard');
+    expect(link?.textContent).toContain(category.name);
+  });
+
   it('offers one undo action for the latest quick entry only', async () => {
     const water = {
       ...category,

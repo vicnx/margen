@@ -3,7 +3,7 @@
     <div actions>
       @if (!editor() && !loading() && !listError()) {
         <app-button id="category-new" variant="primary" [disabled]="busy()" (click)="openEditor()">
-          <svg lucidePlus [size]="17" aria-hidden="true"></svg>Nueva categoría
+          <svg lucidePlus [size]="18" aria-hidden="true"></svg>Nueva categoría
         </app-button>
       }
     </div>
@@ -26,7 +26,7 @@
           tabindex="-1"
           class="text-lg font-semibold text-[var(--text-primary)]"
         >
-          Tus categorías ({{ categories().length }})
+          Tus categorías&nbsp;({{ categories().length }})
         </h2>
         <app-confirmation-badge [notice]="notice()" [floating]="true" />
       </div>
@@ -44,89 +44,74 @@
           @for (category of categories(); track category.id) {
             @let confirmArchive = archiveTargetId() === category.id;
             <app-card padding="sm" class="relative" [interactive]="true">
-              <div class="flex items-start gap-3">
-                <span
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-xl"
-                  aria-hidden="true"
-                  >{{ category.icon ?? '🍽️' }}</span
-                >
-                <div class="min-w-0 flex-1">
-                  <h3 class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
-                    <a
-                      [id]="'category-link-' + category.id"
-                      [routerLink]="['/categories', category.id]"
-                      class="stretched-card-link"
-                    >
-                      {{ category.name }}
-                    </a>
-                  </h3>
-                  @let limit =
-                    category.type === 'monetary' ? category.limitMinorUnits : category.limit;
-                  @let unit = category.type === 'monetary' ? category.currency : category.unit;
-                  <p class="mt-1 break-words text-sm text-[var(--text-secondary)]">
-                    @if (limit > 0) {
-                      Límite de {{ limit | entryAmount: category.type : unit }}
-                    } @else {
-                      Sin límite
-                    }
-                    · {{ periodLabels[category.period] }}
-                  </p>
-                  <div class="relative z-10 mt-3 flex w-fit flex-wrap gap-2">
-                    <app-button
-                      [id]="'category-edit-' + category.id"
-                      size="sm"
-                      [disabled]="busy()"
-                      (click)="openEditor(category)"
-                    >
-                      <svg lucidePencil [size]="14"></svg><span>Editar</span>
-                    </app-button>
-                    <app-button
-                      [id]="'archive-trigger-' + category.id"
-                      size="sm"
-                      variant="ghost"
-                      [disabled]="busy()"
-                      [ariaExpanded]="confirmArchive"
-                      [ariaControls]="'archive-panel-' + category.id"
-                      (click)="toggleArchive(category)"
-                    >
-                      <svg lucideArchive [size]="14"></svg><span>Archivar</span>
-                    </app-button>
-                  </div>
-                  <div
-                    [id]="'archive-panel-' + category.id"
-                    [hidden]="!confirmArchive"
-                    class="relative z-10"
+              <h3><app-category-link [category]="category" /></h3>
+              <div class="category-body">
+                @let limit =
+                  category.type === 'monetary' ? category.limitMinorUnits : category.limit;
+                @let unit = category.type === 'monetary' ? category.currency : category.unit;
+                <p class="mt-1 break-words text-sm text-[var(--text-secondary)]">
+                  @if (limit > 0) {
+                    Límite de {{ limit | entryAmount: category.type : unit }}
+                  } @else {
+                    Sin límite
+                  }
+                  · {{ periodLabels[category.period] }}
+                </p>
+                <div class="relative z-10 mt-2 flex w-fit max-w-full flex-wrap gap-2">
+                  <app-button
+                    [id]="'category-edit-' + category.id"
+                    size="sm"
+                    [disabled]="busy()"
+                    (click)="openEditor(category)"
                   >
-                    @if (confirmArchive) {
-                      <div class="mt-3 space-y-2 border-t pt-3">
-                        <p class="text-sm text-[var(--text-primary)]">
-                          ¿Archivar «{{ category.name }}»?
-                        </p>
-                        <p class="text-sm text-[var(--text-secondary)]">
-                          Sus registros seguirán en el historial.
-                        </p>
-                        @if (archiveError()) {
-                          <p class="field-error" role="alert">{{ archiveError() }}</p>
-                        }
-                        <div class="flex flex-wrap gap-2">
-                          <app-button
-                            size="sm"
-                            [disabled]="busy()"
-                            (click)="archiveCategory(category)"
-                          >
-                            {{ archiving() ? 'Archivando…' : 'Confirmar archivado' }}
-                          </app-button>
-                          <app-button
-                            size="sm"
-                            variant="ghost"
-                            [disabled]="busy()"
-                            (click)="toggleArchive(category)"
-                            >Cancelar</app-button
-                          >
-                        </div>
+                    <svg lucidePencil [size]="16" aria-hidden="true"></svg><span>Editar</span>
+                  </app-button>
+                  <app-button
+                    [id]="'archive-trigger-' + category.id"
+                    size="sm"
+                    variant="ghost"
+                    [disabled]="busy()"
+                    [ariaExpanded]="confirmArchive"
+                    [ariaControls]="'archive-panel-' + category.id"
+                    (click)="toggleArchive(category)"
+                  >
+                    <svg lucideArchive [size]="16" aria-hidden="true"></svg><span>Archivar</span>
+                  </app-button>
+                </div>
+                <div
+                  [id]="'archive-panel-' + category.id"
+                  [hidden]="!confirmArchive"
+                  class="relative z-10"
+                >
+                  @if (confirmArchive) {
+                    <div class="mt-3 space-y-2 border-t pt-3">
+                      <p class="text-sm text-[var(--text-primary)]">
+                        ¿Archivar «{{ category.name }}»?
+                      </p>
+                      <p class="text-sm text-[var(--text-secondary)]">
+                        Sus registros seguirán en el historial.
+                      </p>
+                      @if (archiveError()) {
+                        <p class="field-error" role="alert">{{ archiveError() }}</p>
+                      }
+                      <div class="flex flex-wrap gap-2">
+                        <app-button
+                          size="sm"
+                          [disabled]="busy()"
+                          (click)="archiveCategory(category)"
+                        >
+                          {{ archiving() ? 'Archivando…' : 'Confirmar archivado' }}
+                        </app-button>
+                        <app-button
+                          size="sm"
+                          variant="ghost"
+                          [disabled]="busy()"
+                          (click)="toggleArchive(category)"
+                          >Cancelar</app-button
+                        >
                       </div>
-                    }
-                  </div>
+                    </div>
+                  }
                 </div>
               </div>
             </app-card>

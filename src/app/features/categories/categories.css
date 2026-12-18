@@ -2,9 +2,8 @@
   display: block;
 }
 
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: 0.75rem;
-  align-items: start;
+@container (width >= 17rem) {
+  .category-body {
+    padding-inline-start: 2.5rem;
+  }
 }

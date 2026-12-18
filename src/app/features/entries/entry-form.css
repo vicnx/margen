@@ -18,7 +18,8 @@
 
 .date-row button {
   min-height: 44px;
-  flex: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
   cursor: pointer;
   padding-inline: 0.625rem;
   border: 1px solid var(--border-subtle);

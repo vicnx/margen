@@ -10,6 +10,7 @@
 }
 
 main {
+  overflow-wrap: anywhere;
   --notice-bottom: calc(5rem + env(safe-area-inset-bottom));
   padding-bottom: var(--notice-bottom);
 }

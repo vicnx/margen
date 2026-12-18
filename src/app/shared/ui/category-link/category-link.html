@@ -1,0 +1,18 @@
+@let item = category();
+<a
+  [id]="'category-link-' + item.id"
+  [routerLink]="['/categories', item.id]"
+  [queryParams]="fromDashboard() ? { from: 'dashboard' } : null"
+  class="stretched-card-link flex items-center gap-2 font-semibold"
+>
+  @if (item.icon) {
+    <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+  }
+  <span class="min-w-0">{{ item.name }}</span>
+  <svg
+    lucideChevronRight
+    [size]="16"
+    class="shrink-0 text-[var(--text-secondary)]"
+    aria-hidden="true"
+  ></svg>
+</a>

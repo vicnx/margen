@@ -2,8 +2,10 @@
   display: block;
 }
 
-.card-interactive {
-  transition: border-color 150ms;
+@media (prefers-reduced-motion: no-preference) {
+  .card-interactive {
+    transition: border-color 150ms;
+  }
 }
 
 @media (hover: hover) {

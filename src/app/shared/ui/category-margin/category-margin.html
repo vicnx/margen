@@ -47,12 +47,16 @@
       </div>
       <button
         type="button"
-        class="mascot-button relative z-10 grid size-12 shrink-0 cursor-pointer place-items-center rounded-full"
+        class="mascot-button relative z-10 grid size-[min(3rem,52px)] shrink-0 cursor-pointer place-items-center rounded-full"
         [attr.aria-label]="'Resumen de ' + category.name + ' con ' + mascotName()"
         [attr.aria-expanded]="summaryOpen()"
         (click)="toggleSummary()"
       >
-        <app-mascot-avatar [mascot]="mascot()" [expression]="expression()" class="size-11" />
+        <app-mascot-avatar
+          [mascot]="mascot()"
+          [expression]="expression()"
+          class="size-[min(2.75rem,48px)]"
+        />
       </button>
     </div>
     <div role="status" aria-atomic="true" class="empty:hidden">

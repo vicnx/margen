@@ -39,8 +39,8 @@
           <ul class="divide-y">
             @for (entry of group.entries; track entry.id) {
               <li class="py-3 first:pt-0 last:pb-0">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0 flex-[1_1_10rem]">
                     <h3 class="break-words font-semibold text-[var(--text-primary)]">
                       {{ entry.categoryNameSnapshot }}
                     </h3>

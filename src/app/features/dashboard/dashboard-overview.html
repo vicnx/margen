@@ -1,23 +1,7 @@
 @let item = category();
 <div class="category-overview">
   <div class="min-w-0">
-    <h2 class="flex items-center gap-2 font-semibold">
-      @if (item.icon) {
-        <span class="icon" aria-hidden="true">{{ item.icon }}</span>
-      }
-      <a
-        [routerLink]="['/categories', item.id]"
-        [queryParams]="{ from: 'dashboard' }"
-        class="stretched-card-link min-w-0 break-words"
-        >{{ item.name }}</a
-      >
-      <svg
-        lucideChevronRight
-        [size]="16"
-        class="shrink-0 text-[var(--text-secondary)]"
-        aria-hidden="true"
-      ></svg>
-    </h2>
+    <h2><app-category-link [category]="item" [fromDashboard]="true" /></h2>
     <app-dashboard-total
       class="mt-1 text-xl tracking-tight"
       [period]="item.period"

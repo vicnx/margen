@@ -27,8 +27,8 @@
           (ngModelChange)="clearFieldError('unit'); clearFieldError('limit')"
           class="field-input"
         >
-          <option value="monetary">Gasto monetario (€)</option>
-          <option value="quantity">Consumo cuantificable</option>
+          <option value="monetary">Gasto (€)</option>
+          <option value="quantity">Consumo</option>
         </select>
       </label>
       <div class="field-label">
@@ -43,7 +43,7 @@
           [maxlength]="nameMax"
           required
           class="field-input"
-          [placeholder]="draft.type === 'monetary' ? 'Ej. Alimentación' : 'Ej. Cafés'"
+          [placeholder]="draft.type === 'monetary' ? 'Ej. Ocio' : 'Ej. Cafés'"
         />
         @if (nameError) {
           <p id="category-name-error" role="alert" class="field-error">{{ nameError }}</p>
@@ -102,7 +102,7 @@
             [maxlength]="unitMax"
             required
             class="field-input"
-            placeholder="Ej. cafés, km, horas"
+            placeholder="Ej. km"
           />
           @if (unitError) {
             <p id="category-unit-error" role="alert" class="field-error">{{ unitError }}</p>
@@ -133,12 +133,12 @@
     @if (formError()) {
       <p class="field-error" role="alert">{{ formError() }}</p>
     }
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="form-actions">
       <app-button type="submit" variant="primary" [disabled]="saving()">
         @if (!editingId) {
           <svg lucidePlus [size]="16" aria-hidden="true"></svg>
         }
-        <span class="whitespace-normal">{{ saving() ? 'Guardando…' : submitLabel() }}</span>
+        <span>{{ saving() ? 'Guardando…' : submitLabel() }}</span>
       </app-button>
       @if (canCancel()) {
         <app-button [disabled]="saving()" (click)="cancelled.emit()">Cancelar</app-button>

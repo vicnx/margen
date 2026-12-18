@@ -1,8 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `97790f6`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `0f2b826`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Ajustes y Google Drive · Solo en local
+## Revisión visual transversal · Solo en local
+
+Inicio y Categorías comparten el enlace al detalle. Se adaptaron textos, márgenes y acciones al ampliar la fuente. [Comprobaciones en Chrome](RELEASE_READINESS.md). Pendientes la revisión del propietario y Safari real. El siguiente punto acordado es revisar el campo Fecha de Me deben.
+
+## Ajustes y Google Drive · En la referencia
 
 Drive permanece arriba con acceso directo y copias manuales. Apariencia resume los valores actuales. La revisión de una copia detalla los datos afectados. Se probó la interfaz con respuestas simuladas de Drive. Faltan Google Drive real, Safari y revisión del propietario. [Pruebas](RELEASE_READINESS.md).
 

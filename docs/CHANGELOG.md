@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Coherencia visual en móvil
+
+- **Objetivo.** Revisar ocho vistas y resolver diferencias entre enlaces, botones, formularios y totales. Con texto ampliado había desbordamientos en varias tarjetas y acciones.
+- **Cambios.** CategoryLink compartido por DashboardOverview y Categories. AppShell, Button, Card, PageHeader, CategoryMargin, ProgressBar y styles.css adaptan márgenes, texto y movimiento. Ajustados el detalle, los totales, Historial, los formularios de categoría y registro y los enlaces de Ajustes. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Nueva prueba de navegación desde Inicio. Pasaron 109 pruebas, Prettier y compilación con aviso de tamaño. [Resultados](RELEASE_READINESS.md). Comparativa local con datos ficticios en .chatgpt/capturas/revision-visual.html.
+- **Estado.** Local sobre 0f2b826. Pendiente Safari real. La revisión específica de Me deben y las demás propuestas posteriores se mantienen separadas.
+
 ## 2026-12-18 · Ajustes y Google Drive en móvil
 
 - **Objetivo.** Reducir desplazamientos, separar las acciones de cuenta y destacar los efectos de la restauración.

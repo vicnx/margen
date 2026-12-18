@@ -1,15 +1,14 @@
 import { Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { LucideChevronRight } from '@lucide/angular';
 
 import { Category, QuantityCategory } from '../../core/models/category-data.model';
 import { EntryTotal } from '../../core/models/entry.model';
 import { Button } from '../../shared/ui/button/button';
+import { CategoryLink } from '../../shared/ui/category-link/category-link';
 import { DashboardTotal } from './dashboard-total';
 
 @Component({
   selector: 'app-dashboard-overview',
-  imports: [RouterLink, LucideChevronRight, Button, DashboardTotal],
+  imports: [CategoryLink, Button, DashboardTotal],
   templateUrl: './dashboard-overview.html',
   styleUrl: './dashboard-overview.css',
 })

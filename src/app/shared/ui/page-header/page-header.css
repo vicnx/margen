@@ -1,3 +1,11 @@
 :host {
   display: block;
 }
+
+/* Conserva la jerarquía sin dejar una letra sola al ampliar el texto. */
+@container (width < 14rem) {
+  h1 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+}

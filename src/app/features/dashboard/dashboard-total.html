@@ -1,7 +1,7 @@
 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
   <span class="text-sm font-medium text-[var(--text-secondary)]">{{ labels[period()] }}</span>
   @for (total of totals(); track total.type + ':' + total.unit) {
-    <span class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
+    <span class="min-w-0 break-words font-semibold tabular-nums text-[var(--text-primary)]">
       {{ total.amount | entryAmount: total.type : total.unit }}
     </span>
   }

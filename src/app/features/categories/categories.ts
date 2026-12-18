@@ -18,6 +18,7 @@ import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { CategoryLink } from '../../shared/ui/category-link/category-link';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
@@ -32,6 +33,7 @@ import { CategoryForm } from './category-form';
     RouterLink,
     PageHeader,
     Card,
+    CategoryLink,
     EmptyState,
     LoadError,
     Button,

@@ -96,13 +96,8 @@
   @if (error()) {
     <p role="alert" class="field-error">{{ error() }}</p>
   }
-  <div class="flex flex-wrap gap-2">
-    <app-button
-      class="grow [--button-width:100%]"
-      type="submit"
-      variant="primary"
-      [disabled]="saving()"
-    >
+  <div class="form-actions">
+    <app-button type="submit" variant="primary" [disabled]="saving()">
       {{ saving() ? 'Guardando…' : 'Guardar' }}
     </app-button>
     <app-button [disabled]="saving()" (click)="cancelled.emit()">Cancelar</app-button>
