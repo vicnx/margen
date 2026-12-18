@@ -1,5 +1,9 @@
 # M-004 — Preparación para el uso real
 
+**18 de diciembre de 2026 · Inicio móvil, solo en local.** Pasaron 100 pruebas en 18 archivos y el build de Pages con 527,75 kB iniciales, 27,75 kB sobre el presupuesto y 7,40 kB más que la referencia. Chrome con datos ficticios a 390 × 844 px mostró tres tarjetas completas frente a dos de la versión publicada. Se revisó la primera visita, los cuatro temas, anchos entre 320 y 1440 px, texto ampliado y cadenas largas. Se corrigieron columnas estrechas en tableta y etiquetas de navegación superpuestas al 200 %. Con emulación táctil se probaron +1, Deshacer, mascota, filtros con y sin avisos, acceso al detalle y apertura de formulario. También se comprobó guardado, cancelación, actualización de cantidades y acceso a Me deben. [Revisión de diseño](INICIO_MOVIL.md).
+
+**18 de diciembre de 2026 · Verificación de producción de 424c951.** [Compilación y despliegue correctos](https://github.com/vicnx/margen/actions/runs/50251167096). En un perfil temporal de Chrome, la web publicada activó ngsw-worker.js y recargó Inicio con la pestaña en modo sin conexión simulado. En Categorías a 390 px, escala 1 tras pellizco, doble toque y foco, desplazamiento de 313 px. Se creó una categoría mensual sin límite con Hoy activo y se registraron 12,50 € de hoy y 7,50 € de ayer. Después de navegar a Historial, volver y recargar, Inicio mantuvo 20,00 € mensuales y 12,50 € diarios. La simulación se aplicó a la pestaña. Quedan la prueba en modo avión desde el icono del iPhone, el teclado de Safari y la recuperación real con Drive.
+
 **18 de diciembre de 2026 · Escala táctil, solo en local.** Pasaron 99 pruebas en 18 archivos, Prettier para styles.css y la compilación de Pages con aviso de tamaño (520,35 kB iniciales sobre 500 kB). En Categorías a 390 px, Chrome con emulación táctil pasó de escala 1 a 5 con pellizco antes del cambio. Después mantuvo 1 con pellizco, doble toque y foco. Se desplazó 313 px con un dedo. Sin desbordamiento de documento a 320, 390 y 844 px, con campos de 16 px. A 1280 px con ratón se mantuvieron touch-action auto y campos de 14 px. Chrome no reproduce el teclado ni los gestos nativos de iOS.
 
 **18 de diciembre de 2026 · Detalles de categorías, solo en local.** Pasaron 99 pruebas y la compilación para Pages con 520,20 kB iniciales (aviso de 20,20 kB). Chrome confirmó 12 px entre acciones de edición a 390 y 1280 px, salto a dos filas con 12 px a 320 px y ausencia de desbordamiento. Se probó cancelar y volver a crear. En el detalle se comprobaron los textos compactos y completos al 100 % y 200 %. Pendiente Safari real.
@@ -75,6 +79,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] **Inicio móvil.** Desde el icono comprobar el filtro, la lectura del margen con VoiceOver y el registro en la última tarjeta con el teclado abierto. Verificar que la barra no tapa Guardar o Cancelar y que es posible volver a Todas.
 
 - [ ] **Zoom táctil.** En Safari y desde el icono, probar pellizco, doble toque y desplazamiento en Inicio y Categorías. En vertical y horizontal abrir el teclado en importe, nombre y nota. Comprobar la escala y el acceso a Guardar.
 

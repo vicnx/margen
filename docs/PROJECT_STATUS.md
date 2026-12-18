@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia es `fd1df18` en `master` y `origin/master`. Los hashes del manifiesto de GitHub Pages coincidieron con la compilación anterior a la optimización. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia publicada es `424c951` en `master` y `origin/master`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Zoom táctil · Solo en local
+## Inicio móvil · Revisión local
 
-La aplicación limita el zoom por gesto en dispositivos con puntero principal grueso y sin hover. Campos de 16 px como mínimo para reducir la ampliación al enfocarlos. Comprobado en Chrome emulado. Falta validar en iPhone desde el icono y Safari según el [checklist](RELEASE_READINESS.md#checklist-de-safari-en-iphone).
+El propietario autorizó revisar y aplicar mejoras de diseño a Inicio. La nueva cabecera integra la fecha y Me deben, las tarjetas muestran el margen y se puede filtrar por Avisos. Solo en local. En producción Me deben permanece tras la lista. [Decisiones y propuestas pendientes](INICIO_MOVIL.md). Pasaron 100 pruebas, la compilación para Pages y las [comprobaciones en Chrome](RELEASE_READINESS.md). Quedan el teclado, VoiceOver y la validación desde el icono del iPhone.
+
+## Zoom táctil · Publicado en GitHub Pages
+
+La aplicación limita el zoom por gesto en dispositivos con puntero principal grueso y sin hover. Campos de 16 px como mínimo para reducir la ampliación al enfocarlos. Comprobado en Chrome con emulación táctil sobre la web publicada. Falta validar en iPhone desde el icono y Safari según el [checklist](RELEASE_READINESS.md#checklist-de-safari-en-iphone).
 
 ## Totales por periodo y Hoy opcional · En la referencia
 
@@ -39,7 +43,7 @@ El propietario quiere abrir Drive a usuarios externos sin lista de pruebas. Las 
 | Google Drive | Copias manuales, versiones, verificación y restauración en Ajustes. Se retiraron los controles de archivos. Pasaron 88 pruebas en 16 archivos, TypeScript, compilación Pages y prueba móvil en Chrome con Google simulado. | ID público del cliente web integrado. Falta comprobar la autorización y la recuperación con datos ficticios en Drive. |
 | PWA y uso sin conexión | **M-001 validada en Chrome de escritorio** con dos compilaciones locales bajo `/margen/`. El manifiesto pasó la comprobación de instalabilidad de Chrome. Tras la precarga, se recargó sin acceso al servidor y se navegaron todas las pantallas. Se creó una categoría y un consumo y se cambió el tema offline. La segunda compilación se instaló y adoptó mediante recarga y conservó las tres tablas de IndexedDB. | [Instalación y ciclo offline en Safari de iPhone](RELEASE_READINESS.md#checklist-de-safari-en-iphone) con una compilación de producción HTTPS. La comprobación de escritorio fue local. |
 | Mascotas y copias | Chrome comprobó el selector, temas y acentos, y el movimiento reducido. M-003 resuelto en la copia local. Las copias restauran mascota y acento por separado y las anteriores conservan la selección local. | Confirmar la experiencia instalada en Safari. No se dispone de la especificación de M-002 para certificar su alcance original. |
-| M-005 · Me deben | Implementada y probada localmente. La tarjeta queda debajo de las categorías de Inicio. Las deudas se agrupan por persona con totales y desglose de cada anotación. Pendientes y cobradas se muestran por separado. La migración conserva los datos y las copias v1 conservan las deudas locales. Las v2 incluyen ambas listas. | Comprobar la app instalada en Safari. La comprobación de Chrome fue local. |
+| M-005 · Me deben | Implementada y probada localmente. En la revisión móvil local se abre desde la cabecera. Las deudas se agrupan por persona con totales y desglose de cada anotación. Pendientes y cobradas se muestran por separado. La migración conserva los datos y las copias v1 conservan las deudas locales. Las v2 incluyen ambas listas. | Comprobar la app instalada en Safari. La comprobación de Chrome fue local. |
 | Transferencia de contexto | Los tres adjuntos y las capturas de auditoría se guardan en la carpeta ignorada `.chatgpt/`. Los adjuntos se generan a partir de la documentación del proyecto. | En futuras tareas se actualizan las fuentes y se vuelven a generar los adjuntos. |
 
 La revisión previa al commit no detectó credenciales en los cambios. Se excluyeron los adjuntos privados, archivos de entorno y copias personales. La configuración de VS Code coincide con la referencia. El propietario autorizó publicar la aplicación completa mediante push a `master`. La versión incluye el ID público del cliente web y retira los archivos. Antes de confiar en Drive, comprueba el acceso en Google y la recuperación entre perfiles.

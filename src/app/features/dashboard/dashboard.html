@@ -1,7 +1,11 @@
-<div class="space-y-5">
-  <app-page-header
-    title="Inicio"
-    [subtitle]="(displayedDay() | date: 'EEEE, d \'de\' MMMM \'de\' y') ?? ''"
+<div class="space-y-4">
+  @let busy = addingToId() !== null || quickEntryPending();
+  <app-dashboard-header
+    [day]="displayedDay()"
+    [total]="items().length"
+    [alerts]="alerts().length"
+    [disabled]="busy"
+    [(alertsOnly)]="alertsOnly"
   />
 
   @if (error()) {
@@ -15,44 +19,55 @@
 
   @if (hasData() && items().length === 0) {
     <app-card>
-      <p class="text-sm text-[var(--text-secondary)]">
-        Crea tu primera categoría para apuntar gastos o consumos.
-      </p>
-      <a
-        routerLink="/categories"
-        class="mt-4 inline-flex py-2 text-sm font-medium text-[var(--accent)] hover:underline"
-      >
-        Crear categoría
-      </a>
+      <div class="flex flex-col items-center py-5 text-center">
+        <app-mascot-avatar [mascot]="mascot()" class="mb-4 size-20" />
+        <h2 class="text-xl font-semibold">¿Qué quieres controlar?</h2>
+        <p class="mt-2 max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
+          Empieza con un gasto o un consumo, como la compra del mes o los cafés de hoy. Puedes
+          añadir un límite cuando quieras.
+        </p>
+        <a
+          routerLink="/categories"
+          class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent-solid)] px-5 text-sm font-semibold text-[var(--accent-contrast)]"
+        >
+          <svg lucidePlus [size]="18" aria-hidden="true"></svg>
+          Crear categoría
+        </a>
+      </div>
     </app-card>
   } @else if (hasData()) {
     @let feedback = entryFeedback();
     @let saveError = quickEntryError();
-    <section
-      aria-label="Totales por categoría"
-      class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3"
-    >
-      @for (item of items(); track item.category.id) {
+    @if (alertsOnly()) {
+      <p role="status" class="text-sm text-[var(--text-secondary)]">
+        {{
+          alerts().length
+            ? 'Categorías que han usado el 80 % o más de su límite.'
+            : 'Sin avisos. Ninguna categoría ha alcanzado el 80 % de su límite.'
+        }}
+      </p>
+    }
+    <section aria-label="Totales por categoría" class="categories">
+      @for (item of visibleItems(); track item.category.id) {
         @let category = item.category;
         @let notice = feedback && feedback.entry.categoryId === category.id ? feedback : null;
-        <app-card class="relative" [interactive]="true">
-          <div class="flex items-start gap-2">
-            @if (category.icon) {
-              <span class="text-xl" aria-hidden="true">{{ category.icon }}</span>
-            }
-            <h2 class="min-w-0 break-words font-semibold text-[var(--text-primary)]">
-              <a
-                [routerLink]="['/categories', category.id]"
-                [queryParams]="{ from: 'dashboard' }"
-                class="stretched-card-link"
-                >{{ category.name }}</a
-              >
-            </h2>
-          </div>
-          <div
-            class="mt-3 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold text-[var(--text-primary)]"
-          >
-            <app-dashboard-total [period]="category.period" [totals]="item.totals" />
+        <app-card class="relative" padding="sm" [interactive]="true">
+          <app-dashboard-overview
+            [category]="category"
+            [totals]="item.totals"
+            [extraToday]="item.extraToday"
+            [editing]="addingToId() === category.id"
+            [busy]="busy"
+            [quickPending]="quickEntryPending()"
+            (addOne)="addOne($event)"
+            (startEntry)="startEntry(category)"
+          />
+          <app-category-margin
+            [progress]="item.progress"
+            [compact]="true"
+            [dashboardMetrics]="item.metrics"
+          />
+          <div class="flex flex-wrap items-center gap-x-2">
             <app-entry-confirmation
               [entry]="notice?.entry ?? null"
               [today]="today()"
@@ -72,11 +87,11 @@
               >
             }
           </div>
-          @if (item.extraToday.length) {
-            <app-dashboard-total class="text-sm" period="daily" [totals]="item.extraToday" />
+          @if (saveError && saveError.categoryId === category.id) {
+            <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">
+              {{ saveError.message }}
+            </p>
           }
-          <app-category-margin [progress]="item.progress" [compact]="true" />
-
           @if (addingToId() === category.id) {
             <div class="relative z-10 mt-4 border-t pt-4">
               @defer (on immediate) {
@@ -96,53 +111,9 @@
                 <app-button class="mt-2" (click)="addingToId.set(null)">Cancelar</app-button>
               }
             </div>
-          } @else {
-            @let busy = addingToId() !== null || quickEntryPending();
-            <div class="relative z-10 mt-4 flex w-fit flex-wrap gap-2">
-              @if (category.type === 'quantity') {
-                <app-button
-                  [id]="'quick-add-' + category.id"
-                  variant="primary"
-                  [disabled]="busy"
-                  [focusableWhenDisabled]="quickEntryPending()"
-                  [ariaLabel]="'Sumar 1 a ' + category.name"
-                  (click)="addOne(category)"
-                  >+1</app-button
-                >
-                <app-button [disabled]="busy" (click)="startEntry(category)"
-                  >Otra cantidad</app-button
-                >
-              } @else {
-                <app-button variant="primary" [disabled]="busy" (click)="startEntry(category)"
-                  >Añadir gasto</app-button
-                >
-              }
-            </div>
-            @if (saveError && saveError.categoryId === category.id) {
-              <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">
-                {{ saveError.message }}
-              </p>
-            }
           }
         </app-card>
       }
     </section>
   }
-
-  <app-card class="relative" padding="sm" [interactive]="true">
-    <a routerLink="/me-deben" class="stretched-card-link flex min-h-11 items-center gap-3">
-      <span
-        class="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
-      >
-        <svg lucideHandCoins [size]="20" aria-hidden="true"></svg>
-      </span>
-      <span class="flex-1 font-semibold">Me deben</span>
-      <svg
-        lucideChevronRight
-        [size]="18"
-        class="shrink-0 text-[var(--text-secondary)]"
-        aria-hidden="true"
-      ></svg>
-    </a>
-  </app-card>
 </div>

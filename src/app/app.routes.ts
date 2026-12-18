@@ -4,7 +4,7 @@ import { Dashboard } from './features/dashboard/dashboard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  { path: 'dashboard', component: Dashboard, title: 'MARGEN — Hoy' },
+  { path: 'dashboard', component: Dashboard, title: 'MARGEN — Inicio' },
   {
     path: 'categories',
     loadComponent: () =>

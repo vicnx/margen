@@ -1,6 +1,7 @@
 <div class="flex min-h-screen flex-col bg-[var(--bg-app)] text-[var(--text-primary)] md:flex-row">
   <!-- Barra superior móvil -->
   <header
+    [class.hidden]="onDashboard()"
     class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-sm md:hidden"
   >
     <a routerLink="/dashboard" class="flex items-center gap-2.5">
@@ -40,7 +41,9 @@
   </aside>
 
   <!-- Contenido principal -->
-  <main class="min-w-0 flex-1 px-4 pt-6 pb-24 sm:px-8 sm:pt-8 md:pb-10">
+  <main
+    class="min-w-0 flex-1 px-4 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-8 md:pb-10"
+  >
     <div class="mx-auto w-full max-w-5xl">
       <ng-content />
     </div>
@@ -49,17 +52,17 @@
   <!-- Navegación inferior móvil -->
   <nav
     aria-label="Navegación inferior"
-    class="fixed right-0 bottom-0 left-0 z-20 grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
+    class="mobile-nav fixed right-0 bottom-0 left-0 z-20 grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-1 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
   >
     @for (item of navItems; track item.route) {
       <a
         [routerLink]="item.route"
-        routerLinkActive="!text-[var(--accent)] font-medium"
+        routerLinkActive="bg-[var(--accent-soft)] !text-[var(--accent)] font-semibold"
         ariaCurrentWhenActive="page"
-        class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[11px] text-[var(--text-secondary)] transition-colors duration-150"
+        class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-xs text-[var(--text-secondary)] transition-colors duration-150"
       >
-        <svg [lucideIcon]="item.icon" [size]="19" [strokeWidth]="1.9" class="shrink-0"></svg>
-        <span class="truncate">{{ item.label }}</span>
+        <svg [lucideIcon]="item.icon" [size]="21" [strokeWidth]="1.9" class="shrink-0"></svg>
+        <span>{{ item.label }}</span>
       </a>
     }
   </nav>

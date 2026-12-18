@@ -3,6 +3,7 @@ import { Component, LOCALE_ID, computed, inject, input, signal } from '@angular/
 
 import {
   CategoryProgress,
+  CategoryLimitMetrics,
   STATUS_LABELS,
   evaluateCategoryLimit,
 } from '../../../core/models/category.model';
@@ -29,13 +30,28 @@ export class CategoryMargin {
 
   readonly progress = input.required<CategoryProgress>();
   readonly compact = input(false);
+  readonly dashboardMetrics = input<CategoryLimitMetrics>();
   readonly limitTitle = input('');
   readonly periodDate = input<string | null>(null);
   readonly usingCurrentLimit = input(false);
 
   protected readonly summaryOpen = signal(false);
   protected readonly mascotName = computed(() => MASCOTS[this.mascot()].name);
-  protected readonly metrics = computed(() => evaluateCategoryLimit(this.progress()));
+  protected readonly metrics = computed(
+    () => this.dashboardMetrics() ?? evaluateCategoryLimit(this.progress()),
+  );
+  protected readonly remainingLabel = computed(() => {
+    const { remaining, status } = this.metrics();
+    if (remaining === 0) return 'Límite alcanzado';
+    const { type, unit } = this.progress();
+    const value = Math.abs(remaining);
+    // Las unidades son texto libre y pueden estar en plural, como "cafés".
+    const amount =
+      type === 'quantity' && value === 1 ? '1' : this.entryAmount.transform(value, type, unit);
+    if (remaining < 0) return `Exceso de ${amount}`;
+    const warning = status === 'warning' ? 'Cerca del límite · ' : '';
+    return `${warning}${value === 1 && type === 'quantity' ? 'Queda' : 'Quedan'} ${amount}`;
+  });
   protected readonly expression = computed<MascotExpression>(() => {
     const { status, remaining } = this.metrics();
     if (status === 'exceeded') return remaining === 0 ? 'surprised' : 'grumpy';

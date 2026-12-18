@@ -1,0 +1,62 @@
+@let item = category();
+<div class="category-overview">
+  <div class="min-w-0">
+    <h2 class="flex items-center gap-2 font-semibold">
+      @if (item.icon) {
+        <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+      }
+      <a
+        [routerLink]="['/categories', item.id]"
+        [queryParams]="{ from: 'dashboard' }"
+        class="stretched-card-link min-w-0 break-words"
+        >{{ item.name }}</a
+      >
+      <svg
+        lucideChevronRight
+        [size]="16"
+        class="shrink-0 text-[var(--text-secondary)]"
+        aria-hidden="true"
+      ></svg>
+    </h2>
+    <app-dashboard-total
+      class="mt-1 text-xl tracking-tight"
+      [period]="item.period"
+      [totals]="totals()"
+    />
+    @if (extraToday().length) {
+      <app-dashboard-total class="text-sm" period="daily" [totals]="extraToday()" />
+    }
+  </div>
+  @if (!editing()) {
+    <div class="actions">
+      @if (item.type === 'quantity') {
+        <app-button
+          [id]="'quick-add-' + item.id"
+          variant="primary"
+          [disabled]="busy()"
+          [focusableWhenDisabled]="quickPending()"
+          [ariaLabel]="'Sumar 1 a ' + item.name"
+          (click)="addOne.emit(item)"
+          ><span class="text-lg font-semibold">+1</span></app-button
+        >
+        <app-button
+          size="sm"
+          variant="ghost"
+          [disabled]="busy()"
+          [ariaLabel]="'Otra cantidad para ' + item.name"
+          (click)="startEntry.emit()"
+          >Otra cantidad</app-button
+        >
+      } @else {
+        <app-button
+          variant="primary"
+          [disabled]="busy()"
+          [ariaLabel]="'Añadir gasto en ' + item.name"
+          (click)="startEntry.emit()"
+        >
+          Añadir gasto
+        </app-button>
+      }
+    </div>
+  }
+</div>

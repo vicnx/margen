@@ -1,0 +1,40 @@
+<header class="flex flex-wrap items-center justify-between gap-2">
+  <div>
+    <h1 class="flex items-center gap-2 text-xl font-bold tracking-tight md:text-3xl">
+      <img src="favicon.svg" alt="" width="30" height="30" class="rounded-xl md:hidden" />
+      <span class="md:hidden">MARGEN</span>
+      <span class="sr-only md:not-sr-only">Inicio</span>
+    </h1>
+    <p class="mt-1 text-sm text-[var(--text-secondary)] first-letter:uppercase">
+      {{ day() | date: "EEEE, d 'de' MMMM" }}
+    </p>
+  </div>
+  <a
+    routerLink="/me-deben"
+    class="flex min-h-11 items-center gap-2 rounded-xl border bg-[var(--bg-surface)] px-3 text-sm font-medium hover:border-[var(--accent)]"
+  >
+    <svg lucideHandCoins [size]="18" class="text-[var(--accent)]" aria-hidden="true"></svg>
+    Me deben
+  </a>
+</header>
+
+@if (total() > 1 || alertsOnly()) {
+  <div class="filters" role="group" aria-label="Filtrar categorías">
+    <button
+      type="button"
+      [attr.aria-pressed]="!alertsOnly()"
+      [disabled]="disabled()"
+      (click)="alertsOnly.set(false)"
+    >
+      Todas <span>{{ total() }}</span>
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="alertsOnly()"
+      [disabled]="disabled()"
+      (click)="alertsOnly.set(true)"
+    >
+      Avisos <span>{{ alerts() }}</span>
+    </button>
+  </div>
+}

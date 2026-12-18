@@ -2,6 +2,18 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Revisión móvil de Inicio
+
+- **Objetivo y hallazgos.** El margen requería abrir el resumen, había dos cabeceras en móvil y Me deben quedaba al final. Se estudiaron referencias y se compararon capturas con la misma muestra. [Auditoría, decisiones y pendientes](INICIO_MOVIL.md).
+- **Cambios.** Dashboard, DashboardHeader y DashboardOverview presentan una sola cabecera, filtros, margen y acciones contextualizadas. Ajustados AppShell, título de ruta, Button, CategoryMargin y pruebas del panel. Sin cambios en datos ni dependencias. Se actualizaron producto, arquitectura, estado y preparación.
+- **Pruebas.** Se corrigieron columnas demasiado estrechas y solapamientos al ampliar texto. Pasaron 100 pruebas, build con aviso de tamaño y comprobaciones de interacción en Chrome. [Resultados](RELEASE_READINESS.md).
+- **Estado.** Local, sin publicar. Pendiente validar en Safari y con VoiceOver. Las propuestas posteriores de la auditoría no se han implementado.
+
+## 2026-12-18 · Comprobación de la versión publicada
+
+- **Objetivo y resultado.** El despliegue estaba en curso al consultar Pages. Tras finalizar se verificaron los gestos y la persistencia de los totales en un perfil temporal de Chrome con datos ficticios. El primer sondeo del formulario fue prematuro. Tras esperar a que cargara se completó el recorrido. [Evidencia](RELEASE_READINESS.md).
+- **Archivos y estado.** PROJECT_STATUS, RELEASE_READINESS y este historial. Sin cambios en la aplicación. La revisión 424c951 está publicada. Pendientes Safari en iPhone y Drive real.
+
 ## 2026-12-18 · Escala y gestos en móvil
 
 - **Objetivo y cambios.** En src/styles.css se limita el zoom táctil mediante CSS y se sube el mínimo de los campos de 14 a 16 px para reducir ampliaciones al enfocarlos. Se preserva el desplazamiento. Actualizados producto, arquitectura, estado y preparación.
