@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+@container (width < 18rem) {
+  .example-icon {
+    display: none;
+  }
+
+  a {
+    padding: 0.5rem;
+    gap: 0.25rem;
+  }
+}

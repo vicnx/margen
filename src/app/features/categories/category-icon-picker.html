@@ -1,0 +1,32 @@
+<fieldset class="field-label">
+  @if (compact()) {
+    <legend class="sr-only">Icono</legend>
+    <button
+      type="button"
+      class="flex min-h-11 items-center gap-2 justify-self-start rounded-xl border px-3"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      <span class="text-xl">{{ icon() }}</span>
+      {{ expanded() ? 'Ocultar iconos' : 'Cambiar icono' }}
+    </button>
+  } @else {
+    <legend>Icono</legend>
+  }
+  @if (!compact() || expanded()) {
+    <div class="flex flex-wrap gap-2">
+      @for (option of iconOptions; track option) {
+        <button
+          type="button"
+          class="icon-option"
+          [class.icon-option-selected]="icon() === option"
+          [attr.aria-label]="'Elegir icono ' + option"
+          [attr.aria-pressed]="icon() === option"
+          (click)="select(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+  }
+</fieldset>

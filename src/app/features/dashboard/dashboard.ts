@@ -1,7 +1,5 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { LucidePlus } from '@lucide/angular';
 
 import { Category, QuantityCategory } from '../../core/models/category-data.model';
 import { evaluateCategoryLimit } from '../../core/models/category.model';
@@ -9,7 +7,6 @@ import { Entry, EntryTotal, QuantityEntry } from '../../core/models/entry.model'
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
-import { MascotService } from '../../core/services/mascot.service';
 import { getCategoryProgress } from '../../core/utils/category-progress';
 import {
   getEntryCalendarPeriod,
@@ -19,22 +16,22 @@ import {
 import { getCalendarPeriodKey } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
-import { MascotAvatar } from '../../shared/ui/mascot-avatar/mascot-avatar';
 import { EntryForm } from '../entries/entry-form';
 import { DashboardHeader } from './dashboard-header';
 import { DashboardOverview } from './dashboard-overview';
+import { DashboardStart } from './dashboard-start';
 
 @Component({
   selector: 'app-dashboard',
   imports: [
-    RouterLink,
-    LucidePlus,
-    MascotAvatar,
+    DashboardStart,
     DashboardHeader,
     Card,
+    EmptyState,
     LoadError,
     Button,
     CategoryMargin,
@@ -58,7 +55,6 @@ export class Dashboard {
   private loadRequest = 0;
 
   protected readonly today = this.localDay.today;
-  protected readonly mascot = inject(MascotService).mascot;
   protected readonly alertsOnly = signal(false);
   protected readonly displayedDay = computed(() => this.snapshot()?.day ?? this.today());
   protected readonly hasData = computed(() => this.snapshot() !== null);

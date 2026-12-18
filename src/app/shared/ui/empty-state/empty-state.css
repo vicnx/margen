@@ -1,0 +1,6 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+  max-width: 32rem;
+  margin-inline: auto;
+}

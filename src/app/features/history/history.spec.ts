@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 
 import { EntryPage, QuantityEntry } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
@@ -37,7 +38,7 @@ describe('History', () => {
     listPage.mockReset().mockResolvedValue({ entries: [second, first], nextCursor: null });
     TestBed.configureTestingModule({
       imports: [History],
-      providers: [{ provide: EntryDataService, useValue: { listPage } }],
+      providers: [provideRouter([]), { provide: EntryDataService, useValue: { listPage } }],
     });
     fixture = TestBed.createComponent(History);
     view = fixture.nativeElement as HTMLElement;
@@ -87,6 +88,7 @@ describe('History', () => {
 
     expect(view.querySelector('[role=alert]')).toBeNull();
     expect(view.textContent).toContain('aparecerán aquí');
+    expect(view.querySelector('app-empty-state a')?.getAttribute('href')).toContain('/dashboard');
   });
 
   it('keeps the saved correction, its new position and the confirmation when refresh fails', async () => {

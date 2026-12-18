@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
 
 import { Category } from '../../core/models/category-data.model';
@@ -18,6 +18,7 @@ import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
@@ -31,6 +32,7 @@ import { CategoryForm } from './category-form';
     RouterLink,
     PageHeader,
     Card,
+    EmptyState,
     LoadError,
     Button,
     ConfirmationBadge,
@@ -43,6 +45,13 @@ import { CategoryForm } from './category-form';
   styleUrl: './categories.css',
 })
 export class Categories implements OnInit {
+  private readonly router = inject(Router);
+  private readonly requestedType = inject(ActivatedRoute).snapshot.queryParamMap.get('first');
+  protected readonly firstType = computed(() => {
+    const type = this.requestedType;
+    return !this.categories().length && (type === 'monetary' || type === 'quantity') ? type : null;
+  });
+
   private readonly categoryData = inject(CategoryDataService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
@@ -78,6 +87,9 @@ export class Categories implements OnInit {
   }
 
   protected async categorySaved(saved: Category): Promise<void> {
+    if (this.firstType() && !this.destroyRef.destroyed) {
+      if (await this.router.navigateByUrl('/dashboard', { replaceUrl: true })) return;
+    }
     const creating = this.editor() === 'new';
     this.editor.set(null);
     await this.loadCategories();

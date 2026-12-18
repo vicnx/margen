@@ -66,7 +66,8 @@ describe('Dashboard totals and confirmations', () => {
     const view = fixture.nativeElement as HTMLElement;
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(view.querySelectorAll('app-card')).toHaveLength(categories.length);
+      expect(view.querySelector('.loading-status')).toBeNull();
+      expect(view.querySelectorAll('app-dashboard-overview')).toHaveLength(categories.length);
     });
     return { fixture, view };
   }
@@ -88,6 +89,14 @@ describe('Dashboard totals and confirmations', () => {
     fixture.detectChanges();
     return view.textContent;
   }
+
+  it('offers two starting points only after loading an empty dashboard', async () => {
+    const { view } = await render([], []);
+    const actions = Array.from(view.querySelectorAll('app-empty-state a'), (link) =>
+      link.getAttribute('href'),
+    );
+    expect(actions).toEqual(['/categories?first=monetary', '/categories?first=quantity']);
+  });
 
   it('offers one undo action for the latest quick entry only', async () => {
     const water = {

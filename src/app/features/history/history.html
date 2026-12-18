@@ -14,14 +14,15 @@
   @let records = entries();
   @if (records === null) {
     @if (loading() && !error()) {
-      <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando registros…</p>
+      <p role="status" class="loading-status">Cargando registros…</p>
     }
   } @else if (records.length === 0) {
-    <app-card>
-      <p class="text-sm text-[var(--text-secondary)]">
-        Tus gastos y consumos aparecerán aquí cuando los añadas desde Inicio.
-      </p>
-    </app-card>
+    <app-empty-state
+      title="Aún no hay registros"
+      description="Tus gastos y consumos aparecerán aquí cuando los añadas desde Inicio."
+    >
+      <a routerLink="/dashboard" class="empty-action">Ir a Inicio</a>
+    </app-empty-state>
   } @else {
     <app-entry-confirmation
       action="corrected"

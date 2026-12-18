@@ -1,11 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 import { Entry, EntryPageCursor } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { getEntryDay } from '../../core/utils/entry-history';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
@@ -19,8 +22,10 @@ const PAGE_SIZE = 30;
   selector: 'app-history',
   imports: [
     DatePipe,
+    RouterLink,
     PageHeader,
     Card,
+    EmptyState,
     LoadError,
     Button,
     ConfirmationBadge,

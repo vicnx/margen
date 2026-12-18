@@ -22,7 +22,7 @@ La prioridad es el uso breve y repetido desde el icono del teléfono. Se mantien
 | El nombre de la categoría no sugería que se podía abrir. | Flecha junto al nombre. El enlace ocupa la tarjeta y las acciones propias quedan por encima. | Verificar con VoiceOver y con el pulgar izquierdo. |
 | Todos los botones de registro compartían espacio con el contenido de lectura. | Acción principal destacada, Otra cantidad secundaria y Deshacer junto a la confirmación. | Comprobar el alcance con una mano y el teclado real antes de adoptar un panel inferior. |
 | La barra inferior diferenciaba la selección sobre todo por el color. | Fondo, peso del texto y estado accesible. Los nombres se conservan al ampliar texto. | Las dos filas con texto muy grande reducen el área útil. |
-| La primera visita ofrecía un enlace pequeño y dejaba mucha superficie vacía. | Ejemplos, mascota y una acción para crear la primera categoría. | La creación sigue en Categorías. No se crean datos de ejemplo. |
+| La primera visita ofrecía un enlace pequeño y dejaba mucha superficie vacía. | Ejemplos y dos acciones para empezar en euros o unidades. Tras guardar la primera categoría se vuelve a Inicio. | La creación sigue en Categorías. No se crean datos de ejemplo. |
 
 ## Referencias consultadas
 

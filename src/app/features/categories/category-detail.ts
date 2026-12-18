@@ -12,6 +12,7 @@ import { LocalDayService } from '../../core/services/local-day.service';
 import { buildCategoryHistory } from '../../core/utils/category-history';
 import { getCalendarWeekStart, shiftCalendarDate } from '../../core/utils/period';
 import { Card } from '../../shared/ui/card/card';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -26,6 +27,7 @@ import { CategoryTrend } from './category-trend';
     LucideChevronDown,
     PageHeader,
     Card,
+    EmptyState,
     CategoryMargin,
     CategoryTrend,
     EntryAmountPipe,

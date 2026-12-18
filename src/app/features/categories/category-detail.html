@@ -22,13 +22,24 @@
       <app-category-margin [progress]="currentProgress" />
     </app-card>
 
-    <section aria-labelledby="category-history-title" class="space-y-3">
-      <h2 id="category-history-title" class="text-lg font-semibold text-[var(--text-primary)]">
-        Historial
-      </h2>
-      @if (history.periods.length === 0) {
-        <p class="text-sm text-[var(--text-secondary)]">Esta categoría aún no tiene registros.</p>
-      } @else {
+    @if (history.periods.length === 0) {
+      <app-empty-state
+        title="Sin registros"
+        [description]="
+          state.category.archived
+            ? 'Esta categoría está archivada y no tiene registros.'
+            : 'Añade el primer registro desde Inicio para ver aquí el historial y la evolución.'
+        "
+      >
+        @if (!state.category.archived) {
+          <a routerLink="/dashboard" class="empty-action">Ir a Inicio</a>
+        }
+      </app-empty-state>
+    } @else {
+      <section aria-labelledby="category-history-title" class="space-y-3">
+        <h2 id="category-history-title" class="text-lg font-semibold text-[var(--text-primary)]">
+          Historial
+        </h2>
         <dl class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <div>
             <dt class="text-[var(--text-secondary)]">Total del historial</dt>
@@ -143,11 +154,11 @@
             </li>
           }
         </ol>
-      }
-    </section>
-    <app-category-trend [history]="history" [today]="today()" />
+      </section>
+      <app-category-trend [history]="history" [today]="today()" />
+    }
   } @else if (state.status === 'loading') {
-    <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando categoría…</p>
+    <p role="status" class="loading-status">Cargando categoría…</p>
   } @else {
     <app-page-header title="Detalle de categoría" />
     <p role="alert" class="text-sm text-[var(--status-exceeded-text)]">

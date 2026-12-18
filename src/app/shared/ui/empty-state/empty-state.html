@@ -1,0 +1,10 @@
+<app-card padding="sm">
+  <div class="flex flex-col items-center py-3 text-center">
+    <app-mascot-avatar class="mb-3 size-16" [mascot]="mascot()" aria-hidden="true" />
+    <h2 class="text-xl font-semibold tracking-tight">{{ title() }}</h2>
+    <p class="mt-2 max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
+      {{ description() }}
+    </p>
+    <ng-content />
+  </div>
+</app-card>

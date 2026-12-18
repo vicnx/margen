@@ -208,6 +208,37 @@
     outline: 2px solid var(--accent);
   }
 
+  .empty-action {
+    @apply mt-4 inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold;
+    background: var(--accent-solid);
+    color: var(--accent-contrast);
+  }
+
+  .loading-status {
+    @apply flex items-center justify-center gap-2 py-4 text-sm;
+    color: var(--text-secondary);
+  }
+
+  .loading-status::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .loading-status::before {
+      animation: spin 900ms linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(1turn);
+      }
+    }
+  }
+
   .field-label {
     display: grid;
     gap: 0.4rem;

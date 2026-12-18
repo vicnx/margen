@@ -16,7 +16,7 @@
   </app-page-header>
 
   @if (loading()) {
-    <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando deudas…</p>
+    <p role="status" class="loading-status">Cargando deudas…</p>
   }
   @if (loadError()) {
     <app-load-error [message]="loadError()" [disabled]="busy()" (retry)="load()" />

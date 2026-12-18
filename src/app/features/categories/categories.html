@@ -12,9 +12,12 @@
     <app-category-form
       [category]="current === 'new' ? null : current"
       [canCancel]="categories().length > 0"
+      [firstType]="firstType()"
       (saved)="categorySaved($event)"
       (cancelled)="closeEditor()"
     />
+  } @else if (loading() && categories().length === 0) {
+    <p role="status" class="loading-status">Cargando categorías…</p>
   } @else {
     <section class="space-y-3" aria-labelledby="category-list-title">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -29,12 +32,13 @@
       </div>
       @if (listError()) {
         <app-load-error [message]="listError()" [disabled]="busy()" (retry)="loadCategories()" />
-      } @else if (loading() && categories().length === 0) {
-        <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando…</p>
       } @else if (categories().length === 0) {
-        <app-card
-          ><p class="text-sm text-[var(--text-secondary)]">Aún no tienes categorías.</p></app-card
+        <app-empty-state
+          title="Sin categorías activas"
+          description="Los registros anteriores siguen en Historial. Puedes crear otra categoría cuando quieras."
         >
+          <a routerLink="/history" class="empty-action">Ver historial</a>
+        </app-empty-state>
       } @else {
         <div class="category-grid">
           @for (category of categories(); track category.id) {

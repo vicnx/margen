@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Primera categoría, pantallas vacías y carga
+
+- **Objetivo.** Simplificar el primer registro y explicar qué hacer cuando no hay datos. El alta siempre empezaba en euros y el cero del límite era solo un ejemplo.
+- **Cambios.** DashboardStart enlaza con Categories y CategoryForm con tipo inicial, límite cero editable y vuelta a Inicio. CategoryIconPicker conserva las diez opciones. EmptyState se comparte entre Inicio, Avisos, Categorías, detalle e Historial. styles.css reúne el indicador de carga, también aplicado al mensaje de Me deben. Actualizados producto, revisión de Inicio, arquitectura, estado y preparación.
+- **Verificación.** Corregida una prueba que leía Inicio antes de completar la carga y un desbordamiento con texto ampliado. Pasaron 106 pruebas, Prettier y compilación con aviso de tamaño. [Pruebas de interfaz](RELEASE_READINESS.md).
+- **Estado.** Solo en local sobre af3f3c8. Pendiente Safari real. Las propuestas posteriores al rediseño siguen sin abordar.
+
 ## 2026-12-18 · Confirmaciones, Deshacer y errores de carga
 
 - **Objetivo.** Evitar el salto de 44 px al sumar una unidad y unificar los reintentos.

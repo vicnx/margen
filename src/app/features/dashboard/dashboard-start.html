@@ -1,0 +1,30 @@
+<app-empty-state
+  title="¿Qué quieres controlar?"
+  description="Elige el tipo de tu primera categoría. Puedes empezar sin límite."
+>
+  <div class="mt-5 grid w-full grid-cols-1 gap-3">
+    @for (option of firstCategories; track option.type) {
+      <a
+        routerLink="/categories"
+        [queryParams]="{ first: option.type }"
+        class="flex items-center gap-3 rounded-xl border p-3 text-left hover:border-[var(--accent)] active:bg-[var(--bg-muted)]"
+      >
+        <span
+          class="example-icon grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-xl"
+          aria-hidden="true"
+          >{{ option.icon }}</span
+        >
+        <span class="min-w-0 flex-1 wrap-anywhere">
+          <strong class="block font-semibold">{{ option.label }}</strong>
+          <span class="text-sm text-[var(--text-secondary)]">{{ option.example }}</span>
+        </span>
+        <svg
+          lucideChevronRight
+          [size]="18"
+          class="shrink-0 text-[var(--accent)]"
+          aria-hidden="true"
+        ></svg>
+      </a>
+    }
+  </div>
+</app-empty-state>

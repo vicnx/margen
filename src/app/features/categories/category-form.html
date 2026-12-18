@@ -11,7 +11,9 @@
         tabindex="-1"
         class="text-lg font-semibold text-[var(--text-primary)]"
       >
-        {{ editingId ? 'Editar categoría' : 'Nueva categoría' }}
+        {{
+          editingId ? 'Editar categoría' : firstType() ? 'Tu primera categoría' : 'Nueva categoría'
+        }}
       </h2>
       <p class="mt-1 text-sm text-[var(--text-secondary)]">Para registrar sin límite, escribe 0.</p>
     </div>
@@ -41,29 +43,17 @@
           [maxlength]="nameMax"
           required
           class="field-input"
-          placeholder="Ej. Cafés"
+          [placeholder]="draft.type === 'monetary' ? 'Ej. Alimentación' : 'Ej. Cafés'"
         />
         @if (nameError) {
           <p id="category-name-error" role="alert" class="field-error">{{ nameError }}</p>
         }
       </div>
-      <fieldset class="field-label sm:col-span-2">
-        <legend>Icono</legend>
-        <div class="flex flex-wrap gap-2">
-          @for (option of iconOptions; track option) {
-            <button
-              type="button"
-              class="icon-option"
-              [class.icon-option-selected]="draft.icon === option"
-              [attr.aria-label]="'Elegir icono ' + option"
-              [attr.aria-pressed]="draft.icon === option"
-              (click)="draft.icon = option"
-            >
-              {{ option }}
-            </button>
-          }
-        </div>
-      </fieldset>
+      <app-category-icon-picker
+        class="sm:col-span-2"
+        [(icon)]="draft.icon"
+        [compact]="!!firstType()"
+      />
       <label class="field-label"
         >Periodo
         <select name="period" [(ngModel)]="draft.period" class="field-input">
@@ -129,10 +119,12 @@
           />
           <span>
             <span class="font-medium">Mostrar «Hoy» en Inicio</span>
-            <span class="mt-1 block text-[var(--text-secondary)]">
-              Añade el total de hoy debajo del acumulado
-              {{ draft.period === 'weekly' ? 'semanal' : 'mensual' }}.
-            </span>
+            @if (!firstType()) {
+              <span class="mt-1 block text-[var(--text-secondary)]">
+                Añade el total de hoy debajo del acumulado
+                {{ draft.period === 'weekly' ? 'semanal' : 'mensual' }}.
+              </span>
+            }
           </span>
         </label>
       }
@@ -146,9 +138,7 @@
         @if (!editingId) {
           <svg lucidePlus [size]="16" aria-hidden="true"></svg>
         }
-        <span>{{
-          saving() ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear categoría'
-        }}</span>
+        <span class="whitespace-normal">{{ saving() ? 'Guardando…' : submitLabel() }}</span>
       </app-button>
       @if (canCancel()) {
         <app-button [disabled]="saving()" (click)="cancelled.emit()">Cancelar</app-button>

@@ -1,8 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `49f6482`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `af3f3c8`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Confirmaciones y errores · Solo en local
+## Primera categoría y pantallas sin datos · Solo en local
+
+Inicio permite comenzar con euros o unidades y regresar tras guardar la primera categoría activa. Se han unificado los estados vacíos y el indicador de carga. [Flujos](PRODUCT.md) y [comprobaciones](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Las propuestas posteriores al rediseño siguen pendientes.
+
+## Confirmaciones y errores · En la referencia
 
 Inicio, Categorías, Historial y Me deben comparten confirmaciones flotantes y el aviso de fallo de carga con reintento. Deshacer sigue asociado al último +1. [Verificación y pendientes en iPhone](RELEASE_READINESS.md).
 

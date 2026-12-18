@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucidePlus } from '@lucide/angular';
 import {
@@ -8,46 +8,50 @@ import {
   CategoryDefinition,
   CategoryDraft,
 } from '../../core/models/category-data.model';
+import { CategoryType } from '../../core/models/category.model';
 import { FieldValidationError, FormField } from '../../core/models/field-error.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { toMinorUnits } from '../../core/utils/money';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { CategoryIconPicker, DEFAULT_CATEGORY_ICON } from './category-icon-picker';
 
 @Component({
   selector: 'app-category-form',
-  imports: [FormsModule, Button, Card, LucidePlus],
+  imports: [FormsModule, Button, Card, LucidePlus, CategoryIconPicker],
   templateUrl: './category-form.html',
   styleUrl: './category-form.css',
 })
 export class CategoryForm implements OnInit {
   private readonly categoryData = inject(CategoryDataService);
   readonly category = input<Category | null>(null);
+  readonly firstType = input<CategoryType | null>(null);
   readonly canCancel = input(false);
   readonly saved = output<Category>();
   readonly cancelled = output<void>();
+  protected readonly submitLabel = computed(() => {
+    if (this.category()) return 'Guardar cambios';
+    return this.firstType() ? 'Crear y volver a Inicio' : 'Crear categoría';
+  });
   protected readonly saving = signal(false);
   protected readonly formError = signal('');
   protected readonly fieldError = signal<FieldValidationError | null>(null);
   protected readonly nameMax = CATEGORY_NAME_MAX;
   protected readonly unitMax = CATEGORY_UNIT_MAX;
-  protected readonly iconOptions = [
-    '🍽️',
-    '🚬',
-    '🛒',
-    '🏠',
-    '🚗',
-    '☕',
-    '💊',
-    '🎮',
-    '✈️',
-    '🐾',
-  ] as const;
 
   protected draft = this.emptyDraft();
+
   ngOnInit(): void {
     const category = this.category();
-    if (!category) return;
+    if (!category) {
+      const first = this.firstType();
+      if (first) {
+        this.draft.type = first;
+        this.draft.limit = 0;
+        this.draft.icon = first === 'quantity' ? '☕' : '🛒';
+      }
+      return;
+    }
     this.draft = {
       type: category.type,
       name: category.name,
@@ -56,9 +60,10 @@ export class CategoryForm implements OnInit {
       limit: category.type === 'monetary' ? category.limitMinorUnits / 100 : category.limit,
       currency: category.type === 'monetary' ? category.currency : 'EUR',
       unit: category.type === 'quantity' ? category.unit : '',
-      icon: category.icon ?? this.iconOptions[0],
+      icon: category.icon ?? DEFAULT_CATEGORY_ICON,
     };
   }
+
   protected async saveCategory(): Promise<void> {
     if (this.saving()) return;
 
@@ -111,7 +116,7 @@ export class CategoryForm implements OnInit {
       type: 'monetary',
       period: 'monthly',
       showToday: false,
-      icon: this.iconOptions[0],
+      icon: DEFAULT_CATEGORY_ICON,
     };
   }
 }
