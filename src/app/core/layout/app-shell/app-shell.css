@@ -16,8 +16,11 @@ main {
 }
 
 @media (width >= 48rem) {
-  main {
+  :host {
     --sidebar-width: min(16rem, 50vw);
+  }
+
+  main {
     --notice-bottom: 2.5rem;
   }
 }

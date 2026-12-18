@@ -166,7 +166,9 @@ describe('Dashboard totals and confirmations', () => {
       amountMinorUnits,
     }));
     const { fixture, view } = await render(categories, entries);
-    const [all, alerts] = view.querySelectorAll<HTMLButtonElement>('app-dashboard-header button');
+    const [all, alerts] = view.querySelectorAll<HTMLButtonElement>(
+      'app-dashboard-header [aria-pressed]',
+    );
     alerts!.click();
     fixture.detectChanges();
     expect(view.querySelectorAll('app-card')).toHaveLength(3);

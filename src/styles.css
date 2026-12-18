@@ -294,6 +294,20 @@
     }
   }
 
+  /* En iOS el aspecto nativo de la fecha puede imponer un ancho mayor que la columna. */
+  @supports (-webkit-touch-callout: none) {
+    .field-input[type='date'] {
+      -webkit-appearance: none;
+      appearance: none;
+      max-width: 100%;
+    }
+
+    .field-input[type='date']::-webkit-date-and-time-value {
+      margin: 0;
+      text-align: start;
+    }
+  }
+
   .field-input:focus {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

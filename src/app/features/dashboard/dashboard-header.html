@@ -9,9 +9,10 @@
       {{ day() | date: "EEEE, d 'de' MMMM" }}
     </p>
   </div>
-  <a
+  <button
+    type="button"
     routerLink="/me-deben"
-    class="flex min-h-11 items-center gap-2 rounded-xl border bg-[var(--bg-surface)] px-3 text-sm font-medium hover:border-[var(--accent)]"
+    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border bg-[var(--bg-surface)] px-3 text-sm font-medium hover:border-[var(--accent)]"
   >
     <svg
       [lucideIcon]="icons.handCoins"
@@ -20,7 +21,7 @@
       aria-hidden="true"
     ></svg>
     Me deben
-  </a>
+  </button>
 </header>
 
 @if (total() > 1 || alertsOnly()) {

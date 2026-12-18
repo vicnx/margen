@@ -2,6 +2,26 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Botón compacto de Me deben
+
+- **Corrección.** En dashboard-header.css, el acceso heredaba flex: 1 de los filtros. Se acotaron los selectores y se recuperó el espaciado para pantallas estrechas. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Compilación para Pages, Prettier, git diff --check y [mediciones en Chrome](RELEASE_READINESS.md) correctas. Misma pestaña al entrar y salir.
+- **Estado.** Local sobre 805fb6f. Pendiente Safari real.
+
+## 2026-12-18 · Me deben en la misma pestaña
+
+- **Objetivo.** Evitar aperturas independientes al ir y volver de Me deben.
+- **Cambios.** dashboard-header.html y receivables.html usan botones con RouterLink. dashboard.spec.ts identifica los filtros por aria-pressed. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Compilación para Pages y 109 pruebas correctas. [Chrome táctil](RELEASE_READINESS.md) conservó el identificador de la pestaña en ambas direcciones.
+- **Estado.** Local sobre 805fb6f. El síntoma original no se reprodujo en Chrome. Pendiente comprobar en el entorno del propietario.
+
+## 2026-12-18 · Ancho de la fecha en Me deben
+
+- **Objetivo.** Alinear Fecha con los demás campos de alta y edición en móvil manteniendo el selector nativo.
+- **Cambios.** receivables.html calcula las columnas por espacio disponible. styles.css normaliza la apariencia de fechas en iOS, también en registros. app-shell.html y app-shell.css aplican a la barra lateral el mismo límite de ancho que a las confirmaciones. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Compilación local para Pages, Prettier y git diff --check correctos. Una ejecución de pruebas quedó bloqueada. La ejecución final completó 109 pruebas en 19 archivos. [Mediciones y flujos en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre 805fb6f. Falta confirmar el problema original en iPhone. Queda para después la revisión general de Me deben.
+
 ## 2026-12-18 · Avisos de compilación y formato
 
 - **Objetivo.** Resolver el exceso de 37,36 kB sobre el presupuesto inicial y los avisos de formato.

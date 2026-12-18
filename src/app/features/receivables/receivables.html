@@ -1,9 +1,11 @@
 <div class="mx-auto max-w-2xl space-y-4">
-  <a
+  <button
+    type="button"
     routerLink="/dashboard"
-    class="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium text-[var(--accent)] hover:underline"
-    >← Inicio</a
+    class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-[var(--accent)] hover:underline"
   >
+    ← Inicio
+  </button>
   <app-page-header title="Me deben">
     <app-button
       actions
@@ -29,10 +31,10 @@
   @if (editor(); as editing) {
     @let invalid = fieldError();
     <app-card padding="sm">
-      <form class="space-y-4" (ngSubmit)="save()">
+      <form class="@container space-y-4" (ngSubmit)="save()">
         <h2 class="text-base font-semibold">{{ editing.id ? 'Editar deuda' : 'Nueva deuda' }}</h2>
-        <fieldset class="grid min-w-0 gap-4 sm:grid-cols-2" [disabled]="busy()">
-          <label class="field-label sm:col-span-2" for="receivable-person">
+        <fieldset class="grid min-w-0 gap-4 @min-[25rem]:grid-cols-2" [disabled]="busy()">
+          <label class="field-label col-span-full" for="receivable-person">
             Persona
             <input
               id="receivable-person"
@@ -64,12 +66,12 @@
               "
             />
           </label>
-          <label class="field-label min-w-0" for="receivable-date">
+          <label class="field-label" for="receivable-date">
             Fecha de la deuda
             <input
               id="receivable-date"
               name="date"
-              class="field-input min-w-0"
+              class="field-input"
               type="date"
               required
               [(ngModel)]="editing.draft.date"
@@ -77,7 +79,7 @@
               [attr.aria-describedby]="invalid?.field === 'date' ? 'receivable-field-error' : null"
             />
           </label>
-          <label class="field-label sm:col-span-2" for="receivable-concept">
+          <label class="field-label col-span-full" for="receivable-concept">
             Concepto (opcional)
             <input
               id="receivable-concept"

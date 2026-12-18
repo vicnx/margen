@@ -1,14 +1,22 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `b9afb57`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `805fb6f`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Revisión de avisos · Solo en local
+## Navegación de Me deben · Solo en local
+
+El acceso de la cabecera se ajusta al contenido. Inicio y Me deben usan botones internos para el viaje de ida y vuelta en la misma pestaña. [Prueba y limitaciones](RELEASE_READINESS.md).
+
+## Fecha de Me deben · Solo en local
+
+Formulario adaptable al ancho real y ajuste de campos de fecha en iOS. [Mediciones y pruebas pendientes en Safari](RELEASE_READINESS.md). El siguiente punto es la revisión general de Me deben.
+
+## Revisión de avisos · En la referencia
 
 El paquete inicial queda en 487,10 kB con el presupuesto de 500 kB. Los iconos de interfaz comparten el componente dinámico de Lucide. Pasaron 109 pruebas, TypeScript, Prettier y las compilaciones de desarrollo, producción y Pages. [Evidencia en Chrome y pendientes de Safari](RELEASE_READINESS.md).
 
 ## Revisión visual transversal · En la referencia
 
-Inicio y Categorías comparten el enlace al detalle. Se adaptaron textos, márgenes y acciones al ampliar la fuente. [Comprobaciones en Chrome](RELEASE_READINESS.md). Pendientes la revisión del propietario y Safari real. El siguiente punto acordado es revisar el campo Fecha de Me deben.
+Inicio y Categorías comparten el enlace al detalle. Se adaptaron textos, márgenes y acciones al ampliar la fuente. [Comprobaciones en Chrome](RELEASE_READINESS.md). Pendientes la revisión del propietario y Safari real.
 
 ## Ajustes y Google Drive · En la referencia
 

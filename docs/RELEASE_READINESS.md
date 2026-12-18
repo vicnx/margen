@@ -1,6 +1,12 @@
 # M-004 — Preparación para el uso real
 
-**18 de diciembre de 2026 · Revisión local sobre b9afb57.** Producción y Pages con 487,10 kB iniciales sobre 500 kB y 141,33 kB de transferencia estimada. Desarrollo también compila. Pasaron 109 pruebas en 19 archivos, TypeScript de aplicación y pruebas con detección de símbolos sin uso y Prettier en src y scripts. Chrome con datos ficticios en desarrollo y producción recorrió Inicio, Categorías, detalle, Historial, Me deben y Ajustes a 390, 768 y 1280 px sin errores ni avisos de consola. Comprobados los SVG visibles a 390 px, cuatro temas en Inicio, edición, +1 y Deshacer. En producción local bajo /margen/ se recargó sin red simulada y se navegó por las cinco vistas principales con iconos visibles. Falta Safari real.
+**18 de diciembre de 2026 · Botón compacto en local.** Chrome midió 85 × 44 px a 320 px y 119 × 44 px a 390, 430 y 1280 px. La ida y vuelta mantuvo la misma pestaña. Pendiente Safari.
+
+**18 de diciembre de 2026 · Navegación local sobre 805fb6f.** Chrome táctil a 390 px bajo /margen/ mantuvo una única pestaña con el mismo identificador al tocar Me deben y volver con Inicio. El toque inicial tampoco creó otra pestaña antes del cambio. Se desconoce la causa de la duplicación observada por el propietario.
+
+**18 de diciembre de 2026 · Fecha de Me deben, en local sobre 805fb6f.** Chrome táctil a 320 y 390 px con texto al 100 % y al 200 % mostró los cuatro campos a 254 y 324 px de ancho respectivamente, antes y después. A 768 px con texto al 200 %, Importe y Fecha pasaron de 56 a 271 px cada uno. Al 100 % se mantienen en dos columnas de 199 px. Probados el alta, la edición de fecha y el error de fecha vacía. Chrome no reproduce el aspecto nativo de iOS.
+
+**18 de diciembre de 2026 · Revisión de avisos en 805fb6f.** Producción y Pages con 487,10 kB iniciales sobre 500 kB y 141,33 kB de transferencia estimada. Desarrollo también compila. Pasaron 109 pruebas en 19 archivos, TypeScript de aplicación y pruebas con detección de símbolos sin uso y Prettier en src y scripts. Chrome con datos ficticios en desarrollo y producción recorrió Inicio, Categorías, detalle, Historial, Me deben y Ajustes a 390, 768 y 1280 px sin errores ni avisos de consola. Comprobados los SVG visibles a 390 px, cuatro temas en Inicio, edición, +1 y Deshacer. En producción local bajo /margen/ se recargó sin red simulada y se navegó por las cinco vistas principales con iconos visibles. Falta Safari real.
 
 **18 de diciembre de 2026 · Revisión visual transversal en b9afb57.** 109 pruebas en 19 archivos. Compilación para Pages con 537,36 kB iniciales sobre 500 kB. En Chrome con datos ficticios se compararon Inicio, Categorías, detalle, Historial, Me deben vacío, Ajustes, alta de categoría y registro a 320 y 390 px con texto al 100 % y al 200 %. Se corrigieron desbordamientos y la partición de Ayer. Comprobados los cuatro temas en Inicio, el retorno desde el detalle, el foco tras editar, +1, Deshacer y el movimiento reducido de la barra. También se revisaron las pantallas principales a 768 y 1280 px. El contraste calculado del texto atenuado sobre el fondo de Light pasa de 4,20 a 5,01. Quedan Safari y el campo Fecha de Me deben.
 
@@ -95,6 +101,10 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] Abrir Me deben desde Inicio y regresar en la misma pestaña, también en la PWA.
+
+- [ ] En Me deben, crear y editar una deuda con texto normal y ampliado. Comparar bordes y altura de Fecha con Importe y abrir el selector nativo. Verificar también el selector de fecha de Añadir gasto.
 
 - [ ] Tras cargar con conexión, comprobar los iconos de navegación y acciones en la PWA al reabrir sin red.
 
