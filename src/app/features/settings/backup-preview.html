@@ -4,68 +4,61 @@
   aria-labelledby="backup-preview-heading"
   [attr.aria-busy]="restoring()"
 >
-  <div>
-    <h3
-      #previewHeading
-      id="backup-preview-heading"
-      tabindex="-1"
-      class="text-sm font-semibold text-[var(--text-primary)]"
-    >
-      Copia lista para restaurar
+  <header>
+    <h3 #previewHeading id="backup-preview-heading" tabindex="-1" class="font-semibold">
+      Revisar copia
     </h3>
-  </div>
-
-  <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+    <time class="text-sm text-[var(--text-secondary)]" [attr.datetime]="selected.exportedAt">{{
+      selected.exportedAt | date: 'medium'
+    }}</time>
+  </header>
+  <dl class="divide-y rounded-xl bg-[var(--bg-muted)] px-3 text-sm">
     <div>
-      <dt class="text-[var(--text-secondary)]">Fecha de la copia</dt>
-      <dd class="font-medium text-[var(--text-primary)]">
-        {{ selected.exportedAt | date: 'medium' }}
-      </dd>
+      <dt>Categorías</dt>
+      <dd>{{ selected.categories.length }}</dd>
     </div>
     <div>
-      <dt class="text-[var(--text-secondary)]">Categorías</dt>
-      <dd class="font-medium text-[var(--text-primary)]">
-        {{ selected.categories.length }}
-      </dd>
-    </div>
-    <div>
-      <dt class="text-[var(--text-secondary)]">Registros</dt>
-      <dd class="font-medium text-[var(--text-primary)]">
-        {{ selected.entries.length }}
-      </dd>
+      <dt>Registros</dt>
+      <dd>{{ selected.entries.length }}</dd>
     </div>
     @if ('receivables' in selected) {
       <div>
-        <dt class="text-[var(--text-secondary)]">Deudas</dt>
-        <dd class="font-medium text-[var(--text-primary)]">
-          {{ selected.receivables.length }}
-        </dd>
+        <dt>Deudas</dt>
+        <dd>{{ selected.receivables.length }}</dd>
       </div>
     }
   </dl>
-
-  <p class="text-sm text-[var(--text-primary)]">
-    Restaurar sustituye las categorías y los registros guardados en este navegador.
-    @if ('receivables' in selected) {
-      También sustituye las deudas por las de la copia.
-    } @else {
-      Esta copia antigua conserva las deudas de este navegador.
-    }
-    Si quieres conservar los datos actuales, cancela y guarda una copia antes de continuar.
-  </p>
-  <label class="flex w-fit items-center gap-2 text-sm text-[var(--text-primary)]">
+  <label class="flex min-h-11 items-center gap-3 text-sm">
     <input
       #appearance
       type="checkbox"
-      class="size-4 accent-[var(--accent)]"
+      class="size-5 shrink-0 accent-[var(--accent)]"
       [checked]="restoreAppearance()"
       [disabled]="busy()"
       (change)="restoreAppearance.set(appearance.checked)"
     />
-    Restaurar también el tema, el color de acento y la mascota si figura en la copia
+    <span>{{
+      selected.preferences.mascot
+        ? 'Restaurar también el tema, el color y la mascota'
+        : 'Restaurar también el tema y el color'
+    }}</span>
   </label>
-
+  <div
+    class="space-y-1 rounded-xl border-l-4 border-[var(--status-warning)] bg-[var(--bg-muted)] p-3 text-sm"
+  >
+    <p class="font-semibold">Se sustituirán los datos de este navegador</p>
+    @if ('receivables' in selected) {
+      <p>Las categorías, los registros y las deudas se reemplazarán por los datos de esta copia.</p>
+    } @else {
+      <p>
+        Se reemplazarán las categorías y los registros. Esta copia antigua conserva tus deudas
+        actuales.
+      </p>
+    }
+    <p>Para conservar los datos actuales, cancela y guarda una copia antes de restaurar.</p>
+  </div>
   <div class="flex flex-wrap gap-2">
+    <app-button size="sm" [disabled]="busy()" (click)="cancel.emit()">Cancelar</app-button>
     <app-button
       size="sm"
       variant="primary"
@@ -75,8 +68,5 @@
     >
       {{ restoring() ? 'Restaurando…' : 'Restaurar copia' }}
     </app-button>
-    <app-button size="sm" variant="ghost" [disabled]="busy()" (click)="cancel.emit()"
-      >Cancelar</app-button
-    >
   </div>
 </section>

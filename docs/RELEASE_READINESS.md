@@ -1,6 +1,8 @@
 # M-004 — Preparación para el uso real
 
-**18 de diciembre de 2026 · Primera categoría y pantallas sin datos, solo en local.** 106 pruebas en 18 archivos. Compilación para Pages con 537,17 kB iniciales sobre 500 kB. Chrome en perfil temporal con datos ficticios. Se probaron ambos tipos, cambio de icono, retorno a Inicio, primer gasto de 12,50 €, +1, consulta tras archivar, detalle vacío, alta normal y filtro sin avisos. A 390 × 844 px el botón de guardar consumo termina en el píxel 736. Se comprobaron anchos de 320, 390, 768 y 1280 px. Corregido desbordamiento de Inicio a 320 px con texto al 200 %. Se revisó el tema oscuro y se retrasó la lectura de Historial para comprobar la transición de carga a lista vacía con movimiento reducido.
+**18 de diciembre de 2026 · Ajustes y Drive, solo en local.** Pasaron 108 pruebas en 19 archivos. Compilación para Pages con 536,00 kB iniciales sobre 500 kB. Chrome a 390 × 844 px sin cuenta conectada pasó de 1639 a 876 px de alto. Se probaron tema, mascota, acento y restablecimiento. Con Google y Drive simulados en un perfil temporal se comprobaron conexión, cuenta sin copias, guardado y lectura de verificación, aviso de versión desconocida, cancelación, restauración de una versión anterior conservando la apariencia, desconexión y cuenta recordada. Se corrigieron desbordamientos al 200 % a 320 px. Revisados también 390, 768 y 1280 px. La simulación no acredita la conexión con Google real.
+
+**18 de diciembre de 2026 · Primera categoría y pantallas sin datos, en 97790f6.** 106 pruebas en 18 archivos. Compilación para Pages con 537,17 kB iniciales sobre 500 kB. Chrome en perfil temporal con datos ficticios. Se probaron ambos tipos, cambio de icono, retorno a Inicio, primer gasto de 12,50 €, +1, consulta tras archivar, detalle vacío, alta normal y filtro sin avisos. A 390 × 844 px el botón de guardar consumo termina en el píxel 736. Se comprobaron anchos de 320, 390, 768 y 1280 px. Corregido desbordamiento de Inicio a 320 px con texto al 200 %. Se revisó el tema oscuro y se retrasó la lectura de Historial para comprobar la transición de carga a lista vacía con movimiento reducido.
 
 **18 de diciembre de 2026 · Confirmaciones, en af3f3c8.** Pasaron 105 pruebas en 18 archivos con un trabajador tras bloquearse la ejecución con dos. Compilación de Pages con 533,73 kB iniciales sobre 500 kB. Chrome a 390 px con datos ficticios. El primer +1 desplazaba las siguientes tarjetas 44 px. Tras el cambio, las seis mantuvieron su posición. Comprobados Deshacer tras dos registros, cancelación de formulario, actualización de categoría, corrección en Historial y cobro. Se corrigió el desbordamiento de Deshacer con texto al 200 %. Sin desbordamiento del aviso a 320, 390, 768 y 1280 px al 100 % y al 200 %.
 
@@ -89,6 +91,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] Abrir las filas de Apariencia y la guía de límites con texto ampliado. En HTTPS autorizado comprobar las opciones del correo, Copias anteriores y la lectura del aviso antes de restaurar en un perfil de prueba.
 
 - [ ] En un perfil de prueba vacío, elegir unidades en Inicio, cambiar el icono, escribir el nombre y la unidad, cerrar el teclado y verificar que se puede guardar y usar +1 desde Inicio.
 

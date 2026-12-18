@@ -1,0 +1,23 @@
+<details>
+  <summary class="flex min-h-12 cursor-pointer items-center gap-3 py-1 text-sm">
+    <span
+      class="grid size-8 shrink-0 place-items-center rounded-xl bg-[var(--bg-muted)] text-[var(--accent)]"
+      aria-hidden="true"
+    >
+      <ng-content select="[preview]" />
+    </span>
+    <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 wrap-anywhere">
+      <span class="font-medium">{{ title() }}</span>
+      @if (value()) {
+        <span class="text-[var(--text-secondary)]">{{ value() }}</span>
+      }
+    </span>
+    <svg
+      lucideChevronDown
+      [size]="17"
+      class="chevron shrink-0 text-[var(--text-secondary)]"
+      aria-hidden="true"
+    ></svg>
+  </summary>
+  <div class="pt-2 pb-3"><ng-content /></div>
+</details>

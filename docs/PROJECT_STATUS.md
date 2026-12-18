@@ -1,8 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `af3f3c8`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `97790f6`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Primera categoría y pantallas sin datos · Solo en local
+## Ajustes y Google Drive · Solo en local
+
+Drive permanece arriba con acceso directo y copias manuales. Apariencia resume los valores actuales. La revisión de una copia detalla los datos afectados. Se probó la interfaz con respuestas simuladas de Drive. Faltan Google Drive real, Safari y revisión del propietario. [Pruebas](RELEASE_READINESS.md).
+
+## Primera categoría y pantallas sin datos · En la referencia
 
 Inicio permite comenzar con euros o unidades y regresar tras guardar la primera categoría activa. Se han unificado los estados vacíos y el indicador de carga. [Flujos](PRODUCT.md) y [comprobaciones](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Las propuestas posteriores al rediseño siguen pendientes.
 

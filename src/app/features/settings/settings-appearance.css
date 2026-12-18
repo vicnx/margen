@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+.accent-option {
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+}
+.accent-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+@media (hover: hover) {
+  .accent-option:hover {
+    border-color: var(--border-strong);
+  }
+}
+.mascot-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+}
+
+.accent-option {
+  max-width: 100%;
+}
+@container (width < 17rem) {
+  .accent-option {
+    flex-wrap: wrap;
+    padding-inline: 0.25rem;
+    gap: 0.25rem;
+  }
+}

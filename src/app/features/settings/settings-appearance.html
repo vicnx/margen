@@ -1,0 +1,138 @@
+<section aria-labelledby="appearance-heading" class="space-y-2">
+  <h2 id="appearance-heading" class="font-semibold">Apariencia</h2>
+  <app-card padding="sm">
+    <div class="divide-y">
+      <app-settings-section title="Tema visual" [value]="themeLabel()">
+        <svg preview lucidePalette [size]="19" aria-hidden="true"></svg>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          @for (option of themes; track option.id) {
+            @let selected = themeService.theme() === option.id;
+            <button
+              type="button"
+              class="accent-option flex items-center gap-3 rounded-xl p-2 text-left"
+              [attr.aria-pressed]="selected"
+              [attr.aria-description]="option.description"
+              [disabled]="restoring()"
+              (click)="themeService.setTheme(option.id)"
+            >
+              <span
+                class="grid size-10 shrink-0 content-center gap-1 rounded-lg border bg-[var(--bg-app)] p-2"
+                [attr.data-theme]="option.id"
+                aria-hidden="true"
+              >
+                <span class="h-1 w-3/4 rounded-full bg-[var(--text-primary)]"></span>
+                <span class="h-2 rounded-sm bg-[var(--bg-surface-elevated)]"></span>
+              </span>
+              <span class="min-w-0 flex-1 wrap-anywhere text-sm font-medium">{{
+                option.label
+              }}</span>
+              @if (selected) {
+                <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+              }
+            </button>
+          }
+        </div>
+      </app-settings-section>
+      <app-settings-section title="Color de acento" [value]="accentLabel()">
+        <span preview class="size-4 rounded-full bg-[var(--accent-solid)]"></span>
+        <p class="mb-4 text-xs text-[var(--text-secondary)]">
+          Elige el color de los botones y la navegación. Los avisos mantienen sus colores.
+        </p>
+
+        <div class="flex flex-wrap gap-2">
+          @for (accent of accents; track accent.id) {
+            @let isSelected = themeService.accent() === accent.id;
+
+            <button
+              class="accent-option inline-flex items-center min-h-11 gap-2 rounded-xl px-3 py-2 text-sm font-medium"
+              type="button"
+              [attr.aria-pressed]="isSelected"
+              [disabled]="busy()"
+              (click)="themeService.setAccent(accent.id)"
+            >
+              <span
+                class="h-3.5 w-3.5 shrink-0 rounded-full bg-[var(--accent)]"
+                [attr.data-accent]="accent.id"
+                aria-hidden="true"
+              ></span>
+              <span>{{ accent.label }}</span>
+              @if (isSelected) {
+                <svg lucideCheck [size]="14" class="shrink-0 text-[var(--accent)]"></svg>
+              }
+            </button>
+          }
+        </div>
+      </app-settings-section>
+      <app-settings-section title="Mascota" [value]="mascotName()">
+        <app-mascot-avatar preview [mascot]="mascotService.mascot()" class="size-7" />
+        <p class="mb-4 text-sm text-[var(--text-secondary)]">
+          Al elegir una mascota también se aplica su color. Puedes cambiarlo después.
+        </p>
+        <div class="mascot-grid" role="group" aria-label="Mascota">
+          @for (mascot of mascots; track mascot.id) {
+            @let isSelected = mascotService.mascot() === mascot.id;
+            <button
+              class="accent-option relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-3 text-sm font-medium"
+              type="button"
+              [attr.aria-pressed]="isSelected"
+              [attr.aria-disabled]="mascotService.saving()"
+              [disabled]="restoring()"
+              (click)="mascotService.select(mascot.id)"
+            >
+              <app-mascot-avatar [mascot]="mascot.id" class="size-10" />
+              <span>
+                <span class="block">{{ mascot.name }}</span>
+                <span class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                  <span
+                    class="size-2 rounded-full bg-[var(--accent)]"
+                    [attr.data-accent]="mascot.accent"
+                    aria-hidden="true"
+                  ></span>
+                  {{ mascot.accentLabel }}
+                </span>
+              </span>
+              @if (isSelected) {
+                <svg
+                  lucideCheck
+                  [size]="14"
+                  class="absolute top-1 right-1 text-[var(--accent)]"
+                  aria-hidden="true"
+                ></svg>
+              }
+            </button>
+          }
+        </div>
+      </app-settings-section>
+    </div>
+    @if (mascotService.saveFailed()) {
+      <p class="field-error mt-3" role="alert">
+        No se pudo guardar la mascota y su color. Selecciona la mascota de nuevo para reintentar.
+      </p>
+    }
+    @for (preference of themeService.unsavedPreferences(); track preference) {
+      @if (preference === 'theme') {
+        <app-load-error
+          message="El tema solo se ha aplicado a esta sesión."
+          [disabled]="restoring()"
+          (retry)="themeService.setTheme(themeService.theme())"
+        />
+      } @else {
+        <app-load-error
+          message="El color solo se ha aplicado a esta sesión."
+          [disabled]="busy()"
+          (retry)="themeService.setAccent(themeService.accent())"
+        />
+      }
+    }
+    <app-button
+      class="mt-2 max-w-full"
+      variant="ghost"
+      size="sm"
+      [disabled]="busy()"
+      (click)="themeService.resetDefaults()"
+    >
+      <svg lucideRotateCcw [size]="15" aria-hidden="true"></svg>
+      <span class="whitespace-normal">Restablecer tema y color</span>
+    </app-button>
+  </app-card>
+</section>

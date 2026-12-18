@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Ajustes y Google Drive en móvil
+
+- **Objetivo.** Reducir desplazamientos, separar las acciones de cuenta y destacar los efectos de la restauración.
+- **Cambios.** Settings usa SettingsAppearance y SettingsSection. SettingsBackup, BackupConnection, BackupHistory y BackupPreview diferencian cuenta, última copia, versiones anteriores y revisión. SettingsCredits y Button permiten ajustar el texto. Se mantienen los servicios y el formato de copia. Actualizados producto, arquitectura, guía de Drive, estado y preparación.
+- **Comprobaciones.** Nuevas pruebas de BackupPreview para versiones antiguas y actuales. Se corrigieron desbordamientos con texto ampliado. Pasaron 108 pruebas, Prettier y compilación con aviso de tamaño. [Mediciones y flujos con Drive simulado](RELEASE_READINESS.md).
+- **Estado.** Local sobre 97790f6. Pendientes Safari y Drive real. Se mantienen las propuestas para después del rediseño.
+
 ## 2026-12-18 · Primera categoría, pantallas vacías y carga
 
 - **Objetivo.** Simplificar el primer registro y explicar qué hacer cuando no hay datos. El alta siempre empezaba en euros y el cero del límite era solo un ejemplo.

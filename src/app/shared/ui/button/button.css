@@ -1,10 +1,13 @@
 :host {
   display: inline-flex;
+  max-width: var(--button-max-width, none);
   flex-shrink: 0;
   min-height: var(--button-touch-size, auto);
 }
 
 button {
   width: var(--button-width, auto);
+  max-width: var(--button-max-width, none);
+  white-space: var(--button-white-space, nowrap);
   min-width: var(--button-touch-size, auto);
 }
