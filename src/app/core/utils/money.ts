@@ -24,3 +24,8 @@ export function toMinorUnits(
   }
   return cents;
 }
+
+export function formatMoneyInput(minorUnits: number): string {
+  const cents = BigInt(minorUnits);
+  return `${cents / 100n},${String(cents % 100n).padStart(2, '0')}`;
+}

@@ -23,6 +23,7 @@ import {
 } from '../../core/models/receivable.model';
 import { MascotService } from '../../core/services/mascot.service';
 import { ReceivableService } from '../../core/services/receivable.service';
+import { formatMoneyInput } from '../../core/utils/money';
 import { getTodayKey } from '../../core/utils/period';
 import { groupReceivables } from '../../core/utils/receivable-groups';
 import { Button } from '../../shared/ui/button/button';
@@ -117,12 +118,11 @@ export class Receivables implements OnInit {
     this.deleteId.set(null);
     this.error.set('');
     this.fieldError.set(null);
-    const cents = BigInt(record?.amountMinorUnits ?? 0);
     this.editor.set({
       id: record?.id,
       draft: {
         person: record?.person ?? '',
-        amount: record ? `${cents / 100n},${String(cents % 100n).padStart(2, '0')}` : '',
+        amount: record ? formatMoneyInput(record.amountMinorUnits) : '',
         concept: record?.concept ?? '',
         date: record?.date ?? getTodayKey(),
       },

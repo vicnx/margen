@@ -1,6 +1,8 @@
 # M-004 — Preparación para el uso real
 
-**18 de diciembre de 2026 · Pantallas móviles, solo en local.** Pasaron 101 pruebas en 18 archivos. Compilación de Pages con 527,22 kB iniciales sobre 500 kB. Chrome con muestra ficticia a 390 × 844 px mostró cuatro categorías completas frente a ninguna, el título de la lista pasó de 935 a 80 px. Se ven siete registros en dos días. Ajustes pasó de 1945 a 1651 px de alto. Sin desbordamiento horizontal observado en las cinco vistas a 320, 390, 768 y 1280 px. Probados el alta inicial, la edición, cancelar el alta, archivar y marcar una deuda como cobrada. Falta Safari real.
+**18 de diciembre de 2026 · Registro móvil, solo en local.** Pasaron 103 pruebas en 18 archivos y la compilación para Pages con 527,53 kB sobre 500 kB. Chrome sin desbordamiento en el formulario a 320, 390, 768 y 1280 px. Con datos ficticios rechazó 12,345 € y guardó 12,50 € de ayer con nota. El mes pasó de 164,35 a 176,85 € y Hoy mantuvo 24,50 €. Al corregir a 10.25 para hoy desde Historial se vieron 174,60 € y 34,75 €. Un consumo de 1,125 se añadió a 8 y mostró 9,125.
+
+**18 de diciembre de 2026 · Pantallas móviles, en 4bb5930.** Pasaron 101 pruebas en 18 archivos. Compilación de Pages con 527,22 kB iniciales sobre 500 kB. Chrome con muestra ficticia a 390 × 844 px mostró cuatro categorías completas frente a ninguna, el título de la lista pasó de 935 a 80 px. Se ven siete registros en dos días. Ajustes pasó de 1945 a 1651 px de alto. Sin desbordamiento horizontal observado en las cinco vistas a 320, 390, 768 y 1280 px. Probados el alta inicial, la edición, cancelar el alta, archivar y marcar una deuda como cobrada. Falta Safari real.
 
 **18 de diciembre de 2026 · Inicio móvil, en ccb4451.** Pasaron 100 pruebas en 18 archivos y el build de Pages con 527,75 kB iniciales, 27,75 kB sobre el presupuesto y 7,40 kB más que la referencia. Chrome con datos ficticios a 390 × 844 px mostró tres tarjetas completas frente a dos de la versión publicada. Se revisó la primera visita, los cuatro temas, anchos entre 320 y 1440 px, texto ampliado y cadenas largas. Se corrigieron columnas estrechas en tableta y etiquetas de navegación superpuestas al 200 %. Con emulación táctil se probaron +1, Deshacer, mascota, filtros con y sin avisos, acceso al detalle y apertura de formulario. También se comprobó guardado, cancelación, actualización de cantidades y acceso a Me deben. [Revisión de diseño](INICIO_MOVIL.md).
 
@@ -81,6 +83,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] En Inicio e Historial comprobar el teclado decimal, la visibilidad de Guardar, los atajos Hoy y Ayer y la selección de otra fecha con el calendario nativo.
 
 - [ ] Desde el icono, probar el teclado y el retorno del foco al crear, editar y cancelar. Revisar con VoiceOver la fecha de los registros, el despliegue de periodos, el total tras un cobro y el restablecimiento de la apariencia.
 

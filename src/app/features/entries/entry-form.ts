@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   OnChanges,
   afterNextRender,
   inject,
@@ -17,6 +18,8 @@ import { FieldValidationError, FormField } from '../../core/models/field-error.m
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getEntryDay } from '../../core/utils/entry-history';
+import { formatMoneyInput } from '../../core/utils/money';
+import { shiftCalendarDate } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 
 @Component({
@@ -37,9 +40,10 @@ export class EntryForm implements OnChanges {
   protected readonly error = signal('');
   protected readonly fieldError = signal<FieldValidationError | null>(null);
   protected readonly today = this.localDay.today;
+  protected readonly yesterday = computed(() => shiftCalendarDate(this.today(), 'daily', -1));
   protected readonly noteMax = ENTRY_NOTE_MAX;
   protected date: string | null = null;
-  protected amount: number | null = null;
+  protected amount = '';
   protected note = '';
 
   constructor() {
@@ -50,15 +54,27 @@ export class EntryForm implements OnChanges {
     const target = this.target();
     if ('categoryId' in target) {
       this.date = getEntryDay(target);
-      this.amount = target.type === 'monetary' ? target.amountMinorUnits / 100 : target.amount;
+      if (target.type === 'monetary') {
+        this.amount = formatMoneyInput(target.amountMinorUnits);
+      } else {
+        this.amount = target.amount.toLocaleString('es-ES', {
+          useGrouping: false,
+          maximumSignificantDigits: 17,
+        });
+      }
       this.note = target.note;
     } else {
       this.date = null;
-      this.amount = null;
+      this.amount = '';
       this.note = '';
     }
     this.error.set('');
     this.fieldError.set(null);
+  }
+
+  protected selectDate(day: string | null): void {
+    this.date = day;
+    this.clearFieldError('date');
   }
 
   protected clearFieldError(field: FormField): void {
@@ -86,7 +102,7 @@ export class EntryForm implements OnChanges {
     } catch (error) {
       if (error instanceof FieldValidationError) {
         this.fieldError.set(error);
-        if (error.field === 'date' || error.field === 'note') {
+        if (error.field === 'note') {
           const details = this.optionalFields()?.nativeElement;
           if (details) details.open = true;
         }

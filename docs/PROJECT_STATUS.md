@@ -1,8 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `ccb4451`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `4bb5930`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Pantallas móviles · Solo en local
+## Registro móvil · Solo en local
+
+Inicio e Historial comparten un formulario con fecha visible, Hoy, Ayer y entrada decimal con coma o punto. Comprobados el alta de ayer y la corrección a hoy en Chrome. Pendiente teclado real de Safari. [Evidencia](RELEASE_READINESS.md).
+
+## Pantallas móviles · En la referencia
 
 Continúa la revisión de diseño en Categorías, detalle, Historial, Me deben y Ajustes. Se priorizan la lista y los movimientos y se aclara el alcance de restablecer la apariencia. [Flujos](PRODUCT.md) y [pruebas locales](RELEASE_READINESS.md). Pendientes la revisión visual del propietario y Safari real.
 

@@ -85,6 +85,6 @@ export interface CategoryTrendPeriod {
 
 export interface EntryDraft {
   readonly date: string;
-  readonly amount: number | null;
+  readonly amount: string | number | null;
   readonly note: string;
 }

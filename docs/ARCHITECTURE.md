@@ -66,6 +66,7 @@ Los datos de negocio y las preferencias visuales se guardan en IndexedDB mediant
 #### Registros (`Entry`)
 
 - Identificador UUID, referencia de categoría, nombre de categoría al registrar, tipo, cantidad y límite vigente como snapshot.
+- EntryForm conserva el texto introducido con teclado decimal. EntryDraft acepta texto o número para mantener el atajo +1. EntryDataService valida la entrada y convierte los importes con toMinorUnits antes de persistirlos. EntryForm y Me deben comparten formatMoneyInput para editar céntimos sin pasar por una división en coma flotante. Ayer se calcula con shiftCalendarDate sobre el día local.
 - Los importes monetarios se guardan en céntimos enteros. Las cantidades conservan sus decimales. Los totales cuantificables suman esos valores en base diez antes de convertir el resultado a un número para el margen y su presentación.
 - Los límites y los importes monetarios admiten hasta dos decimales. El límite admite cero para indicar que la categoría no tiene límite. El importe de un registro debe ser mayor que cero.
 - `occurredAt` guarda el instante ISO 8601 en UTC. `timeZone` y `periodKey` guardan la zona y el periodo local al registrar.

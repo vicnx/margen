@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Registro móvil de gastos y consumos
+
+- **Objetivo.** Continuar la revisión móvil. La fecha quedaba plegada junto a la nota y el navegador interpretaba los decimales.
+- **Cambios.** EntryForm muestra Hoy, Ayer y el calendario, destaca el importe y amplía Guardar. EntryDraft y EntryDataService admiten texto decimal. money.ts y Receivables comparten el formato de edición. Sin cambios en los datos almacenados. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Dos pruebas nuevas en data.integration.spec.ts, 103 pruebas correctas y compilación con aviso de tamaño. [Resultados del alta y la corrección en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre 4bb5930. Pendiente validar Safari y teclado desde el icono del iPhone.
+
 ## 2026-12-18 · Revisión móvil de Categorías, detalle, Historial, Me deben y Ajustes
 
 - **Objetivo.** Continuar la revisión de Inicio. El formulario ocultaba la lista de categorías, se repetían fechas y Restablecer junto a Drive resultaba ambiguo.

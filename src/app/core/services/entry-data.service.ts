@@ -195,15 +195,27 @@ function readEntryDate(value: string, period: PeriodType) {
   };
 }
 
-function readAmount(amount: number | null, type: CategoryType): number {
+function readAmount(amount: EntryDraft['amount'], type: CategoryType): number {
   const monetary = type === 'monetary';
-  if (amount === null || !Number.isFinite(amount) || amount <= 0) {
-    throw new FieldValidationError(
-      'amount',
-      monetary ? 'Indica un importe positivo.' : 'Indica una cantidad positiva.',
-    );
+  const value = typeof amount === 'string' ? amount.trim() : amount;
+  if (value !== null && value !== '') {
+    if (monetary) {
+      const cents = toMinorUnits(value);
+      if (cents > 0) return cents;
+    } else {
+      const quantity =
+        typeof value === 'number'
+          ? value
+          : /^\d+(?:[.,]\d+)?$/.test(value)
+            ? Number(value.replace(',', '.'))
+            : NaN;
+      if (Number.isFinite(quantity) && quantity > 0) return quantity;
+    }
   }
-  return monetary ? toMinorUnits(amount) : amount;
+  throw new FieldValidationError(
+    'amount',
+    monetary ? 'Indica un importe positivo.' : 'Indica una cantidad positiva.',
+  );
 }
 
 function validateEntry(entry: Entry): void {
@@ -220,7 +232,10 @@ function validateEntry(entry: Entry): void {
     throw new Error('El registro debe incluir una fecha, zona horaria y periodo válidos.');
   }
   if (entry.note.length > ENTRY_NOTE_MAX) {
-    throw new FieldValidationError('note', `La nota no puede superar los ${ENTRY_NOTE_MAX} caracteres.`);
+    throw new FieldValidationError(
+      'note',
+      `La nota no puede superar los ${ENTRY_NOTE_MAX} caracteres.`,
+    );
   }
 
   if (entry.type === 'monetary') {

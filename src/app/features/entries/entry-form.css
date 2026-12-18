@@ -1,3 +1,38 @@
 :host {
   display: block;
 }
+
+.amount {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.date-row button {
+  min-height: 44px;
+  flex: 1;
+  cursor: pointer;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  color: var(--text-primary);
+}
+
+.date-row button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.date-row input {
+  flex: 2 0 9.5rem;
+  max-width: 100%;
+}

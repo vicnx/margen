@@ -50,6 +50,45 @@ describe('MARGEN persistence', () => {
     entries = TestBed.inject(EntryDataService);
   });
 
+  it('accepts localized input and rejects ambiguous or fractional cents', async () => {
+    const category = await categories.create({
+      name: 'Café',
+      icon: '☕',
+      type: 'monetary',
+      currency: 'EUR',
+      period: 'monthly',
+      limitMinorUnits: 0,
+    });
+    const draft = { date: '2026-03-01', amount: '0,29', note: '' };
+    const saved = await entries.create(category.id, draft);
+    expect(saved).toMatchObject({ amountMinorUnits: 29 });
+    await expect(entries.correct(saved.id, { ...draft, amount: '12.50' })).resolves.toMatchObject({
+      amountMinorUnits: 1250,
+    });
+    for (const amount of ['0', '1,234', '1.2,3', '1e2', '']) {
+      await expect(entries.create(category.id, { ...draft, amount })).rejects.toMatchObject({
+        field: 'amount',
+      });
+    }
+    expect(await database.entries.count()).toBe(1);
+  });
+
+  it('keeps fractional quantities without applying money precision', async () => {
+    const category = await categories.create({
+      name: 'Agua',
+      icon: '💧',
+      type: 'quantity',
+      unit: 'l',
+      period: 'daily',
+      limit: 0,
+    });
+    const draft = { date: '2026-03-01', amount: '0,125', note: '' };
+    await expect(entries.create(category.id, draft)).resolves.toMatchObject({ amount: 0.125 });
+    await expect(entries.create(category.id, { ...draft, amount: '1,2.3' })).rejects.toMatchObject({
+      field: 'amount',
+    });
+  });
+
   afterEach(async () => {
     await database.delete();
     Object.assign(Dexie.dependencies, dependencies);
