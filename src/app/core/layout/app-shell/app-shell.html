@@ -1,14 +1,4 @@
 <div class="flex min-h-screen flex-col bg-[var(--bg-app)] text-[var(--text-primary)] md:flex-row">
-  <!-- Barra superior móvil -->
-  <header
-    [class.hidden]="onDashboard()"
-    class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-sm md:hidden"
-  >
-    <a routerLink="/dashboard" class="flex items-center gap-2.5">
-      <img src="favicon.svg" alt="" width="32" height="32" class="shrink-0 rounded-xl" />
-      <span class="text-base font-semibold tracking-tight">MARGEN</span>
-    </a>
-  </header>
   <!-- Barra lateral escritorio -->
   <aside
     class="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[var(--border-subtle)] md:bg-[var(--bg-surface)] md:px-4 md:py-6"

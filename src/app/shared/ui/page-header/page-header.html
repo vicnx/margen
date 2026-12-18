@@ -1,6 +1,8 @@
-<header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-  <div class="min-w-0 flex-1 space-y-1">
-    <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+<header class="flex flex-wrap items-center justify-between gap-3">
+  <div class="min-w-0 space-y-1">
+    <h1
+      class="break-words text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+    >
       {{ title() }}
     </h1>
     @if (subtitle()) {
@@ -10,7 +12,7 @@
     }
   </div>
 
-  <div class="flex shrink-0 flex-wrap items-center gap-2 empty:hidden">
+  <div class="flex min-w-0 flex-wrap items-center gap-2 empty:hidden">
     <ng-content select="[actions]" />
   </div>
 </header>

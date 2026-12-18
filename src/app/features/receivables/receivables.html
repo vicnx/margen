@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-2xl space-y-5">
+<div class="mx-auto max-w-2xl space-y-4">
   <a
     routerLink="/dashboard"
     class="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium text-[var(--accent)] hover:underline"
@@ -31,7 +31,7 @@
 
   @if (editor(); as editing) {
     @let invalid = fieldError();
-    <app-card>
+    <app-card padding="sm">
       <form class="space-y-4" (ngSubmit)="save()">
         <h2 class="text-base font-semibold">{{ editing.id ? 'Editar deuda' : 'Nueva deuda' }}</h2>
         <fieldset class="grid min-w-0 gap-4 sm:grid-cols-2" [disabled]="busy()">
@@ -111,7 +111,7 @@
   }
 
   @if (!loadError()) {
-    <app-card>
+    <app-card padding="sm">
       <h2
         id="receivable-pending"
         tabindex="-1"
@@ -123,6 +123,12 @@
         <p class="mt-1 break-words text-3xl font-semibold tabular-nums" aria-live="polite">
           {{ total() }}
         </p>
+        @if (pending().length) {
+          <p class="mt-1 text-sm text-[var(--text-secondary)]">
+            {{ pending().length }} {{ pending().length === 1 ? 'deuda' : 'deudas' }} ·
+            {{ pendingGroups().length }} {{ pendingGroups().length === 1 ? 'persona' : 'personas' }}
+          </p>
+        }
         @if (pending().length === 0) {
           <div class="mt-3 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
             <app-mascot-avatar class="size-10" [mascot]="mascot()" />
@@ -173,7 +179,13 @@
                 <summary
                   class="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 [&::-webkit-details-marker]:hidden"
                 >
-                  <span class="min-w-0 flex-1 break-words font-semibold">{{ person.person }}</span>
+                  <span class="min-w-0 flex-1 break-words font-semibold"
+                    >{{ person.person }}
+                    <span class="block text-xs font-normal text-[var(--text-secondary)]"
+                      >{{ person.records.length }}
+                      {{ person.records.length === 1 ? 'deuda' : 'deudas' }}</span
+                    >
+                  </span>
                   <strong class="min-w-0 break-all tabular-nums">{{
                     formatAmount(person.total)
                   }}</strong>

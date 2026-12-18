@@ -2,12 +2,6 @@
   display: block;
 }
 
-@media (pointer: coarse) {
-  :host {
-    --button-touch-size: 44px;
-  }
-}
-
 .categories {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.5rem), 1fr));

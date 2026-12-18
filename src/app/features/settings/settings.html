@@ -1,23 +1,7 @@
-<div class="space-y-8">
-  <app-page-header
-    title="Ajustes"
-    subtitle="Personaliza la apariencia y gestiona los datos guardados en este navegador."
-  >
-    <div actions>
-      <app-button
-        variant="ghost"
-        size="sm"
-        [disabled]="restoringBackup() || mascotService.saving()"
-        (click)="resetPreferences()"
-      >
-        <svg lucideRotateCcw [size]="15"></svg>
-        <span>Restablecer</span>
-      </app-button>
-    </div>
-  </app-page-header>
-
+<div class="space-y-5">
+  <app-page-header title="Ajustes" />
   @if (demoAvailable) {
-    <app-card>
+    <app-card padding="sm">
       <h2 class="text-base font-semibold text-[var(--text-primary)]">Datos de prueba</h2>
       <p class="mt-1 text-sm text-[var(--text-secondary)]">
         Al retirarlos, se borran las categorías de prueba y sus registros.
@@ -50,15 +34,15 @@
 
   <section aria-labelledby="mascot-heading" class="space-y-4">
     <h2 id="mascot-heading" class="text-base font-semibold text-[var(--text-primary)]">Mascota</h2>
-    <app-card>
+    <app-card padding="sm">
       <p class="mb-4 text-sm text-[var(--text-secondary)]">
-        Elige quién te acompaña. Al seleccionarla, la app aplica su color de acento.
+        Al elegir una mascota también se aplica su color. Puedes cambiarlo después.
       </p>
-      <div class="flex flex-wrap gap-3" role="group" aria-labelledby="mascot-heading">
+      <div class="mascot-grid" role="group" aria-labelledby="mascot-heading">
         @for (mascot of mascots; track mascot.id) {
           @let isSelected = mascotService.mascot() === mascot.id;
           <button
-            class="accent-option inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-medium"
+            class="accent-option relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-3 text-sm font-medium"
             type="button"
             [attr.aria-pressed]="isSelected"
             [attr.aria-disabled]="mascotService.saving()"
@@ -81,7 +65,7 @@
               <svg
                 lucideCheck
                 [size]="14"
-                class="shrink-0 text-[var(--accent)]"
+                class="absolute top-1 right-1 text-[var(--accent)]"
                 aria-hidden="true"
               ></svg>
             }
@@ -105,18 +89,18 @@
       </h2>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="theme-grid">
       @for (option of themes; track option.id) {
         @let isSelected = themeService.theme() === option.id;
 
         <button
-          class="theme-option flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left"
+          class="theme-option relative flex w-full items-start justify-between gap-2 rounded-2xl p-3 text-left"
           type="button"
           [attr.aria-pressed]="isSelected"
           [disabled]="restoringBackup()"
           (click)="selectTheme(option.id)"
         >
-          <div class="flex min-w-0 items-center gap-3.5">
+          <div class="flex min-w-0 flex-col items-start gap-2">
             <!-- Mini muestra del tema -->
             <div
               class="flex h-12 w-16 shrink-0 flex-col justify-between rounded-xl border border-white/10 bg-[var(--bg-app)] p-2"
@@ -147,7 +131,7 @@
           </div>
 
           <span
-            class="theme-check flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors"
+            class="theme-check absolute top-3 right-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors"
             aria-hidden="true"
           >
             <svg lucideCheck [size]="14" [strokeWidth]="2.5"></svg>
@@ -177,18 +161,17 @@
       </h2>
     </div>
 
-    <app-card>
+    <app-card padding="sm">
       <p class="mb-4 text-xs text-[var(--text-secondary)]">
-        El color de acento se combina libremente con cualquier tema sin alterar los colores
-        semánticos de estado.
+        Elige el color de los botones y la navegación. Los avisos mantienen sus colores.
       </p>
 
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-wrap gap-2">
         @for (accent of accents; track accent.id) {
           @let isSelected = themeService.accent() === accent.id;
 
           <button
-            class="accent-option inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium"
+            class="accent-option inline-flex items-center min-h-11 gap-2 rounded-xl px-3 py-2 text-sm font-medium"
             type="button"
             [attr.aria-pressed]="isSelected"
             [disabled]="restoringBackup() || mascotService.saving()"
@@ -222,14 +205,24 @@
     </app-card>
   </section>
 
+  <app-button
+    variant="ghost"
+    size="sm"
+    [disabled]="restoringBackup() || mascotService.saving()"
+    (click)="resetPreferences()"
+  >
+    <svg lucideRotateCcw [size]="15"></svg>
+    <span>Restablecer tema y color</span>
+  </app-button>
+
   <!-- Vista previa de estados semánticos -->
   <section aria-labelledby="states-heading" class="space-y-4">
     <h2 id="states-heading" class="text-base font-semibold text-[var(--text-primary)]">
-      Coherencia de estados
+      Cómo interpretar los límites
     </h2>
 
-    <app-card>
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+    <app-card padding="sm">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
         @for (preview of statusPreviews; track preview.status) {
           <div class="space-y-2.5">
             <div class="flex items-center justify-between text-xs">

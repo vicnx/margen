@@ -57,6 +57,23 @@ describe('History', () => {
     button!.click();
   }
 
+  it('groups entries by day and keeps the newest day first', async () => {
+    listPage.mockResolvedValueOnce({
+      entries: [second, { ...second, id: 'same-day' }, first],
+      nextCursor: null,
+    });
+    await render();
+
+    const groups = Array.from(view.querySelectorAll('section'), (group) => [
+      group.querySelector<HTMLTimeElement>('h2 time')?.dateTime,
+      group.querySelectorAll('li').length,
+    ]);
+    expect(groups).toEqual([
+      ['2026-12-02', 2],
+      ['2026-12-01', 1],
+    ]);
+  });
+
   it('distinguishes a failed first read from an empty history and retries it', async () => {
     listPage.mockRejectedValueOnce(new Error('Read failed'));
     await render();

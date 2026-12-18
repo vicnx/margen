@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { isActive, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideClock,
   LucideDynamicIcon,
@@ -17,7 +17,6 @@ import { NavItem } from '../../models/navigation.model';
   styleUrl: './app-shell.css',
 })
 export class AppShell {
-  protected readonly onDashboard = isActive('/dashboard', inject(Router));
   protected readonly navItems: readonly NavItem[] = [
     { label: 'Inicio', route: '/dashboard', icon: LucideLayoutDashboard },
     { label: 'Categorías', route: '/categories', icon: LucideLayers },

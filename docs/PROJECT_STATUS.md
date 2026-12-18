@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia publicada es `424c951` en `master` y `origin/master`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `ccb4451`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Inicio móvil · Revisión local
+## Pantallas móviles · Solo en local
 
-El propietario autorizó revisar y aplicar mejoras de diseño a Inicio. La nueva cabecera integra la fecha y Me deben, las tarjetas muestran el margen y se puede filtrar por Avisos. Solo en local. En producción Me deben permanece tras la lista. [Decisiones y propuestas pendientes](INICIO_MOVIL.md). Pasaron 100 pruebas, la compilación para Pages y las [comprobaciones en Chrome](RELEASE_READINESS.md). Quedan el teclado, VoiceOver y la validación desde el icono del iPhone.
+Continúa la revisión de diseño en Categorías, detalle, Historial, Me deben y Ajustes. Se priorizan la lista y los movimientos y se aclara el alcance de restablecer la apariencia. [Flujos](PRODUCT.md) y [pruebas locales](RELEASE_READINESS.md). Pendientes la revisión visual del propietario y Safari real.
+
+## Inicio móvil · En la referencia
+
+El propietario autorizó revisar y aplicar mejoras de diseño a Inicio. La nueva cabecera integra la fecha y Me deben, las tarjetas muestran el margen y se puede filtrar por Avisos. En la publicación verificada de 424c951 Me deben seguía tras la lista. [Decisiones y propuestas pendientes](INICIO_MOVIL.md). Pasaron 100 pruebas, la compilación para Pages y las [comprobaciones en Chrome](RELEASE_READINESS.md). Quedan el teclado, VoiceOver y la validación desde el icono del iPhone.
 
 ## Zoom táctil · Publicado en GitHub Pages
 

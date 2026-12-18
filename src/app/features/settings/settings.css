@@ -49,3 +49,17 @@
   background-color: var(--accent-solid);
   color: var(--accent-contrast);
 }
+
+.mascot-grid,
+.theme-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mascot-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+}
+
+.theme-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}

@@ -1,7 +1,9 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Entry, EntryPageCursor } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
+import { getEntryDay } from '../../core/utils/entry-history';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
@@ -15,6 +17,7 @@ const PAGE_SIZE = 30;
 @Component({
   selector: 'app-history',
   imports: [
+    DatePipe,
     PageHeader,
     Card,
     Button,
@@ -35,6 +38,17 @@ export class History implements OnInit {
   protected readonly nextCursor = signal<EntryPageCursor | null>(null);
   protected readonly correctedEntry = signal<Entry | null>(null);
   protected readonly editingId = signal<string | null>(null);
+  // Solo agrupamos fechas contiguas para respetar el orden de paginación entre zonas horarias.
+  protected readonly days = computed(() => {
+    const groups: { day: string; entries: Entry[] }[] = [];
+    for (const entry of this.entries() ?? []) {
+      const day = getEntryDay(entry);
+      const last = groups.at(-1);
+      if (last?.day === day) last.entries.push(entry);
+      else groups.push({ day, entries: [entry] });
+    }
+    return groups;
+  });
   protected readonly correctionOutsidePage = computed(() => {
     const corrected = this.correctedEntry();
     return corrected && !this.entries()?.some(({ id }) => id === corrected.id)

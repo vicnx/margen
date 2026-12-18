@@ -2,6 +2,13 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Revisión móvil de Categorías, detalle, Historial, Me deben y Ajustes
+
+- **Objetivo.** Continuar la revisión de Inicio. El formulario ocultaba la lista de categorías, se repetían fechas y Restablecer junto a Drive resultaba ambiguo.
+- **Cambios.** AppShell, Dashboard y PageHeader comparten criterios de cabecera y tamaño táctil. Categories abre CategoryForm al crear o editar y en la primera visita sin categorías. CategoryDetail prioriza movimientos sobre CategoryTrend. History agrupa por día con prueba de regresión. Receivables distingue deudas y personas. Settings reúne las opciones de apariencia. Actualizados producto, arquitectura, estado y preparación. Sin migraciones ni dependencias.
+- **Verificación.** Pasaron 101 pruebas y la compilación con aviso de tamaño. [Mediciones y flujos en Chrome](RELEASE_READINESS.md). Comparativa local con diez capturas ficticias en .chatgpt/capturas/pantallas-comparativa.html.
+- **Estado.** Solo en local sobre ccb4451. Pendientes revisión del propietario y Safari en iPhone.
+
 ## 2026-12-18 · Revisión móvil de Inicio
 
 - **Objetivo y hallazgos.** El margen requería abrir el resumen, había dos cabeceras en móvil y Me deben quedaba al final. Se estudiaron referencias y se compararon capturas con la misma muestra. [Auditoría, decisiones y pendientes](INICIO_MOVIL.md).

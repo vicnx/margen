@@ -1,8 +1,8 @@
 @let state = detail();
-<div class="space-y-6">
+<div class="space-y-4">
   <a
     [routerLink]="fromDashboard() ? '/dashboard' : '/categories'"
-    class="inline-flex py-2 text-sm font-medium text-[var(--accent)] hover:underline"
+    class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--accent)] hover:underline"
   >
     ← {{ fromDashboard() ? 'Inicio' : 'Categorías' }}
   </a>
@@ -15,14 +15,12 @@
       [subtitle]="state.category.archived ? 'Categoría archivada' : ''"
     />
 
-    <app-card>
+    <app-card padding="sm">
       <h2 class="text-base font-semibold text-[var(--text-primary)]">
         {{ marginTitles[currentProgress.period] }}
       </h2>
       <app-category-margin [progress]="currentProgress" />
     </app-card>
-
-    <app-category-trend [history]="history" [today]="today()" />
 
     <section aria-labelledby="category-history-title" class="space-y-3">
       <h2 id="category-history-title" class="text-lg font-semibold text-[var(--text-primary)]">
@@ -147,6 +145,7 @@
         </ol>
       }
     </section>
+    <app-category-trend [history]="history" [today]="today()" />
   } @else if (state.status === 'loading') {
     <p role="status" class="text-sm text-[var(--text-secondary)]">Cargando categoría…</p>
   } @else {

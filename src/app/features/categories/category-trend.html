@@ -1,5 +1,5 @@
 @let data = chart();
-<app-card>
+<app-card padding="sm">
   <section class="space-y-4" aria-labelledby="category-trend-title">
     <h2 id="category-trend-title" class="text-base font-semibold text-[var(--text-primary)]">
       {{ data.title }}
@@ -29,7 +29,7 @@
       </ol>
     } @else {
       <p class="text-sm text-[var(--text-secondary)]">
-        Aún no hay registros en {{ data.unit }} para estos periodos.
+        La gráfica aparecerá cuando haya registros de periodos anteriores en {{ data.unit }}.
       </p>
     }
   </section>

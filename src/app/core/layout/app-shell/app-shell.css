@@ -3,6 +3,12 @@
   container-type: inline-size;
 }
 
+@media (pointer: coarse) {
+  :host {
+    --button-touch-size: 44px;
+  }
+}
+
 /* Las etiquetas de las cuatro pestañas necesitan más espacio al ampliar el texto. */
 @container (width < 19rem) {
   .mobile-nav {
