@@ -136,7 +136,7 @@
     <div class="form-actions">
       <app-button type="submit" variant="primary" [disabled]="saving()">
         @if (!editingId) {
-          <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+          <svg [lucideIcon]="icons.plus" [size]="16" aria-hidden="true"></svg>
         }
         <span>{{ saving() ? 'Guardando…' : submitLabel() }}</span>
       </app-button>

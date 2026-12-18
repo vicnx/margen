@@ -30,7 +30,7 @@
         [disabled]="busy()"
         (click)="cloud.save()"
       >
-        <svg lucideCloudUpload [size]="17" aria-hidden="true"></svg>
+        <svg [lucideIcon]="icons.cloudUpload" [size]="17" aria-hidden="true"></svg>
         <span class="whitespace-normal">{{
           operation === 'save'
             ? 'Guardando y verificando…'
@@ -83,5 +83,5 @@
   </details>
 }
 <app-button class="mt-2" size="sm" variant="ghost" [disabled]="busy()" (click)="cloud.refresh()">
-  <svg lucideRefreshCw [size]="15" aria-hidden="true"></svg>Actualizar lista
+  <svg [lucideIcon]="icons.refreshCw" [size]="15" aria-hidden="true"></svg>Actualizar lista
 </app-button>

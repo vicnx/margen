@@ -10,8 +10,9 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideChevronDown } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
+import { icons } from '../../core/models/icons';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { FieldValidationError } from '../../core/models/field-error.model';
 import {
@@ -43,7 +44,7 @@ const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'
     ConfirmationBadge,
     DatePipe,
     FormsModule,
-    LucideChevronDown,
+    LucideDynamicIcon,
     MascotAvatar,
     PageHeader,
     RouterLink,
@@ -52,6 +53,8 @@ const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'
   styleUrl: './receivables.css',
 })
 export class Receivables implements OnInit {
+  protected readonly icons = icons;
+
   private readonly service = inject(ReceivableService);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);

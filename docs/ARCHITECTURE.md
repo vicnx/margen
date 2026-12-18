@@ -5,7 +5,7 @@
 - **Framework**. Angular 21.2 (componentes standalone, signals, `inject()`, control flow `@if` / `@for`).
 - **Lenguaje**. TypeScript 5.9 en modo estricto (`strict: true`, sin `any`).
 - **Estilos**: Tailwind CSS 4.x combinado con variables CSS semánticas (`--bg-*`, `--text-*`, `--accent-*`, `--status-*`) para soportar múltiples temas y colores de acento sin duplicar clases.
-- **Iconos**: `@lucide/angular`.
+- **Iconos**. Las vistas enlazan los datos tipados de `src/app/core/models/icons.ts` a `LucideDynamicIcon` de `@lucide/angular`. Así se comparte el código de dibujo y los trazados se incluyen en el paquete sin solicitudes externas. Para añadir un icono de interfaz, amplía la lista de `scripts/generate-icons.mjs` y ejecuta `node scripts/generate-icons.mjs` desde la raíz. Regenera también al actualizar Lucide. Los emojis de categoría se gestionan por separado.
 - **Enrutamiento**: Angular Router con `withHashLocation()` (`/#/dashboard`, `/#/categories`, `/#/categories/:id`, `/#/history`, `/#/settings`) para compatibilidad total con alojamiento estático en GitHub Pages sin depender de reescrituras del servidor ni trucos con `404.html`.
 - **Alojamiento y CI/CD**. GitHub Pages mediante [GitHub Actions](../.github/workflows/deploy.yml). Usa [Node.js 22](../.nvmrc), instala con `npm ci` y exige que las pruebas pasen antes de compilar con `--base-href /margen/` y publicar. El flujo se activa con los cambios enviados a `master` o manualmente.
 - **Pruebas**. Angular ejecuta Vitest con `npm test`. Las pruebas de integración de datos usan `fake-indexeddb`. La cobertura incluye periodos, cálculo de márgenes, preferencias, consultas y validación y restauración de copias.

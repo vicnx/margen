@@ -13,7 +13,12 @@
     routerLink="/me-deben"
     class="flex min-h-11 items-center gap-2 rounded-xl border bg-[var(--bg-surface)] px-3 text-sm font-medium hover:border-[var(--accent)]"
   >
-    <svg lucideHandCoins [size]="18" class="text-[var(--accent)]" aria-hidden="true"></svg>
+    <svg
+      [lucideIcon]="icons.handCoins"
+      [size]="18"
+      class="text-[var(--accent)]"
+      aria-hidden="true"
+    ></svg>
     Me deben
   </a>
 </header>

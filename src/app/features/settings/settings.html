@@ -4,7 +4,7 @@
   <app-settings-appearance />
   <app-card padding="sm">
     <app-settings-section title="Cómo interpretar los límites">
-      <svg preview lucideChartNoAxesColumn [size]="20" aria-hidden="true"></svg>
+      <svg preview [lucideIcon]="icons.chartNoAxesColumn" [size]="20" aria-hidden="true"></svg>
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
         @for (preview of statusPreviews; track preview.status) {
           <div class="space-y-2.5">

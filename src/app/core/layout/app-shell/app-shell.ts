@@ -1,14 +1,9 @@
 import { ViewportScroller } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import {
-  LucideClock,
-  LucideDynamicIcon,
-  LucideLayers,
-  LucideLayoutDashboard,
-  LucideSlidersHorizontal,
-} from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
+import { icons } from '../../models/icons';
 import { NavItem } from '../../models/navigation.model';
 
 @Component({
@@ -22,10 +17,10 @@ export class AppShell {
   private readonly scroller = inject(ViewportScroller);
 
   protected readonly navItems: readonly NavItem[] = [
-    { label: 'Inicio', route: '/dashboard', icon: LucideLayoutDashboard },
-    { label: 'Categorías', route: '/categories', icon: LucideLayers },
-    { label: 'Historial', route: '/history', icon: LucideClock },
-    { label: 'Ajustes', route: '/settings', icon: LucideSlidersHorizontal },
+    { label: 'Inicio', route: '/dashboard', icon: icons.layoutDashboard },
+    { label: 'Categorías', route: '/categories', icon: icons.layers },
+    { label: 'Historial', route: '/history', icon: icons.clock },
+    { label: 'Ajustes', route: '/settings', icon: icons.slidersHorizontal },
   ];
 
   protected returnToTop(route: string): void {

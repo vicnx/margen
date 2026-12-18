@@ -7,8 +7,9 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { LucideCloud } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
+import { icons } from '../../core/models/icons';
 import { DriveBackupService } from '../../core/services/drive-backup.service';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
@@ -18,11 +19,20 @@ import { BackupPreview } from './backup-preview';
 
 @Component({
   selector: 'app-settings-backup',
-  imports: [Card, LucideCloud, ConfirmationBadge, BackupConnection, BackupHistory, BackupPreview],
+  imports: [
+    Card,
+    LucideDynamicIcon,
+    ConfirmationBadge,
+    BackupConnection,
+    BackupHistory,
+    BackupPreview,
+  ],
   templateUrl: './settings-backup.html',
   styleUrl: './settings-backup.css',
 })
 export class SettingsBackup {
+  protected readonly icons = icons;
+
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('heading');
   protected readonly cloud = inject(DriveBackupService);
   readonly disabled = input(false);

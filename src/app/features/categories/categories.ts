@@ -10,8 +10,9 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { LucidePlus, LucidePencil, LucideArchive } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
+import { icons } from '../../core/models/icons';
 import { Category } from '../../core/models/category-data.model';
 import { PERIOD_LABELS } from '../../core/models/category.model';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
@@ -39,14 +40,14 @@ import { CategoryForm } from './category-form';
     Button,
     ConfirmationBadge,
     EntryAmountPipe,
-    LucidePlus,
-    LucidePencil,
-    LucideArchive,
+    LucideDynamicIcon,
   ],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
 export class Categories implements OnInit {
+  protected readonly icons = icons;
+
   private readonly router = inject(Router);
   private readonly requestedType = inject(ActivatedRoute).snapshot.queryParamMap.get('first');
   protected readonly firstType = computed(() => {

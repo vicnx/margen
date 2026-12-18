@@ -5,11 +5,7 @@ import {
 } from '../../core/models/category-data.model';
 import { Entry } from '../../core/models/entry.model';
 import { createId } from '../../core/utils/id';
-import {
-  getCalendarPeriodKey,
-  getTodayKey,
-  shiftCalendarDate,
-} from '../../core/utils/period';
+import { getCalendarPeriodKey, getTodayKey, shiftCalendarDate } from '../../core/utils/period';
 
 export const demoCigarettesId = 'c301aae1-18fa-4e90-a5f6-04030dfb7554';
 export const demoMealsId = '3a6e9382-0986-4242-a145-d257b57bcf80';

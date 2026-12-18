@@ -3,7 +3,7 @@
     <div actions>
       @if (!editor() && !loading() && !listError()) {
         <app-button id="category-new" variant="primary" [disabled]="busy()" (click)="openEditor()">
-          <svg lucidePlus [size]="18" aria-hidden="true"></svg>Nueva categoría
+          <svg [lucideIcon]="icons.plus" [size]="18" aria-hidden="true"></svg>Nueva categoría
         </app-button>
       }
     </div>
@@ -64,7 +64,8 @@
                     [disabled]="busy()"
                     (click)="openEditor(category)"
                   >
-                    <svg lucidePencil [size]="16" aria-hidden="true"></svg><span>Editar</span>
+                    <svg [lucideIcon]="icons.pencil" [size]="16" aria-hidden="true"></svg
+                    ><span>Editar</span>
                   </app-button>
                   <app-button
                     [id]="'archive-trigger-' + category.id"
@@ -75,7 +76,8 @@
                     [ariaControls]="'archive-panel-' + category.id"
                     (click)="toggleArchive(category)"
                   >
-                    <svg lucideArchive [size]="16" aria-hidden="true"></svg><span>Archivar</span>
+                    <svg [lucideIcon]="icons.archive" [size]="16" aria-hidden="true"></svg
+                    ><span>Archivar</span>
                   </app-button>
                 </div>
                 <div

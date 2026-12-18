@@ -77,7 +77,10 @@ export class CategoryDataService {
 function prepareDefinition(definition: CategoryDefinition): CategoryDefinition {
   const name = definition.name.trim();
   if (!name || name.length > CATEGORY_NAME_MAX) {
-    throw new FieldValidationError('name', `El nombre debe tener entre 1 y ${CATEGORY_NAME_MAX} caracteres.`);
+    throw new FieldValidationError(
+      'name',
+      `El nombre debe tener entre 1 y ${CATEGORY_NAME_MAX} caracteres.`,
+    );
   }
 
   if (definition.type === 'monetary') {
@@ -96,7 +99,10 @@ function prepareDefinition(definition: CategoryDefinition): CategoryDefinition {
 
   const unit = definition.unit.trim();
   if (!unit || unit.length > CATEGORY_UNIT_MAX) {
-    throw new FieldValidationError('unit', `La unidad debe tener entre 1 y ${CATEGORY_UNIT_MAX} caracteres.`);
+    throw new FieldValidationError(
+      'unit',
+      `La unidad debe tener entre 1 y ${CATEGORY_UNIT_MAX} caracteres.`,
+    );
   }
   if (!Number.isFinite(definition.limit) || definition.limit < 0) {
     throw new FieldValidationError(

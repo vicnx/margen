@@ -1,16 +1,19 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronRight } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
+import { icons } from '../../core/models/icons';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 
 @Component({
   selector: 'app-dashboard-start',
-  imports: [RouterLink, LucideChevronRight, EmptyState],
+  imports: [RouterLink, LucideDynamicIcon, EmptyState],
   templateUrl: './dashboard-start.html',
   styleUrl: './dashboard-start.css',
 })
 export class DashboardStart {
+  protected readonly icons = icons;
+
   protected readonly firstCategories = [
     {
       type: 'monetary',

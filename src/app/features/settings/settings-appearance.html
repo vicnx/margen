@@ -3,7 +3,7 @@
   <app-card padding="sm">
     <div class="divide-y">
       <app-settings-section title="Tema visual" [value]="themeLabel()">
-        <svg preview lucidePalette [size]="19" aria-hidden="true"></svg>
+        <svg preview [lucideIcon]="icons.palette" [size]="19" aria-hidden="true"></svg>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           @for (option of themes; track option.id) {
             @let selected = themeService.theme() === option.id;
@@ -27,7 +27,7 @@
                 option.label
               }}</span>
               @if (selected) {
-                <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+                <svg [lucideIcon]="icons.check" [size]="16" aria-hidden="true"></svg>
               }
             </button>
           }
@@ -57,7 +57,11 @@
               ></span>
               <span>{{ accent.label }}</span>
               @if (isSelected) {
-                <svg lucideCheck [size]="14" class="shrink-0 text-[var(--accent)]"></svg>
+                <svg
+                  [lucideIcon]="icons.check"
+                  [size]="14"
+                  class="shrink-0 text-[var(--accent)]"
+                ></svg>
               }
             </button>
           }
@@ -93,7 +97,7 @@
               </span>
               @if (isSelected) {
                 <svg
-                  lucideCheck
+                  [lucideIcon]="icons.check"
                   [size]="14"
                   class="absolute top-1 right-1 text-[var(--accent)]"
                   aria-hidden="true"
@@ -131,7 +135,7 @@
       [disabled]="busy()"
       (click)="themeService.resetDefaults()"
     >
-      <svg lucideRotateCcw [size]="15" aria-hidden="true"></svg>
+      <svg [lucideIcon]="icons.rotateCcw" [size]="15" aria-hidden="true"></svg>
       <span class="whitespace-normal">Restablecer tema y color</span>
     </app-button>
   </app-card>

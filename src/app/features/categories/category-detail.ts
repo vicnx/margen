@@ -2,7 +2,9 @@ import { DatePipe, formatDate } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideChevronDown } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
+
+import { icons } from '../../core/models/icons';
 import { catchError, from, map, of, startWith, switchMap } from 'rxjs';
 
 import { PeriodType } from '../../core/models/category.model';
@@ -24,7 +26,7 @@ import { CategoryTrend } from './category-trend';
   imports: [
     DatePipe,
     RouterLink,
-    LucideChevronDown,
+    LucideDynamicIcon,
     PageHeader,
     Card,
     EmptyState,
@@ -37,6 +39,8 @@ import { CategoryTrend } from './category-trend';
   styleUrl: './category-detail.css',
 })
 export class CategoryDetail {
+  protected readonly icons = icons;
+
   private readonly route = inject(ActivatedRoute);
   private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);

@@ -2,6 +2,14 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Avisos de compilación y formato
+
+- **Objetivo.** Resolver el exceso de 37,36 kB sobre el presupuesto inicial y los avisos de formato.
+- **Cambios.** AppShell, navegación, CategoryLink y las vistas de Inicio, Categorías, Me deben y Ajustes usan LucideDynamicIcon y los 17 iconos de core/models/icons.ts. scripts/generate-icons.mjs extrae los datos de la dependencia instalada. .gitattributes fija LF para fuentes, scripts y documentos de docs. Prettier ajustó category-data.service.ts y demo-data.mock.ts. Actualizados arquitectura, estado y preparación.
+- **Decisión.** Compartir el renderizado conserva los dibujos y el umbral de 500 kB. El paquete inicial pasa de 537,36 a 487,10 kB y la transferencia estimada de 142,59 a 141,33 kB.
+- **Verificación.** 109 pruebas, TypeScript, Prettier y tres compilaciones correctas. [Pruebas de consola y uso sin conexión](RELEASE_READINESS.md).
+- **Estado.** Local sobre b9afb57. Pendientes Safari real y la revisión específica del campo Fecha de Me deben.
+
 ## 2026-12-18 · Coherencia visual en móvil
 
 - **Objetivo.** Revisar ocho vistas y resolver diferencias entre enlaces, botones, formularios y totales. Con texto ampliado había desbordamientos en varias tarjetas y acciones.

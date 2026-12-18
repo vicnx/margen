@@ -1,0 +1,5 @@
+src/**/*.ts text eol=lf
+src/**/*.html text eol=lf
+src/**/*.css text eol=lf
+scripts/*.mjs text eol=lf
+docs/*.md text eol=lf

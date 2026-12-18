@@ -1,5 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
-import { LucideCheck, LucideRotateCcw, LucidePalette } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
+
+import { icons } from '../../core/models/icons';
 import { MASCOTS, isMascotId } from '../../core/models/mascot.model';
 import { ACCENT_OPTIONS, THEME_OPTIONS } from '../../core/models/theme.model';
 import { BackupService } from '../../core/services/backup.service';
@@ -13,20 +15,13 @@ import { SettingsSection } from './settings-section';
 
 @Component({
   selector: 'app-settings-appearance',
-  imports: [
-    Button,
-    Card,
-    LoadError,
-    MascotAvatar,
-    SettingsSection,
-    LucideCheck,
-    LucideRotateCcw,
-    LucidePalette,
-  ],
+  imports: [Button, Card, LoadError, MascotAvatar, SettingsSection, LucideDynamicIcon],
   templateUrl: './settings-appearance.html',
   styleUrl: './settings-appearance.css',
 })
 export class SettingsAppearance {
+  protected readonly icons = icons;
+
   protected readonly themeService = inject(ThemeService);
   protected readonly mascotService = inject(MascotService);
   protected readonly restoring = inject(BackupService).restoring;

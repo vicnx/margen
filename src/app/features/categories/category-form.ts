@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucidePlus } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
+
+import { icons } from '../../core/models/icons';
 import {
   CATEGORY_NAME_MAX,
   CATEGORY_UNIT_MAX,
@@ -18,11 +20,13 @@ import { CategoryIconPicker, DEFAULT_CATEGORY_ICON } from './category-icon-picke
 
 @Component({
   selector: 'app-category-form',
-  imports: [FormsModule, Button, Card, LucidePlus, CategoryIconPicker],
+  imports: [FormsModule, Button, Card, LucideDynamicIcon, CategoryIconPicker],
   templateUrl: './category-form.html',
   styleUrl: './category-form.css',
 })
 export class CategoryForm implements OnInit {
+  protected readonly icons = icons;
+
   private readonly categoryData = inject(CategoryDataService);
   readonly category = input<Category | null>(null);
   readonly firstType = input<CategoryType | null>(null);

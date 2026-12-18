@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { LucideChartNoAxesColumn } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
+import { icons } from '../../core/models/icons';
 import { STATUS_LABELS } from '../../core/models/category.model';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { BackupService } from '../../core/services/backup.service';
@@ -30,12 +31,14 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
     Button,
     SettingsBackup,
     SettingsCredits,
-    LucideChartNoAxesColumn,
+    LucideDynamicIcon,
   ],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
 export class Settings {
+  protected readonly icons = icons;
+
   private readonly database = inject(MargenDatabase);
   protected readonly mascotService = inject(MascotService);
   protected readonly restoringBackup = inject(BackupService).restoring;
