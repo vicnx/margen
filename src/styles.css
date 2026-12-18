@@ -162,6 +162,13 @@
     border-color: var(--border-subtle);
   }
 
+  /* En móviles, permite desplazar la página sin ampliar con pellizco o doble toque. */
+  @media (pointer: coarse) and (hover: none) {
+    html {
+      touch-action: pan-x pan-y;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -201,6 +208,13 @@
     padding: 0.625rem 0.75rem;
     color: var(--text-primary);
     font: inherit;
+  }
+
+  @media (pointer: coarse) and (hover: none) {
+    .field-input {
+      /* Evita que el teclado de iOS amplíe el campo al recibir el foco. */
+      font-size: max(1rem, 16px);
+    }
   }
 
   .field-input:focus {

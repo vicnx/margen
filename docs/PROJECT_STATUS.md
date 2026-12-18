@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia es `186f05f` en `master` y `origin/master`. Los hashes del manifiesto de GitHub Pages coincidieron con la compilación anterior a la optimización. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 18 de diciembre de 2026.** La referencia es `fd1df18` en `master` y `origin/master`. Los hashes del manifiesto de GitHub Pages coincidieron con la compilación anterior a la optimización. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Totales por periodo y Hoy opcional · Solo en local
+## Zoom táctil · Solo en local
 
-Las tarjetas de gastos y consumos muestran el total del periodo aunque la categoría no tenga límite. En las semanales y mensuales se puede añadir Hoy al crear o editar. Viene desactivado también para las existentes. Las diarias solo muestran Hoy. La preferencia se incluye en copias y se aceptan versiones anteriores. La confirmación indica si el gasto queda fuera del periodo. La edición de categorías separa y alinea sus acciones. Las barras compactas evitan repetir la palabra límite. Falta validar en iPhone. El zoom móvil queda para el siguiente paso.
+La aplicación limita el zoom por gesto en dispositivos con puntero principal grueso y sin hover. Campos de 16 px como mínimo para reducir la ampliación al enfocarlos. Comprobado en Chrome emulado. Falta validar en iPhone desde el icono y Safari según el [checklist](RELEASE_READINESS.md#checklist-de-safari-en-iphone).
+
+## Totales por periodo y Hoy opcional · En la referencia
+
+Las tarjetas de gastos y consumos muestran el total del periodo aunque la categoría no tenga límite. En las semanales y mensuales se puede añadir Hoy al crear o editar. Viene desactivado también para las existentes. Las diarias solo muestran Hoy. La preferencia se incluye en copias y se aceptan versiones anteriores. La confirmación indica si el gasto queda fuera del periodo. La edición de categorías separa y alinea sus acciones. Las barras compactas evitan repetir la palabra límite. Falta validar en iPhone.
 
 ## Optimización de Inicio en la referencia · 18 de diciembre
 

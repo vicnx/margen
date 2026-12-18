@@ -97,6 +97,6 @@ En Light, el indicador ámbar de aviso usa `#b57412` para alcanzar un contraste 
 
 ### Diseño adaptable e instalación
 
-[AppShell](../src/app/core/layout/app-shell/app-shell.html) usa un encabezado superior y cuatro accesos en la barra inferior de móvil, con espacio reservado para el área segura inferior. A partir de `md`, la navegación pasa a la barra lateral y el contenido se centra con un ancho máximo `max-w-5xl`. Inicio pasa de una a dos y después a tres columnas según el ancho. Los formularios permiten teclado decimal en los campos numéricos.
+[AppShell](../src/app/core/layout/app-shell/app-shell.html) usa un encabezado superior y cuatro accesos en la barra inferior de móvil, con espacio reservado para el área segura inferior. A partir de `md`, la navegación pasa a la barra lateral y el contenido se centra con un ancho máximo `max-w-5xl`. Inicio pasa de una a dos y después a tres columnas según el ancho. Los formularios permiten teclado decimal en los campos numéricos. En dispositivos de uso táctil sin puntero de precisión, la aplicación limita el zoom por pellizco y doble toque y usa campos de al menos 16 px. Esto reduce la posibilidad de ampliar el texto con gestos. Se conserva el desplazamiento en ambos ejes.
 
 El [manifiesto](../public/manifest.webmanifest) ofrece modo `standalone`, iconos y ámbito relativo al despliegue. La instalación depende del navegador. La verificación del uso sin conexión y de la experiencia en iPhone figura en [el estado del proyecto](PROJECT_STATUS.md).

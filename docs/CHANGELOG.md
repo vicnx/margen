@@ -2,6 +2,12 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-18 · Escala y gestos en móvil
+
+- **Objetivo y cambios.** En src/styles.css se limita el zoom táctil mediante CSS y se sube el mínimo de los campos de 14 a 16 px para reducir ampliaciones al enfocarlos. Se preserva el desplazamiento. Actualizados producto, arquitectura, estado y preparación.
+- **Decisión.** Los navegadores pueden ignorar restricciones del viewport. Se aplica la regla según el puntero principal y la ausencia de hover. Afecta también a tabletas táctiles y limita la ampliación por gesto para personas con baja visión.
+- **Pruebas y estado.** 99 pruebas, formato y build de Pages correctos con aviso de tamaño. [Comparación en Chrome](RELEASE_READINESS.md). Solo local. Pendiente comprobar en Safari y desde el icono del iPhone.
+
 ## 2026-12-18 · Acciones y avisos de categorías
 
 - **Problema y cambios.** En categories.html, Guardar cambios y Cancelar estaban pegados y desalineados. Ahora comparten una fila flexible con separación y el signo + queda para crear. En category-margin.ts se evita repetir límite en las etiquetas compactas de Inicio y detalle, incluso al alcanzar el 100 %. Se actualizaron producto, estado y preparación.
