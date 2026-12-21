@@ -2,6 +2,14 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-21 · Commit mensual y recuperación de la posición en Actividad
+
+- **Objetivo.** Registrar el selector y los totales y resolver la pérdida de la posición de lectura al cambiar de sección.
+- **Cambios.** Commit local e6d6417 con los 21 archivos de la consulta mensual. Se excluyó la configuración local de VS Code. Después se modificaron activity.ts y activity.spec.ts y se añadió activity-position.ts. Actualizados producto, arquitectura, estado y preparación.
+- **Decisión.** Se guarda en memoria la vista de esta sesión. Se vuelve a leer el mes y se recupera la primera fila visible para compensar nuevas altas. Si falta se utiliza la posición anterior. Al recargar se abre el mes actual. El borrador se descarta al salir.
+- **Verificación.** 128 pruebas en 22 archivos, TypeScript, Prettier, git diff --check y compilación para Pages correctos. [Recorrido de navegación con Chrome](RELEASE_READINESS.md).
+- **Estado.** La posición de lectura queda en el árbol de trabajo sobre e6d6417. Sin push ni despliegue. Pendiente la comprobación en Safari real.
+
 ## 2026-12-21 · Consulta mensual y totales diarios en Actividad
 
 - **Objetivo.** Revisar un mes con totales completos por moneda y unidad aunque se muestren solo parte de las filas.

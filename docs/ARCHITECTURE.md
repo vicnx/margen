@@ -101,6 +101,8 @@ Inicio consulta el periodo vigente de cada categoría mediante un intervalo UTC 
 
 Actividad usa EntryDataService.listForMonth con el índice occurredAt y comparte con Inicio el cálculo de límites UTC ampliados en un día por extremo. El filtro por zona horaria se aplica antes de sumar. La consulta mensual sustituye al cursor global y conserva el esquema de IndexedDB. Activity limita solo las filas visibles, en bloques de 30, para que un corte dentro de un día no modifique sus totales. La memoria utilizada depende del número de movimientos del mes.
 
+ActivityPosition recuerda en memoria el mes, el límite de filas, el desplazamiento y la posición de la primera fila visible al iniciar una navegación. Al volver, Activity lee otra vez IndexedDB. Tras el evento Scroll del router y el renderizado de la lista, recupera la posición de esa fila por su identificador. Si la fila desapareció se utiliza el desplazamiento anterior. Al cambiar de mes se ignora el desplazamiento pendiente. No se conserva el formulario ni se almacenan movimientos en el servicio.
+
 #### Deudas a cobrar (`Receivable`)
 
 Se guardan por identificador en `receivables`, con persona obligatoria de hasta 80 caracteres, céntimos positivos, concepto opcional de hasta 200 caracteres, fecha local del calendario y marcas UTC de creación y actualización. `paidOn` vale `null` mientras la deuda está pendiente y toma la fecha local al cobrarla. Reabrirla borra esa fecha. El formulario interpreta los dígitos en céntimos antes de convertirlos a número y el total agrega con `BigInt`. No hay relación con las categorías ni los registros de gasto o consumo.

@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**21 de diciembre de 2026 · Regreso a Actividad, local sobre e6d6417.** 128 pruebas en 22 archivos. Compilación de Pages de 497,74 kB iniciales sobre 500 kB y 14,51 kB diferidos de Actividad. Chrome a 390 × 844 con datos ficticios conservó el primer movimiento visible al volver desde Inicio tras insertar otro registro. El desplazamiento pasó de 2613 a 2684 px y la lista de 45 a 46 filas. Repetir pestaña volvió arriba. Noviembre mantuvo sus 490 px tras visitar Categorías y al volver con Atrás desde Inicio, sin reabrir el editor. Recargar abrió diciembre con 30 filas y desplazamiento cero.
+
 **21 de diciembre de 2026 · Actividad mensual, local sobre d7709ac.** 125 pruebas en 22 archivos. Pages con 495,91 kB iniciales sobre 500 kB y 13,33 kB diferidos de Actividad. Con 65 movimientos ficticios en Chrome a 390 × 844 se desplegaron 30 y 45 filas de diciembre. El día con 35 registros mantuvo 542,85 € y 14 cafés. Comprobados enero vacío, retorno a diciembre, traslado de 27,45 € a noviembre y aviso de destino. El total de origen pasó de 77,55 € a 50,10 € y noviembre mostró 21 filas. Temas oscuro y claro. A 320 px y texto al 200 % se separó el mes de las flechas para evitar cortar el nombre. Sin desbordamiento horizontal a 320, 390, 768 y 1280 px.
 
 **21 de diciembre de 2026 · Cambio de movimiento en Actividad, local sobre 793a3f4.** Pasaron 121 pruebas en 22 archivos, incluidas las de descarte del borrador y recuperación tras un fallo al guardar. Compilación para Pages con 495,98 kB iniciales y 11,19 kB diferidos de Actividad. En Chrome con ratón emulado a 1060 × 840 se comprobó la diferencia entre selección y paso del puntero en claro y oscuro, el clic en otra fila y el foco con Tab. Con entrada táctil emulada a 390 × 844 se cambió de fila y de día con un solo editor. Tras escribir 28,35 € sin guardar y volver al movimiento se mantuvieron 27,45 €. Sin desbordamiento horizontal con editor y texto al 200 % a 320, 390, 768 y 1280 px.
@@ -124,6 +126,7 @@ La recuperación externa funciona en este escenario de escritorio. Queda comprob
 
 ## Checklist de Safari en iPhone
 
+- [ ] En Actividad desde el icono del iPhone, desplegar más filas, salir a Inicio y volver. Comprobar la posición tras añadir un movimiento, el regreso a otro mes sin borrador y la vuelta arriba al repetir pestaña.
 - [ ] En Actividad cambiar de diciembre a enero y volver con Mes actual. Revisar los totales de un día que supera 30 filas, la corrección a otro mes y el selector con texto ampliado y VoiceOver.
 - [ ] En Actividad con el teclado abierto, cambiar de movimiento tras editar el importe y comprobar que el foco pasa al nuevo campo, sin aviso ni guardado. Volver a la primera fila y revisar el valor original y la ausencia de resaltados táctiles persistentes.
 - [ ] En Actividad abrir un movimiento desde el importe y desde la nota, cancelar y guardar con teclado visible. Revisar la lectura de fecha, importe y unidad con VoiceOver y la navegación desde /#/history.

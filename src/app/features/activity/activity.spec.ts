@@ -1,6 +1,7 @@
+import { ViewportScroller } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { QuantityEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
@@ -8,6 +9,7 @@ import { LocalDayService } from '../../core/services/local-day.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { EntryForm } from '../entries/entry-form';
 import { Activity } from './activity';
+import { ActivityPosition } from './activity-position';
 
 const first: QuantityEntry = {
   id: 'first',
@@ -249,6 +251,65 @@ describe('Activity', () => {
     expect(view.querySelector('h2')?.textContent).toContain('31 cigarros');
     expect(listForMonth).toHaveBeenCalledOnce();
     expect(view.textContent).not.toContain('Cargar más');
+  });
+
+  it('restores the month and expanded list with fresh data and a closed editor', async () => {
+    await render();
+    const previous = Array.from({ length: 31 }, (_, index) => ({
+      ...first,
+      id: String(index),
+      occurredAt: '2026-11-15T10:00:00Z',
+    }));
+    listForMonth.mockResolvedValueOnce(previous);
+    view.querySelector<HTMLButtonElement>('button[aria-label="Mes anterior"]')!.click();
+    await render();
+    clickButton('Cargar más');
+    await render();
+    movement('30').click();
+    await render();
+    expect(view.querySelector('app-entry-form')).not.toBeNull();
+
+    await TestBed.inject(Router).navigateByUrl('/');
+    fixture.destroy();
+    listForMonth.mockResolvedValueOnce([{ ...previous[0]!, id: 'new' }, ...previous]);
+    fixture = TestBed.createComponent(Activity);
+    view = fixture.nativeElement as HTMLElement;
+    await render();
+
+    expect(listForMonth).toHaveBeenLastCalledWith('2026-11-01');
+    expect(view.querySelectorAll('li')).toHaveLength(32);
+    expect(view.querySelector('#movement-new')).not.toBeNull();
+    expect(view.querySelector('app-entry-form')).toBeNull();
+    expect(correct).not.toHaveBeenCalled();
+  });
+
+  it('anchors the visible movement once when a new row has shifted it down', async () => {
+    await render();
+    const viewport = TestBed.inject(ViewportScroller);
+    const scroll = vi.spyOn(viewport, 'scrollToPosition').mockImplementation(() => {});
+    vi.spyOn(viewport, 'getScrollPosition').mockReturnValueOnce([0, 250]).mockReturnValue([0, 0]);
+    vi.spyOn(movement(second.id), 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, -85, 300, 70),
+    );
+    vi.spyOn(movement(first.id), 'getBoundingClientRect')
+      .mockReturnValueOnce(new DOMRect(0, -15, 300, 70))
+      .mockReturnValue(new DOMRect(0, 305, 300, 70));
+    const position = TestBed.inject(ActivityPosition);
+    position.remember('2026-12-01', 30);
+    position.restore('2026-12-01');
+    position.restore('2026-12-01');
+    expect(scroll).toHaveBeenCalledExactlyOnceWith([0, 320]);
+  });
+
+  it('ignores a saved offset if a failed read is followed by a different month', () => {
+    const viewport = TestBed.inject(ViewportScroller);
+    const scroll = vi.spyOn(viewport, 'scrollToPosition').mockImplementation(() => {});
+    vi.spyOn(viewport, 'getScrollPosition').mockReturnValue([0, 250]);
+    const position = TestBed.inject(ActivityPosition);
+    position.remember('2026-11-01', 60);
+    position.restore('2026-12-01');
+    position.restore('2026-11-01');
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   it('keeps currencies and units separate in the same day', async () => {

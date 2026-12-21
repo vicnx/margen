@@ -5,12 +5,14 @@ import {
   LOCALE_ID,
   OnInit,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router, RouterLink, Scroll } from '@angular/router';
 
 import { Category } from '../../core/models/category-data.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
@@ -27,8 +29,9 @@ import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmati
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntryDayHeader } from '../entries/entry-day-header';
-import { MonthSelector } from './month-selector';
 import { EntryForm } from '../entries/entry-form';
+import { ActivityPosition } from './activity-position';
+import { MonthSelector } from './month-selector';
 import { MovementRow } from './movement-row';
 
 const PAGE_SIZE = 30;
@@ -59,11 +62,13 @@ export class Activity implements OnInit {
   private readonly injector = inject(Injector);
   private readonly editor = viewChild(EntryForm);
 
+  private readonly position = inject(ActivityPosition);
+  private readonly routerReady = signal(false);
   private readonly today = inject(LocalDayService).today;
   private readonly locale = inject(LOCALE_ID);
   protected readonly currentMonth = computed(() => getCalendarPeriodStart(this.today(), 'monthly'));
-  protected readonly month = signal(this.currentMonth());
-  protected readonly limit = signal(PAGE_SIZE);
+  protected readonly month = signal(this.position.month ?? this.currentMonth());
+  protected readonly limit = signal(this.position.limit ?? PAGE_SIZE);
   protected readonly categories = signal<ReadonlyMap<string, Category>>(new Map());
   protected readonly entries = signal<Entry[] | null>(null);
   protected readonly loading = signal(false);
@@ -104,6 +109,20 @@ export class Activity implements OnInit {
       ? null
       : { message: 'Registro corregido. Pulsa «Cargar más» para ver su nueva fecha.' };
   });
+
+  constructor() {
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (event instanceof NavigationStart) this.position.remember(this.month(), this.limit());
+        if (event instanceof Scroll) this.routerReady.set(true);
+      });
+
+    // Esperamos tanto al desplazamiento del router como a las filas leídas de IndexedDB.
+    afterRenderEffect(() => {
+      if (this.routerReady() && this.entries() !== null) this.position.restore(this.month());
+    });
+  }
 
   ngOnInit(): void {
     void this.load();
