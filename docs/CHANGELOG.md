@@ -2,6 +2,12 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-21 · Bloqueo del orden de Inicio
+
+- **Cambio.** Settings incorpora un interruptor activo por defecto. DashboardOrderService conserva la preferencia en el dispositivo y Dashboard bloquea arrastre y teclado sin borrar el orden. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** dashboard.spec.ts cubre el bloqueo por teclado. Pasaron 110 pruebas en 19 archivos, Prettier, git diff --check y compilación para Pages. [Comprobación de persistencia en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre 8b6dca2. Pendiente Safari real.
+
 ## 2026-12-21 · Arrastre directo de tarjetas en Inicio
 
 - **Cambio.** El propietario pidió conservar las tarjetas sin botón ni pantalla de ordenación. DashboardOrder pasa a ser una directiva. Dashboard guarda al soltar y conserva los huecos de las categorías ocultas por Avisos. Se restauró DashboardHeader y se adaptaron estilos, pruebas, producto, arquitectura, estado y preparación.

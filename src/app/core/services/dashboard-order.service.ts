@@ -1,12 +1,36 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 import { Category } from '../models/category-data.model';
 
+const enabledKey = 'margen.dashboardOrderEnabled';
 const key = 'margen.dashboardOrder';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardOrderService {
   private readonly document = inject(DOCUMENT);
   private readonly ids = signal(this.read());
+
+  private readonly enabled = signal(this.readEnabled());
+  readonly canReorder = this.enabled.asReadonly();
+
+  setEnabled(enabled: boolean): boolean {
+    this.enabled.set(enabled);
+    try {
+      const storage = this.document.defaultView?.localStorage;
+      if (!storage) return false;
+      storage.setItem(enabledKey, String(enabled));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private readEnabled(): boolean {
+    try {
+      return this.document.defaultView?.localStorage.getItem(enabledKey) !== 'false';
+    } catch {
+      return true;
+    }
+  }
 
   arrange(categories: Category[]): Category[] {
     const ids = this.ids();

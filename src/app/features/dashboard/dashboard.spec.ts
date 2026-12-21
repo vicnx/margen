@@ -8,6 +8,7 @@ import { provideRouter } from '@angular/router';
 import { Category, MonetaryCategory } from '../../core/models/category-data.model';
 import { MonetaryEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
+import { DashboardOrderService } from '../../core/services/dashboard-order.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { EntryForm } from '../entries/entry-form';
@@ -96,7 +97,17 @@ describe('Dashboard totals and confirmations', () => {
       [],
     );
     try {
+      const order = TestBed.inject(DashboardOrderService);
+      order.setEnabled(false);
+      fixture.detectChanges();
       const link = view.querySelector('.stretched-card-link')!;
+      link.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(view.querySelector('app-dashboard-overview')?.textContent).toContain('Comida');
+      order.setEnabled(true);
+      fixture.detectChanges();
       link.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }),
       );
@@ -108,6 +119,7 @@ describe('Dashboard totals and confirmations', () => {
       ]);
     } finally {
       localStorage.removeItem('margen.dashboardOrder');
+      localStorage.removeItem('margen.dashboardOrderEnabled');
     }
   });
 

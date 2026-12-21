@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**21 de diciembre de 2026 · Interruptor local de reordenación.** En Chrome táctil a 390 px con 14 tarjetas, cambiar el orden, desactivar en Ajustes y recargar conservó la posición al intentar moverla. Tras reactivar y recargar se volvió a mover. Compilación para Pages de 493,85 kB iniciales.
+
 **21 de diciembre de 2026 · Arrastre directo sobre 8b6dca2.** En Chrome con 14 tarjetas a 390 px, la pulsación larga movió la primera a la tercera posición y la recarga conservó el orden. Un deslizamiento rápido desplazó la página y el toque abrió el detalle. El ratón reordenó Avisos manteniendo las posiciones ocultas. Añadir gasto abrió el formulario. Compilación para Pages de 493,34 kB iniciales.
 
 **21 de diciembre de 2026 · Primera versión de ordenación sustituida por el arrastre directo.** Chrome táctil a 390 px con 14 categorías ficticias. Se movió la primera fila a la tercera posición. Se comprobó el hueco durante el gesto, Guardar orden, la recarga y el orden relativo de las categorías en Avisos. La compilación de Pages queda en 494,82 kB iniciales sobre 500 kB. Pendiente comprobar el desplazamiento automático en Safari real.
@@ -107,6 +109,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] Desactivar Reordenar tarjetas de Inicio, reabrir la PWA y comprobar que el orden queda fijo hasta reactivarlo.
 
 - [ ] En Inicio, mantener pulsada una tarjeta, arrastrar al borde, soltar y reabrir la PWA. Verificar el desplazamiento normal, los botones y el acceso al detalle.
 

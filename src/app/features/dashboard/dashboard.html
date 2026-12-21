@@ -38,7 +38,7 @@
     }
     <section
       appDashboardOrder
-      [disabled]="busy || visibleItems().length < 2"
+      [disabled]="!canReorder() || busy || visibleItems().length < 2"
       (reordered)="moveCategory($event)"
       aria-label="Totales por categoría"
       class="category-grid"

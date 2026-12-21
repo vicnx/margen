@@ -3,6 +3,33 @@
   <app-settings-backup [disabled]="demoBusy() || mascotService.saving()" />
   <app-settings-appearance />
   <app-card padding="sm">
+    <label class="flex min-h-11 cursor-pointer items-center gap-3">
+      <span class="min-w-0 flex-1">
+        <span id="order-label" class="block font-semibold">Reordenar tarjetas de Inicio</span>
+        <span id="order-help" class="mt-1 block text-sm text-[var(--text-secondary)]">
+          {{
+            dashboardOrder.canReorder()
+              ? 'Mantén pulsada una tarjeta y arrástrala para moverla.'
+              : 'Las tarjetas mantienen su posición actual.'
+          }}
+        </span>
+      </span>
+      <input
+        #reorder
+        type="checkbox"
+        role="switch"
+        class="order-switch"
+        aria-labelledby="order-label"
+        aria-describedby="order-help"
+        [checked]="dashboardOrder.canReorder()"
+        (change)="setReordering(reorder.checked)"
+      />
+    </label>
+    @if (orderPreferenceError()) {
+      <p class="field-error mt-2" role="alert">El cambio solo se aplicará durante esta sesión.</p>
+    }
+  </app-card>
+  <app-card padding="sm">
     <app-settings-section title="Cómo interpretar los límites">
       <svg preview [lucideIcon]="icons.chartNoAxesColumn" [size]="20" aria-hidden="true"></svg>
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">

@@ -47,6 +47,7 @@ import { DashboardStart } from './dashboard-start';
 })
 export class Dashboard {
   private readonly order = inject(DashboardOrderService);
+  protected readonly canReorder = this.order.canReorder;
   protected readonly orderError = signal(false);
   protected readonly orderedCategories = computed(() =>
     this.order.arrange(this.snapshot()?.categories ?? []),

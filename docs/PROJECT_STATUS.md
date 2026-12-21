@@ -4,7 +4,7 @@
 
 ## Orden manual en Inicio · Solo en local
 
-Las tarjetas se arrastran directamente en Inicio. En móvil se mantienen pulsadas 350 ms antes de moverlas. Al soltar, el orden se guarda en el dispositivo. Avisos conserva las posiciones ocultas. [Comprobaciones](RELEASE_READINESS.md). Pendientes Safari en iPhone y revisión del propietario. El siguiente punto propuesto es ampliar el catálogo de iconos de categoría.
+Las tarjetas se arrastran directamente en Inicio. Ajustes permite bloquear la reordenación sin borrar las posiciones guardadas. En móvil se mantienen pulsadas 350 ms antes de moverlas. Al soltar, el orden se guarda en el dispositivo. Avisos conserva las posiciones ocultas. [Comprobaciones](RELEASE_READINESS.md). Pendientes Safari en iPhone y revisión del propietario. El siguiente punto propuesto es ampliar el catálogo de iconos de categoría.
 
 ## Lista de Me deben · En la referencia
 

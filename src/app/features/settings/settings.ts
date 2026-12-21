@@ -5,6 +5,7 @@ import { icons } from '../../core/models/icons';
 import { STATUS_LABELS } from '../../core/models/category.model';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { BackupService } from '../../core/services/backup.service';
+import { DashboardOrderService } from '../../core/services/dashboard-order.service';
 import { MargenDatabase } from '../../core/services/margen-database';
 import { MascotService } from '../../core/services/mascot.service';
 import { Button } from '../../shared/ui/button/button';
@@ -37,6 +38,8 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
   styleUrl: './settings.css',
 })
 export class Settings {
+  protected readonly dashboardOrder = inject(DashboardOrderService);
+  protected readonly orderPreferenceError = signal(false);
   protected readonly icons = icons;
 
   private readonly database = inject(MargenDatabase);
@@ -49,6 +52,10 @@ export class Settings {
 
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly statusPreviews = STATUS_PREVIEWS;
+
+  protected setReordering(enabled: boolean): void {
+    this.orderPreferenceError.set(!this.dashboardOrder.setEnabled(enabled));
+  }
 
   protected async changeDemoData(enabled: boolean): Promise<void> {
     if (!loadDemoData || this.demoBusy() || this.restoringBackup()) return;
