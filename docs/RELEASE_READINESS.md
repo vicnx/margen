@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**21 de diciembre de 2026 · Mascota de Inicio sobre 5598edb.** 116 pruebas en 22 archivos. Pages con 495,41 kB iniciales sobre 500 kB y 12,29 kB diferidos para el resumen. Chrome táctil con datos ficticios mostró los tres personajes y seis estados. Al añadir 55 € a una categoría con 25 € de 100 €, el resumen pasó a un aviso y se conservó al filtrar. Se verificaron saludo, porcentaje desplegable, selección, animaciones desactivadas, movimiento reducido y ocultación tras recargar. Sin desbordamiento de página a 320, 390, 768 y 1280 px al 100 % y 200 %. Con texto ampliado el resumen puede crecer a dos filas.
+
 **21 de diciembre de 2026 · Centrado del selector.** Chrome midió márgenes simétricos sin desbordamiento horizontal a 320 × 568, 390 × 844, 430 × 932, 844 × 390 y 768 × 1024 px. A 390 px quedaron 16 px laterales y 84,4 px verticales. Se probó cerrar, elegir el último icono y reabrir tras guardar.
 
 **21 de diciembre de 2026 · Panel de iconos local sobre 668559b.** Chrome mostró las 80 opciones sin desbordamiento horizontal a 320, 390 y 768 px. Comprobados cierre, selección de Conejo, alta, recarga y edición con foco en Conejo al reabrir. Pages con 494,11 kB iniciales.
@@ -115,6 +117,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] En la PWA verificar los tres personajes, la reacción al añadir y deshacer, el saludo, la carga sin conexión, la fluidez en modo de bajo consumo, Reducir movimiento y la persistencia de los interruptores.
 
 - [ ] En Categorías, abrir Cambiar, comprobar el centrado vertical y horizontal, deslizar hasta el último grupo y elegir un icono. Confirmar que el emoji se ve al guardar y editar.
 

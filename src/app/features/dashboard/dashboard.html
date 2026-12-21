@@ -20,6 +20,13 @@
     <app-dashboard-start />
   } @else if (hasData()) {
     @let feedback = entryFeedback();
+    @if (showMascot()) {
+      @defer (on immediate) {
+        <app-dashboard-companion [items]="items()" [reaction]="feedback" />
+      } @placeholder {
+        <div class="min-h-32" aria-hidden="true"></div>
+      }
+    }
     @let saveError = quickEntryError();
     @if (alertsOnly() && !alerts().length) {
       <app-empty-state

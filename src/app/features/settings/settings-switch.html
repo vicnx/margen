@@ -1,0 +1,13 @@
+<label class="flex min-h-11 cursor-pointer items-center gap-3">
+  <span class="min-w-0 flex-1">
+    <span class="block font-semibold">{{ label() }}</span>
+    <span class="block text-sm text-[var(--text-secondary)] empty:hidden"><ng-content /></span>
+  </span>
+  <input
+    #control
+    type="checkbox"
+    role="switch"
+    [checked]="checked()"
+    (change)="changed.emit(control.checked)"
+  />
+</label>

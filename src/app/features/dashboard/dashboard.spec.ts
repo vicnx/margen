@@ -83,7 +83,7 @@ describe('Dashboard totals and confirmations', () => {
     const { fixture, view } = await render([{ ...category, showToday }], [current]);
     view.querySelector<HTMLButtonElement>('app-card app-button button')!.click();
     fixture.detectChanges();
-    const [block] = await fixture.getDeferBlocks();
+    const block = (await fixture.getDeferBlocks()).at(-1);
     await block!.render(DeferBlockState.Complete);
     const form = fixture.debugElement.query(By.directive(EntryForm)).componentInstance as EntryForm;
     form.saved.emit(entry);

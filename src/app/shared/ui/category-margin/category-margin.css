@@ -2,10 +2,6 @@
   display: block;
 }
 
-.mascot-button[aria-expanded='true'] {
-  background-color: var(--accent-soft);
-}
-
 .excess {
   color: var(--status-exceeded-text);
 }

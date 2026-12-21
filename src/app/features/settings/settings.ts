@@ -15,6 +15,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { ProgressBar } from '../../shared/ui/progress-bar/progress-bar';
 import { loadDemoData } from './demo-data.loader';
 import { SettingsAppearance } from './settings-appearance';
+import { SettingsSwitch } from './settings-switch';
 import { SettingsSection } from './settings-section';
 import { SettingsBackup } from './settings-backup';
 import { SettingsCredits } from './settings-credits';
@@ -23,6 +24,7 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
 @Component({
   selector: 'app-settings',
   imports: [
+    SettingsSwitch,
     PageHeader,
     Card,
     ConfirmationBadge,

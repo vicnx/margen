@@ -7,17 +7,14 @@ import {
   STATUS_LABELS,
   evaluateCategoryLimit,
 } from '../../../core/models/category.model';
-import { MASCOTS, MascotExpression } from '../../../core/models/mascot.model';
 import { LocalDayService } from '../../../core/services/local-day.service';
-import { MascotService } from '../../../core/services/mascot.service';
 import { getCalendarPeriodStart } from '../../../core/utils/period';
 import { EntryAmountPipe } from '../entry-amount.pipe';
-import { MascotAvatar } from '../mascot-avatar/mascot-avatar';
 import { ProgressBar } from '../progress-bar/progress-bar';
 
 @Component({
   selector: 'app-category-margin',
-  imports: [EntryAmountPipe, MascotAvatar, ProgressBar],
+  imports: [EntryAmountPipe, ProgressBar],
   providers: [EntryAmountPipe],
   templateUrl: './category-margin.html',
   styleUrl: './category-margin.css',
@@ -26,7 +23,6 @@ export class CategoryMargin {
   private readonly locale = inject(LOCALE_ID);
   private readonly entryAmount = inject(EntryAmountPipe);
   private readonly today = inject(LocalDayService).today;
-  protected readonly mascot = inject(MascotService).mascot;
 
   readonly progress = input.required<CategoryProgress>();
   readonly compact = input(false);
@@ -36,7 +32,6 @@ export class CategoryMargin {
   readonly usingCurrentLimit = input(false);
 
   protected readonly summaryOpen = signal(false);
-  protected readonly mascotName = computed(() => MASCOTS[this.mascot()].name);
   protected readonly metrics = computed(
     () => this.dashboardMetrics() ?? evaluateCategoryLimit(this.progress()),
   );
@@ -51,11 +46,6 @@ export class CategoryMargin {
     if (remaining < 0) return `Exceso de ${amount}`;
     const warning = status === 'warning' ? 'Cerca del límite · ' : '';
     return `${warning}${value === 1 && type === 'quantity' ? 'Queda' : 'Quedan'} ${amount}`;
-  });
-  protected readonly expression = computed<MascotExpression>(() => {
-    const { status, remaining } = this.metrics();
-    if (status === 'exceeded') return remaining === 0 ? 'surprised' : 'grumpy';
-    return status === 'warning' ? 'attentive' : 'happy';
   });
   protected readonly statusLabel = computed(() => {
     const { status, remaining } = this.metrics();
@@ -81,7 +71,7 @@ export class CategoryMargin {
     monthly: 'Límite de este mes',
   };
 
-  protected readonly mascotSummary = computed(() => {
+  protected readonly marginSummary = computed(() => {
     const { type, unit, period } = this.progress();
     const { remaining } = this.metrics();
     const amount = this.entryAmount.transform(Math.abs(remaining), type, unit);

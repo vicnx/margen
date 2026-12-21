@@ -67,45 +67,70 @@
           }
         </div>
       </app-settings-section>
-      <app-settings-section title="Mascota" [value]="mascotName()">
-        <app-mascot-avatar preview [mascot]="mascotService.mascot()" class="size-7" />
-        <p class="mb-4 text-sm text-[var(--text-secondary)]">
-          Al elegir una mascota también se aplica su color. Puedes cambiarlo después.
-        </p>
-        <div class="mascot-grid" role="group" aria-label="Mascota">
-          @for (mascot of mascots; track mascot.id) {
-            @let isSelected = mascotService.mascot() === mascot.id;
-            <button
-              class="accent-option relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-3 text-sm font-medium"
-              type="button"
-              [attr.aria-pressed]="isSelected"
-              [attr.aria-disabled]="mascotService.saving()"
-              [disabled]="restoring()"
-              (click)="mascotService.select(mascot.id)"
-            >
-              <app-mascot-avatar [mascot]="mascot.id" class="size-10" />
-              <span>
-                <span class="block">{{ mascot.name }}</span>
-                <span class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
-                  <span
-                    class="size-2 rounded-full bg-[var(--accent)]"
-                    [attr.data-accent]="mascot.accent"
-                    aria-hidden="true"
-                  ></span>
-                  {{ mascot.accentLabel }}
-                </span>
-              </span>
-              @if (isSelected) {
-                <svg
-                  [lucideIcon]="icons.check"
-                  [size]="14"
-                  class="absolute top-1 right-1 text-[var(--accent)]"
-                  aria-hidden="true"
-                ></svg>
-              }
-            </button>
+      <app-settings-section
+        title="Mascota"
+        [value]="mascotService.visible() ? mascotName() : 'Oculta'"
+      >
+        <span preview>
+          @if (mascotService.visible()) {
+            <app-mascot-avatar [mascot]="mascotService.mascot()" class="size-7" />
+          } @else {
+            <svg [lucideIcon]="icons.palette" [size]="18" aria-hidden="true"></svg>
           }
-        </div>
+        </span>
+        <app-settings-switch
+          label="Mostrar mascota"
+          [checked]="mascotService.visible()"
+          (changed)="mascotService.setOption('visible', $event)"
+          >En Inicio, confirmaciones y pantallas sin datos.</app-settings-switch
+        >
+        @if (mascotService.optionError()) {
+          <p role="alert" class="field-error">El cambio solo se aplicará durante esta sesión.</p>
+        }
+        @if (mascotService.visible()) {
+          <app-settings-switch
+            label="Animar mascota"
+            [checked]="mascotService.animated()"
+            (changed)="mascotService.setOption('animated', $event)"
+          />
+          <p class="mb-4 text-sm text-[var(--text-secondary)]">
+            Al elegir una mascota también se aplica su color. Puedes cambiarlo después.
+          </p>
+          <div class="mascot-grid" role="group" aria-label="Mascota">
+            @for (mascot of mascots; track mascot.id) {
+              @let isSelected = mascotService.mascot() === mascot.id;
+              <button
+                class="accent-option relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-3 text-sm font-medium"
+                type="button"
+                [attr.aria-pressed]="isSelected"
+                [attr.aria-disabled]="mascotService.saving()"
+                [disabled]="restoring()"
+                (click)="mascotService.select(mascot.id)"
+              >
+                <app-mascot-avatar [mascot]="mascot.id" class="size-10" />
+                <span>
+                  <span class="block">{{ mascot.name }}</span>
+                  <span class="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                    <span
+                      class="size-2 rounded-full bg-[var(--accent)]"
+                      [attr.data-accent]="mascot.accent"
+                      aria-hidden="true"
+                    ></span>
+                    {{ mascot.accentLabel }}
+                  </span>
+                </span>
+                @if (isSelected) {
+                  <svg
+                    [lucideIcon]="icons.check"
+                    [size]="14"
+                    class="absolute top-1 right-1 text-[var(--accent)]"
+                    aria-hidden="true"
+                  ></svg>
+                }
+              </button>
+            }
+          </div>
+        }
       </app-settings-section>
     </div>
     @if (mascotService.saveFailed()) {

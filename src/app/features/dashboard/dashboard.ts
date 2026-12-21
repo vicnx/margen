@@ -7,6 +7,7 @@ import { Entry, EntryTotal, QuantityEntry } from '../../core/models/entry.model'
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { DashboardOrderService } from '../../core/services/dashboard-order.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
+import { MascotService } from '../../core/services/mascot.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getCategoryProgress } from '../../core/utils/category-progress';
 import {
@@ -22,6 +23,7 @@ import { LoadError } from '../../shared/ui/load-error/load-error';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { EntryForm } from '../entries/entry-form';
+import { DashboardCompanion } from './dashboard-companion';
 import { DashboardHeader } from './dashboard-header';
 import { DashboardOrder } from './dashboard-order';
 import { DashboardOverview } from './dashboard-overview';
@@ -33,6 +35,7 @@ import { DashboardStart } from './dashboard-start';
     DashboardStart,
     DashboardOrder,
     DashboardHeader,
+    DashboardCompanion,
     Card,
     EmptyState,
     LoadError,
@@ -64,6 +67,7 @@ export class Dashboard {
   } | null>(null);
   private loadRequest = 0;
 
+  protected readonly showMascot = inject(MascotService).visible;
   protected readonly today = this.localDay.today;
   protected readonly alertsOnly = signal(false);
   protected readonly displayedDay = computed(() => this.snapshot()?.day ?? this.today());

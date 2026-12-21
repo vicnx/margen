@@ -1,11 +1,16 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 
-import { MASCOTS, MascotId, isMascotId } from '../models/mascot.model';
+import { MASCOTS, MascotId, MascotOption, isMascotId } from '../models/mascot.model';
 import { MargenDatabase } from './margen-database';
 import { ThemeService } from './theme.service';
 
 @Injectable({ providedIn: 'root' })
 export class MascotService {
+  private readonly document = inject(DOCUMENT);
+  readonly visible = signal(this.readOption('visible'));
+  readonly animated = signal(this.readOption('animated'));
+  readonly optionError = signal(false);
+
   private readonly database = inject(MargenDatabase);
   private readonly themeService = inject(ThemeService);
   private readonly selected = signal<MascotId>('miga');
@@ -15,6 +20,25 @@ export class MascotService {
   readonly mascot = this.selected.asReadonly();
   readonly saving = this.savingSelection.asReadonly();
   readonly saveFailed = this.failedSelection.asReadonly();
+
+  private readOption(option: MascotOption): boolean {
+    try {
+      return this.document.defaultView?.localStorage.getItem('margen.mascot.' + option) !== 'false';
+    } catch {
+      return true;
+    }
+  }
+
+  setOption(option: MascotOption, enabled: boolean): void {
+    this[option].set(enabled);
+    try {
+      const storage = this.document.defaultView?.localStorage;
+      storage?.setItem('margen.mascot.' + option, String(enabled));
+      this.optionError.set(!storage);
+    } catch {
+      this.optionError.set(true);
+    }
+  }
 
   async restoreSelection(): Promise<void> {
     try {

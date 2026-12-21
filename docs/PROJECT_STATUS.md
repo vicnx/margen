@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `668559b`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `5598edb`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Selector de iconos · Solo en local
+## Mascota de Inicio · Solo en local
 
-Panel centrado y desplazable con los 80 iconos en ocho secciones, sin buscador ni filtros. [Verificación](RELEASE_READINESS.md). Pendientes Safari y revisión del propietario. La propuesta siguiente es valorar las mascotas antes de cambiar su diseño.
+Miga, Tiza y Nimbo tienen cuerpo completo y seis estados en un resumen general de Inicio. El porcentaje de cada tarjeta abre la explicación del margen. Ajustes permite ocultar las mascotas y detener sus animaciones. [Criterios](PRODUCT.md) y [pruebas](RELEASE_READINESS.md). Pendientes validación del propietario y Safari real.
+
+## Selector de iconos · En la referencia
+
+Panel centrado y desplazable con los 80 iconos en ocho secciones, sin buscador ni filtros. [Verificación](RELEASE_READINESS.md). Pendientes Safari y revisión del propietario.
 
 ## Orden manual en Inicio · En la referencia
 

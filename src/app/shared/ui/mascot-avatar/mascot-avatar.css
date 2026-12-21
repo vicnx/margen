@@ -16,19 +16,8 @@
   background-position: var(--eyes-open) var(--expression-row);
 }
 
-.mascot-avatar[data-expression='attentive'],
-.mascot-avatar[data-expression='grumpy'] {
-  --eyes-open: calc(100% / 3);
-  --eyes-closed: 100%;
-}
-
-.mascot-avatar[data-expression='surprised'],
-.mascot-avatar[data-expression='grumpy'] {
-  --expression-row: 100%;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .mascot-avatar {
+  :host:not(.static) .mascot-avatar {
     transform-origin: center bottom;
     animation:
       mascot-blink 9s step-end infinite,

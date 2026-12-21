@@ -11,11 +11,20 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { MascotAvatar } from '../../shared/ui/mascot-avatar/mascot-avatar';
+import { SettingsSwitch } from './settings-switch';
 import { SettingsSection } from './settings-section';
 
 @Component({
   selector: 'app-settings-appearance',
-  imports: [Button, Card, LoadError, MascotAvatar, SettingsSection, LucideDynamicIcon],
+  imports: [
+    SettingsSwitch,
+    Button,
+    Card,
+    LoadError,
+    MascotAvatar,
+    SettingsSection,
+    LucideDynamicIcon,
+  ],
   templateUrl: './settings-appearance.html',
   styleUrl: './settings-appearance.css',
 })

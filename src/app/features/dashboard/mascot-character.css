@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+button {
+  --coat: #94dfae;
+  --scarf: #279777;
+  --feet: var(--coat);
+}
+[data-pet='tiza'] {
+  --coat: #c59dd6;
+  --scarf: #8456bb;
+  --feet: #ffbb5a;
+}
+[data-pet='nimbo'] {
+  --coat: #90a9d8;
+  --scarf: #4179ad;
+  --feet: #ffebcf;
+}
+.coat {
+  fill: var(--coat);
+}
+.feet {
+  fill: var(--feet);
+}
+svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.head {
+  transform-origin: 80px 89px;
+}
+[data-mood='sleeping'] .head {
+  transform: translateY(4px) rotate(7deg);
+}
+[data-mood='attentive'] .head {
+  transform: rotate(-8deg);
+}
+[data-mood='worried'] .head {
+  transform: rotate(5deg);
+}
+[data-mood='sad'] .head {
+  transform: translateY(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion .body {
+    transform-origin: 80px 135px;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .motion .eyes {
+    transform-origin: 80px 60px;
+    animation: blink 6s infinite;
+  }
+  .motion .tail {
+    transform-origin: 108px 118px;
+    animation: wag 2s ease-in-out infinite;
+  }
+  .motion [data-action='bounce'] {
+    animation: jump 0.62s ease-out;
+  }
+  .motion [data-action='surprise'] .eyes {
+    animation: surprise 0.6s ease-out;
+  }
+  .motion [data-action='nod'] {
+    transform-origin: 80px 135px;
+    animation: nod 0.5s ease-in-out;
+  }
+  .motion[aria-pressed='true'] .paw {
+    transform-origin: 110px 96px;
+    transform: rotate(-102deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 0.975);
+  }
+}
+@keyframes blink {
+  0%,
+  43%,
+  47%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes wag {
+  50% {
+    transform: rotate(24deg);
+  }
+}
+@keyframes jump {
+  30% {
+    transform: translateY(-10px);
+  }
+  70% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: scale(1.03, 0.92);
+  }
+}
+
+@keyframes surprise {
+  40% {
+    transform: scale(1.25);
+  }
+}

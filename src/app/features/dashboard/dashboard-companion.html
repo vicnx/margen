@@ -1,0 +1,37 @@
+@let state = summary();
+<section class="overview" aria-label="Resumen de límites">
+  <div class="min-w-0">
+    <h2 class="text-lg font-semibold leading-tight tracking-tight">{{ title() }}</h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      @if (!state.total) {
+        {{ name() }} descansa hasta que añadas un límite.
+      } @else if (state.mood === 'sleeping') {
+        Sin registros en los periodos actuales.
+      } @else if (state.total === 1) {
+        1 categoría con límite
+      } @else {
+        {{ state.normal }} de {{ state.total }} categorías en margen
+      }
+    </p>
+    @if (state.warnings || state.reached) {
+      <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm font-medium">
+        @if (state.warnings) {
+          <span class="count"
+            ><i class="bg-[var(--status-warning)]"></i>{{ state.warnings }} en aviso</span
+          >
+        }
+        @if (state.reached) {
+          <span class="count"
+            ><i class="bg-[var(--status-exceeded)]"></i>{{ state.reached }} al 100 % o más</span
+          >
+        }
+      </div>
+    }
+  </div>
+  <app-mascot-character
+    [mascot]="preferences.mascot()"
+    [mood]="state.mood"
+    [animated]="preferences.animated()"
+    [reaction]="reaction()"
+  />
+</section>

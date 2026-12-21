@@ -2,6 +2,12 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-21 · Personajes de cuerpo completo y resumen de Inicio
+
+- **Cambio.** Dashboard, DashboardCompanion y MascotCharacter presentan un personaje SVG según las métricas globales. mascot-mood, mascot.model y MascotService definen el cálculo y las preferencias. CategoryMargin conserva el detalle al pulsar el porcentaje. Ajustes y SettingsAppearance comparten SettingsSwitch. MascotAvatar respeta la visibilidad y el movimiento. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** La primera comprobación detectó que faltaba enlazar el saludo. Corregido y cubierto por una prueba. Pasaron 116 pruebas en 22 archivos, TypeScript, Prettier, git diff --check y compilación para Pages. [Comprobaciones en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre 5598edb. Pendientes Safari real y revisión del propietario. Los dos interruptores son locales a cada dispositivo.
+
 ## 2026-12-21 · Centrado del selector en móvil
 
 - **Cambio.** category-icon-picker.css elimina el anclaje inferior y comparte el centrado con escritorio. Actualizados producto, arquitectura, estado y preparación.

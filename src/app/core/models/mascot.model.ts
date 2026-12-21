@@ -1,3 +1,4 @@
+import { CategoryLimitMetrics, CategoryProgress } from './category.model';
 import { AccentId } from './theme.model';
 
 export const MASCOTS = {
@@ -7,7 +8,16 @@ export const MASCOTS = {
 } as const satisfies Record<string, { readonly name: string; readonly accent: AccentId }>;
 
 export type MascotId = keyof typeof MASCOTS;
-export type MascotExpression = 'happy' | 'attentive' | 'surprised' | 'grumpy';
+export type MascotMood = 'excited' | 'happy' | 'attentive' | 'worried' | 'sad' | 'sleeping';
+export type MascotOption = 'visible' | 'animated';
+
+export interface MascotLimit {
+  readonly progress: Pick<CategoryProgress, 'limit' | 'consumed'>;
+  readonly metrics: CategoryLimitMetrics;
+}
+export interface MascotReaction {
+  readonly kind: 'saved' | 'quick' | 'undone';
+}
 
 export interface StoredMascotPreference {
   readonly id: 'mascot';
