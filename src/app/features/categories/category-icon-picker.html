@@ -1,32 +1,44 @@
 <fieldset class="field-label">
-  @if (compact()) {
-    <legend class="sr-only">Icono</legend>
-    <button
-      type="button"
-      class="flex min-h-11 items-center gap-2 justify-self-start rounded-xl border px-3"
-      [attr.aria-expanded]="expanded()"
-      (click)="expanded.set(!expanded())"
-    >
-      <span class="text-xl">{{ icon() }}</span>
-      {{ expanded() ? 'Ocultar iconos' : 'Cambiar icono' }}
-    </button>
-  } @else {
-    <legend>Icono</legend>
-  }
-  @if (!compact() || expanded()) {
-    <div class="flex flex-wrap gap-2">
-      @for (option of iconOptions; track option) {
-        <button
-          type="button"
-          class="icon-option"
-          [class.icon-option-selected]="icon() === option"
-          [attr.aria-label]="'Elegir icono ' + option"
-          [attr.aria-pressed]="icon() === option"
-          (click)="select(option)"
-        >
-          {{ option }}
-        </button>
-      }
-    </div>
-  }
+  <legend>Icono</legend>
+  <button
+    type="button"
+    class="field-input flex cursor-pointer items-center gap-3 text-left"
+    aria-haspopup="dialog"
+    (click)="picker.showModal()"
+  >
+    <span class="text-xl" aria-hidden="true">{{ icon() }}</span>
+    <span class="min-w-0 flex-1 break-words">{{ selected()?.label ?? 'Icono actual' }}</span>
+    <span class="text-sm font-semibold text-[var(--accent)]">Cambiar</span>
+  </button>
 </fieldset>
+
+<dialog #picker aria-labelledby="icon-title">
+  <header
+    class="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-2"
+  >
+    <h2 id="icon-title" class="font-semibold">Elige un icono</h2>
+    <app-button variant="ghost" size="sm" (click)="picker.close()">Cerrar</app-button>
+  </header>
+  <div class="space-y-5 overflow-y-auto overscroll-contain p-4">
+    @for (group of groups; track group.name) {
+      <section>
+        <h3 class="mb-2 text-sm font-medium text-[var(--text-secondary)]">{{ group.name }}</h3>
+        <div class="grid grid-cols-5 gap-2">
+          @for (option of group.icons; track option.emoji) {
+            <button
+              type="button"
+              class="icon-option"
+              [attr.aria-label]="option.label"
+              [title]="option.label"
+              [attr.aria-pressed]="icon() === option.emoji"
+              [attr.autofocus]="icon() === option.emoji ? '' : null"
+              (click)="icon.set(option.emoji); picker.close()"
+            >
+              {{ option.emoji }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</dialog>

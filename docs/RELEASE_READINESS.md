@@ -1,5 +1,11 @@
 # M-004 — Preparación para el uso real
 
+**21 de diciembre de 2026 · Centrado del selector.** Chrome midió márgenes simétricos sin desbordamiento horizontal a 320 × 568, 390 × 844, 430 × 932, 844 × 390 y 768 × 1024 px. A 390 px quedaron 16 px laterales y 84,4 px verticales. Se probó cerrar, elegir el último icono y reabrir tras guardar.
+
+**21 de diciembre de 2026 · Panel de iconos local sobre 668559b.** Chrome mostró las 80 opciones sin desbordamiento horizontal a 320, 390 y 768 px. Comprobados cierre, selección de Conejo, alta, recarga y edición con foco en Conejo al reabrir. Pages con 494,11 kB iniciales.
+
+**21 de diciembre de 2026 · Selector inicial sustituido.** Chrome comprobó diez opciones del grupo inicial a 320, 390 y 768 px sin desbordamiento de página. Búsqueda de gasolina, alta, recarga y edición con el icono guardado. Compilación para Pages de 493,81 kB iniciales.
+
 **21 de diciembre de 2026 · Interruptor local de reordenación.** En Chrome táctil a 390 px con 14 tarjetas, cambiar el orden, desactivar en Ajustes y recargar conservó la posición al intentar moverla. Tras reactivar y recargar se volvió a mover. Compilación para Pages de 493,85 kB iniciales.
 
 **21 de diciembre de 2026 · Arrastre directo sobre 8b6dca2.** En Chrome con 14 tarjetas a 390 px, la pulsación larga movió la primera a la tercera posición y la recarga conservó el orden. Un deslizamiento rápido desplazó la página y el toque abrió el detalle. El ratón reordenó Avisos manteniendo las posiciones ocultas. Añadir gasto abrió el formulario. Compilación para Pages de 493,34 kB iniciales.
@@ -109,6 +115,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] En Categorías, abrir Cambiar, comprobar el centrado vertical y horizontal, deslizar hasta el último grupo y elegir un icono. Confirmar que el emoji se ve al guardar y editar.
 
 - [ ] Desactivar Reordenar tarjetas de Inicio, reabrir la PWA y comprobar que el orden queda fijo hasta reactivarlo.
 

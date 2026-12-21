@@ -2,19 +2,34 @@
   display: block;
 }
 
+dialog {
+  width: min(100% - 32px, 28rem);
+  max-width: none;
+  max-height: 80dvh;
+  margin: auto;
+  border-radius: 1.5rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
 .icon-option {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid var(--border-subtle);
+  min-height: 3rem;
   border-radius: 0.75rem;
   background: var(--bg-surface-elevated);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   cursor: pointer;
 }
 
-.icon-option-selected {
-  border-color: var(--accent);
+.icon-option[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
   background: var(--accent-soft);
 }

@@ -2,6 +2,24 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-21 · Centrado del selector en móvil
+
+- **Cambio.** category-icon-picker.css elimina el anclaje inferior y comparte el centrado con escritorio. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Compilación para Pages, Prettier, git diff --check y [mediciones en Chrome](RELEASE_READINESS.md) correctas.
+- **Estado.** Local sobre 668559b. Pendiente Safari en iPhone.
+
+## 2026-12-21 · Panel de iconos sin filtros
+
+- **Cambio.** CategoryIconPicker usa un diálogo nativo con ocho secciones, el botón compartido y estilos del tema. Se retiraron el buscador, el desplegable y las palabras clave de category-icons.ts. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** Adaptada la prueba del selector. Pasaron 112 pruebas, Prettier, git diff --check y compilación para Pages. [Comprobaciones en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre 668559b. Pendiente Safari real.
+
+## 2026-12-21 · Selector de iconos de categorías
+
+- **Cambio.** CategoryIconPicker pasa de 10 a 80 opciones con grupos, búsqueda y vista plegada. CategoryForm usa el mismo selector en todas las altas y ediciones. Catálogo en category-icons.ts. Se conserva el formato de datos y los iconos previos. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** category-icon-picker.spec.ts comprueba la conservación de opciones, duplicados, búsqueda y reapertura. Pasaron 112 pruebas en 20 archivos, compilación para Pages, Prettier y git diff --check. [Prueba en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre 668559b. Pendiente Safari real.
+
 ## 2026-12-21 · Bloqueo del orden de Inicio
 
 - **Cambio.** Settings incorpora un interruptor activo por defecto. DashboardOrderService conserva la preferencia en el dispositivo y Dashboard bloquea arrastre y teclado sin borrar el orden. Actualizados producto, arquitectura, estado y preparación.

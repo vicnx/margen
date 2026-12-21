@@ -49,11 +49,7 @@
           <p id="category-name-error" role="alert" class="field-error">{{ nameError }}</p>
         }
       </div>
-      <app-category-icon-picker
-        class="sm:col-span-2"
-        [(icon)]="draft.icon"
-        [compact]="!!firstType()"
-      />
+      <app-category-icon-picker class="sm:col-span-2" [(icon)]="draft.icon" />
       <label class="field-label"
         >Periodo
         <select name="period" [(ngModel)]="draft.period" class="field-input">

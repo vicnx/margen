@@ -64,7 +64,7 @@ La portada y las rutas desconocidas llevan a Inicio. Historial vacío permite ir
 
 ### Identidad y jerarquía
 
-La interfaz presenta un dato principal por tarjeta, con la cantidad o importe en primer plano, un indicador de margen y una acción clara para anotar. Los encabezados orientan por pantalla y las superficies elevadas agrupan formularios, confirmaciones e historial. El logotipo compartido por el menú y la pestaña vive en `public/favicon.svg`. La interfaz usa iconos Lucide para acciones y navegación, y emojis configurables para categorías.
+La interfaz presenta un dato principal por tarjeta, con la cantidad o importe en primer plano, un indicador de margen y una acción clara para anotar. Los encabezados orientan por pantalla y las superficies elevadas agrupan formularios, confirmaciones e historial. El logotipo compartido por el menú y la pestaña vive en `public/favicon.svg`. La interfaz usa iconos Lucide para acciones y navegación, y emojis configurables para categorías. Al crear o editar, Cambiar abre un diálogo centrado tanto en móvil como en escritorio. Los 80 iconos aparecen en ocho secciones seguidas. El icono elegido se resalta. Tocar otro lo selecciona y cierra el panel. Cerrar conserva el anterior.
 
 ### Paleta y tipografía
 

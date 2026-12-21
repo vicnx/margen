@@ -89,7 +89,9 @@ ConfirmationBadge conserva el anuncio accesible y el temporizador. Admite presen
 
 CategoryLink centraliza el enlace al detalle en Inicio y Categorías. Conserva el identificador de foco y el origen de la navegación. Las clases category-grid y form-actions en styles.css comparten distribución entre pantallas.
 
-DashboardStart ofrece los dos tipos de categoría y usa el parámetro first. Categories solo acepta monetary o quantity cuando no hay categorías activas. En ese flujo, al guardar se reemplaza la ruta del formulario por Inicio. CategoryIconPicker comparte el selector normal y compacto mediante model. EmptyState reúne tarjeta, mascota y textos y proyecta las acciones de cada pantalla. La clase loading-status centraliza el indicador de carga.
+DashboardStart ofrece los dos tipos de categoría y usa el parámetro first. Categories solo acepta monetary o quantity cuando no hay categorías activas. En ese flujo, al guardar se reemplaza la ruta del formulario por Inicio. CategoryIconPicker comparte la selección mediante model en alta y edición. EmptyState reúne tarjeta, mascota y textos y proyecta las acciones de cada pantalla. La clase loading-status centraliza el indicador de carga.
+
+CategoryIconPicker usa el catálogo local category-icons.ts del módulo de categorías. El diálogo nativo se abre con showModal y reutiliza Button, field-input y los colores del tema. El diálogo comparte una regla de centrado con márgenes automáticos y altura máxima de 80 dvh en todas las pantallas. Cada opción usa su nombre como etiqueta accesible y autofocus sitúa el foco en la selección. Solo se guarda el emoji como texto, manteniendo el formato de las copias y los valores antiguos ajenos al catálogo.
 
 Categories controla la lista, el archivado y el foco. CategoryForm recibe la categoría opcional, valida y guarda el borrador y emite el resultado o la cancelación. Historial agrupa días contiguos con getEntryDay en una señal calculada para conservar el orden del cursor incluso entre zonas horarias. EntrySummary sigue mostrando la hora cuando consta.
 
