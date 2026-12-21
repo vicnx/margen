@@ -2,6 +2,20 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-21 · Interacción entre movimientos de Actividad
+
+- **Objetivo.** Al editar se bloqueaban todas las filas. El fondo al pasar el ratón coincidía con el de selección y quedaba pegado al contenido.
+- **Cambios.** En features/activity se ajustaron activity.ts y su plantilla, los estilos y la plantilla de MovementRow y las pruebas de Activity. Hay un único editor y se descarta su borrador al cambiar de movimiento. En features/entries, EntryForm expone el estado de guardado para proteger la escritura y mejora la respuesta visual de la fecha y la nota. Actualizados producto, arquitectura, estado y preparación.
+- **Verificación.** 121 pruebas en 22 archivos, TypeScript, Prettier, git diff --check y compilación para Pages correctos. [Recorrido en Chrome con ratón, teclado y entrada táctil](RELEASE_READINESS.md).
+- **Estado.** Local sobre 793a3f4. Queda validar el cambio entre filas en Safari con teclado en pantalla.
+
+## 2026-12-21 · Actividad y movimientos, primera fase
+
+- **Objetivo.** Sustituir la lista de Historial por filas compactas que se puedan pulsar para corregirlas. Se mantienen los cuatro accesos y la ruta anterior redirige a Actividad.
+- **Cambios.** features/history pasa a features/activity con Activity y MovementRow. Cambian las rutas, AppShell, Categorías, CategoryDataService y los estilos de CategoryLink. El detalle y Actividad reutilizan las fechas relativas de LocalDayService, entry-history y el formato de importes. Se conservan el formulario y la paginación. Actualizados README, producto, arquitectura, estado y preparación.
+- **Verificación.** 119 pruebas en 22 archivos, TypeScript, Prettier, git diff --check y compilación para Pages correctos. [Recorrido de 65 movimientos y corrección táctil](RELEASE_READINESS.md).
+- **Estado.** Local sobre 793a3f4. Pendientes Safari real, revisión del propietario y recuperación de la posición al volver a Actividad. Las estadísticas y los totales por periodo quedan para fases posteriores.
+
 ## 2026-12-21 · Personajes de cuerpo completo y resumen de Inicio
 
 - **Cambio.** Dashboard, DashboardCompanion y MascotCharacter presentan un personaje SVG según las métricas globales. mascot-mood, mascot.model y MascotService definen el cálculo y las preferencias. CategoryMargin conserva el detalle al pulsar el porcentaje. Ajustes y SettingsAppearance comparten SettingsSwitch. MascotAvatar respeta la visibilidad y el movimiento. Actualizados producto, arquitectura, estado y preparación.

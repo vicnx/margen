@@ -36,7 +36,8 @@ export class EntryForm implements OnChanges {
   readonly target = input.required<Category | Entry>();
   readonly saved = output<Entry>();
   readonly cancelled = output<void>();
-  protected readonly saving = signal(false);
+  private readonly savingState = signal(false);
+  readonly saving = this.savingState.asReadonly();
   protected readonly error = signal('');
   protected readonly fieldError = signal<FieldValidationError | null>(null);
   protected readonly today = this.localDay.today;
@@ -90,7 +91,7 @@ export class EntryForm implements OnChanges {
       amount: this.amount,
       note: this.note,
     };
-    this.saving.set(true);
+    this.savingState.set(true);
     this.error.set('');
     this.fieldError.set(null);
     try {
@@ -110,7 +111,7 @@ export class EntryForm implements OnChanges {
         this.error.set(error instanceof Error ? error.message : 'No se pudo guardar el registro.');
       }
     } finally {
-      this.saving.set(false);
+      this.savingState.set(false);
     }
   }
 }

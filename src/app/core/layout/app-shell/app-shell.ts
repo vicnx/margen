@@ -19,7 +19,7 @@ export class AppShell {
   protected readonly navItems: readonly NavItem[] = [
     { label: 'Inicio', route: '/dashboard', icon: icons.layoutDashboard },
     { label: 'Categorías', route: '/categories', icon: icons.layers },
-    { label: 'Historial', route: '/history', icon: icons.clock },
+    { label: 'Actividad', route: '/activity', icon: icons.clock },
     { label: 'Ajustes', route: '/settings', icon: icons.slidersHorizontal },
   ];
 

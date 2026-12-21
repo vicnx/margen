@@ -1,8 +1,19 @@
-import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-
+import { DatePipe, DOCUMENT } from '@angular/common';
+import {
+  Component,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Category } from '../../core/models/category-data.model';
+import { CategoryDataService } from '../../core/services/category-data.service';
+import { LocalDayService } from '../../core/services/local-day.service';
 import { Entry, EntryPageCursor } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { getEntryDay } from '../../core/utils/entry-history';
@@ -14,12 +25,12 @@ import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmati
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntryForm } from '../entries/entry-form';
-import { EntrySummary } from '../entries/entry-summary';
+import { MovementRow } from './movement-row';
 
 const PAGE_SIZE = 30;
 
 @Component({
-  selector: 'app-history',
+  selector: 'app-activity',
   imports: [
     DatePipe,
     RouterLink,
@@ -31,13 +42,20 @@ const PAGE_SIZE = 30;
     ConfirmationBadge,
     EntryConfirmation,
     EntryForm,
-    EntrySummary,
+    MovementRow,
   ],
-  templateUrl: './history.html',
-  styleUrl: './history.css',
+  templateUrl: './activity.html',
+  styleUrl: './activity.css',
 })
-export class History implements OnInit {
+export class Activity implements OnInit {
+  private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly editor = viewChild(EntryForm);
+
+  protected readonly relativeDays = inject(LocalDayService).relativeDays;
+  protected readonly categories = signal<ReadonlyMap<string, Category>>(new Map());
   protected readonly entries = signal<Entry[] | null>(null);
   protected readonly loading = signal<'refresh' | 'more' | null>(null);
   protected readonly error = signal('');
@@ -45,6 +63,11 @@ export class History implements OnInit {
   protected readonly nextCursor = signal<EntryPageCursor | null>(null);
   protected readonly correctedEntry = signal<Entry | null>(null);
   protected readonly editingId = signal<string | null>(null);
+
+  protected readonly rowsLocked = computed(
+    () => this.loading() !== null || this.editor()?.saving() === true,
+  );
+
   // Solo agrupamos fechas contiguas para respetar el orden de paginación entre zonas horarias.
   protected readonly days = computed(() => {
     const groups: { day: string; entries: Entry[] }[] = [];
@@ -65,6 +88,11 @@ export class History implements OnInit {
 
   ngOnInit(): void {
     void this.load();
+    // Los movimientos se pueden consultar aunque no carguen los iconos.
+    void this.categoryData
+      .listById()
+      .then((categories) => this.categories.set(categories))
+      .catch(() => this.categories.set(new Map()));
   }
 
   protected async load(append = false): Promise<void> {
@@ -92,7 +120,7 @@ export class History implements OnInit {
         this.error.set(
           this.entries() === null
             ? 'No se pudieron cargar los registros.'
-            : 'No se pudo actualizar el historial. Se muestran los últimos registros disponibles.',
+            : 'No se pudieron actualizar los movimientos. Se muestran los últimos registros disponibles.',
         );
       }
     } finally {
@@ -101,10 +129,25 @@ export class History implements OnInit {
   }
 
   protected startCorrection(entry: Entry): void {
-    if (this.loading() || this.editingId() !== null) return;
+    if (this.rowsLocked()) return;
 
     this.correctedEntry.set(null);
     this.editingId.set(entry.id);
+  }
+
+  protected cancelCorrection(id: string): void {
+    this.editingId.set(null);
+    this.focusMovement(id);
+  }
+
+  private focusMovement(id: string): void {
+    afterNextRender(
+      () => {
+        const row = this.document.getElementById('movement-' + id);
+        row?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected async correctionSaved(entry: Entry): Promise<void> {
@@ -112,6 +155,7 @@ export class History implements OnInit {
     this.editingId.set(null);
     this.correctedEntry.set(entry);
     await this.load();
+    this.focusMovement(entry.id);
   }
 }
 

@@ -11,6 +11,18 @@ export function getEntryRecordedAt(entry: Entry): string {
   return entry.createdAt ?? entry.occurredAt;
 }
 
+export function getEntryRecordedTime(entry: Entry, locale: string) {
+  const timestamp = getEntryRecordedAt(entry);
+  const date = new Date(timestamp);
+  const hour = new Intl.DateTimeFormat(locale, {
+    timeZone: entry.timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+  return { timestamp, hour, day: getPeriodKey(date, 'daily', entry.timeZone) };
+}
+
 export function getEntryCalendarPeriod(entry: Entry, period: PeriodType): string {
   return getCalendarPeriodKey(getEntryDay(entry), period);
 }

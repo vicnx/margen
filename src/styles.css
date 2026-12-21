@@ -205,6 +205,24 @@
     container-type: inline-size;
   }
 
+  .category-icon {
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    width: min(2rem, 40px);
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: 0.65rem;
+    background: var(--accent-soft);
+    font-size: min(1.125rem, 24px);
+  }
+
+  @container (width < 13rem) {
+    .category-icon {
+      display: none;
+    }
+  }
+
   .stretched-card-link::after {
     position: absolute;
     inset: 0;

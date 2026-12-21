@@ -12,7 +12,7 @@ import { CategoryDataService } from '../../core/services/category-data.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { buildCategoryHistory } from '../../core/utils/category-history';
-import { getCalendarWeekStart, shiftCalendarDate } from '../../core/utils/period';
+import { getCalendarWeekStart } from '../../core/utils/period';
 import { Card } from '../../shared/ui/card/card';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
@@ -47,16 +47,7 @@ export class CategoryDetail {
   private readonly localDay = inject(LocalDayService);
   private readonly locale = inject(LOCALE_ID);
   protected readonly today = this.localDay.today;
-  protected readonly relativeDays = computed(() => {
-    const today = this.today();
-    const yesterday = shiftCalendarDate(today, 'daily', -1);
-    const dayBeforeYesterday = shiftCalendarDate(yesterday, 'daily', -1);
-    return new Map([
-      [today, 'Hoy'],
-      [yesterday, 'Ayer'],
-      [dayBeforeYesterday, 'Anteayer'],
-    ]);
-  });
+  protected readonly relativeDays = this.localDay.relativeDays;
   protected readonly marginTitles = {
     daily: 'Margen de hoy',
     weekly: 'Margen de esta semana',

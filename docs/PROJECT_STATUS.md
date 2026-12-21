@@ -1,8 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `5598edb`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `793a3f4`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Mascota de Inicio · Solo en local
+## Actividad · Primera fase en local
+
+La lista global de Historial pasa a Actividad. Los movimientos se agrupan por fecha y se corrigen pulsando la fila. Al cambiar de movimiento se descarta el borrador sin aviso y el foco pasa al nuevo importe o cantidad. Las filas distinguen selección, pulsación, ratón y foco de teclado. El enlace anterior redirige a la nueva ruta. [Pruebas con 65 movimientos](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Al cambiar de sección y regresar se vuelve a la primera página. El siguiente paso propuesto es seleccionar el mes y calcular los totales diarios completos. Quedan fuera de esta fase las pestañas de estadísticas, los filtros, el modal de edición y el borrado.
+
+## Mascota de Inicio · En la referencia
 
 Miga, Tiza y Nimbo tienen cuerpo completo y seis estados en un resumen general de Inicio. El porcentaje de cada tarjeta abre la explicación del margen. Ajustes permite ocultar las mascotas y detener sus animaciones. [Criterios](PRODUCT.md) y [pruebas](RELEASE_READINESS.md). Pendientes validación del propietario y Safari real.
 
@@ -44,7 +48,7 @@ Inicio permite comenzar con euros o unidades y regresar tras guardar la primera 
 
 ## Confirmaciones y errores · En la referencia
 
-Inicio, Categorías, Historial y Me deben comparten confirmaciones flotantes y el aviso de fallo de carga con reintento. Deshacer sigue asociado al último +1. [Verificación y pendientes en iPhone](RELEASE_READINESS.md).
+Inicio, Categorías, Actividad y Me deben comparten confirmaciones flotantes y el aviso de fallo de carga con reintento. Deshacer sigue asociado al último +1. [Verificación y pendientes en iPhone](RELEASE_READINESS.md).
 
 ## Después del rediseño completo · Pendientes de valorar
 
@@ -62,7 +66,7 @@ La barra inferior destaca el destino activo y permite volver arriba al tocarlo d
 
 ## Registro móvil · En la referencia
 
-Inicio e Historial comparten un formulario con fecha visible, Hoy, Ayer y entrada decimal con coma o punto. Comprobados el alta de ayer y la corrección a hoy en Chrome. Pendiente teclado real de Safari. [Evidencia](RELEASE_READINESS.md).
+Inicio y Actividad comparten un formulario con fecha visible, Hoy, Ayer y entrada decimal con coma o punto. Comprobados el alta de ayer y la corrección a hoy en Chrome. Pendiente teclado real de Safari. [Evidencia](RELEASE_READINESS.md).
 
 ## Pantallas móviles · En la referencia
 
@@ -94,7 +98,7 @@ El propietario eligió copias manuales y opcionales desde Ajustes. Se descartaro
 |---|---|
 | Inicio, límites y registro | Implementados. Totales de hoy, progreso por periodo, alta en formulario, `+1` y deshacer. Reglas de límite y conservación del foco cubiertas por el código y por pruebas del repositorio. |
 | Categorías, detalle y gráfica | Implementados. Alta, edición, archivado, historial agrupado y gráfica de hasta seis periodos completos con su unidad o moneda. |
-| Historial | Implementado. Corrección, paginación de 30 registros y recuperación ante fallos de lectura. |
+| Actividad | Historial en la referencia y lista rediseñada en local. Corrección, paginación de 30 registros y recuperación ante fallos de lectura. |
 | Ajustes, IndexedDB y copias | Implementados. Cuatro temas, cinco acentos, créditos, persistencia local y restauración JSON con validación y confirmación. |
 | Sitio estático e instalación | GitHub Pages publicó la revisión de referencia. El manifiesto, el icono y los metadatos de instalación están versionados. La instalación depende del navegador y queda pendiente su comprobación en dispositivos. |
 

@@ -35,9 +35,9 @@
       } @else if (categories().length === 0) {
         <app-empty-state
           title="Sin categorías activas"
-          description="Los registros anteriores siguen en Historial. Puedes crear otra categoría cuando quieras."
+          description="Los registros anteriores siguen en Actividad. Puedes crear otra categoría cuando quieras."
         >
-          <a routerLink="/history" class="empty-action">Ver historial</a>
+          <a routerLink="/activity" class="empty-action">Ver movimientos</a>
         </app-empty-state>
       } @else {
         <div class="category-grid">
@@ -91,7 +91,7 @@
                         ¿Archivar «{{ category.name }}»?
                       </p>
                       <p class="text-sm text-[var(--text-secondary)]">
-                        Sus registros seguirán en el historial.
+                        Sus registros seguirán en Actividad.
                       </p>
                       @if (archiveError()) {
                         <p class="field-error" role="alert">{{ archiveError() }}</p>

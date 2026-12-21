@@ -1,6 +1,10 @@
 # M-004 — Preparación para el uso real
 
-**21 de diciembre de 2026 · Mascota de Inicio sobre 5598edb.** 116 pruebas en 22 archivos. Pages con 495,41 kB iniciales sobre 500 kB y 12,29 kB diferidos para el resumen. Chrome táctil con datos ficticios mostró los tres personajes y seis estados. Al añadir 55 € a una categoría con 25 € de 100 €, el resumen pasó a un aviso y se conservó al filtrar. Se verificaron saludo, porcentaje desplegable, selección, animaciones desactivadas, movimiento reducido y ocultación tras recargar. Sin desbordamiento de página a 320, 390, 768 y 1280 px al 100 % y 200 %. Con texto ampliado el resumen puede crecer a dos filas.
+**21 de diciembre de 2026 · Cambio de movimiento en Actividad, local sobre 793a3f4.** Pasaron 121 pruebas en 22 archivos, incluidas las de descarte del borrador y recuperación tras un fallo al guardar. Compilación para Pages con 495,98 kB iniciales y 11,19 kB diferidos de Actividad. En Chrome con ratón emulado a 1060 × 840 se comprobó la diferencia entre selección y paso del puntero en claro y oscuro, el clic en otra fila y el foco con Tab. Con entrada táctil emulada a 390 × 844 se cambió de fila y de día con un solo editor. Tras escribir 28,35 € sin guardar y volver al movimiento se mantuvieron 27,45 €. Sin desbordamiento horizontal con editor y texto al 200 % a 320, 390, 768 y 1280 px.
+
+**21 de diciembre de 2026 · Actividad, fase 1 local sobre 793a3f4.** Pasaron 119 pruebas en 22 archivos. Compilación para Pages con 495,98 kB iniciales sobre 500 kB. En Chrome a 390 × 844 con 65 movimientos ficticios, la ruta anterior llevó a Actividad y la paginación mostró 30, 60 y 65 filas. La altura total del documento con la misma muestra pasó de 6642 a 5366 px. Comprobados tema claro y oscuro, categorías archivadas, anotación de otro día, cancelación, retorno de foco y persistencia de una corrección de 27,45 a 28,35 € tras recargar. Sin desbordamiento de página con el editor abierto al 200 % a 320, 390, 768 y 1280 px. Al cambiar de sección y regresar se abre la primera página.
+
+**21 de diciembre de 2026 · Mascota de Inicio en 793a3f4.** 116 pruebas en 22 archivos. Pages con 495,41 kB iniciales sobre 500 kB y 12,29 kB diferidos para el resumen. Chrome táctil con datos ficticios mostró los tres personajes y seis estados. Al añadir 55 € a una categoría con 25 € de 100 €, el resumen pasó a un aviso y se conservó al filtrar. Se verificaron saludo, porcentaje desplegable, selección, animaciones desactivadas, movimiento reducido y ocultación tras recargar. Sin desbordamiento de página a 320, 390, 768 y 1280 px al 100 % y 200 %. Con texto ampliado el resumen puede crecer a dos filas.
 
 **21 de diciembre de 2026 · Centrado del selector.** Chrome midió márgenes simétricos sin desbordamiento horizontal a 320 × 568, 390 × 844, 430 × 932, 844 × 390 y 768 × 1024 px. A 390 px quedaron 16 px laterales y 84,4 px verticales. Se probó cerrar, elegir el último icono y reabrir tras guardar.
 
@@ -118,6 +122,9 @@ La recuperación externa funciona en este escenario de escritorio. Queda comprob
 
 ## Checklist de Safari en iPhone
 
+- [ ] En Actividad con el teclado abierto, cambiar de movimiento tras editar el importe y comprobar que el foco pasa al nuevo campo, sin aviso ni guardado. Volver a la primera fila y revisar el valor original y la ausencia de resaltados táctiles persistentes.
+- [ ] En Actividad abrir un movimiento desde el importe y desde la nota, cancelar y guardar con teclado visible. Revisar la lectura de fecha, importe y unidad con VoiceOver y la navegación desde /#/history.
+
 - [ ] En la PWA verificar los tres personajes, la reacción al añadir y deshacer, el saludo, la carga sin conexión, la fluidez en modo de bajo consumo, Reducir movimiento y la persistencia de los interruptores.
 
 - [ ] En Categorías, abrir Cambiar, comprobar el centrado vertical y horizontal, deslizar hasta el último grupo y elegir un icono. Confirmar que el emoji se ve al guardar y editar.
@@ -140,11 +147,11 @@ La recuperación externa funciona en este escenario de escritorio. Queda comprob
 
 - [ ] En un perfil de prueba vacío, elegir unidades en Inicio, cambiar el icono, escribir el nombre y la unidad, cerrar el teclado y verificar que se puede guardar y usar +1 desde Inicio.
 
-- [ ] En Inicio comprobar Deshacer sobre la barra inferior, teclado al abrir y cancelar un gasto, VoiceOver al repetir +1 y texto ampliado. Verificar los avisos en Categorías, Historial y Me deben.
+- [ ] En Inicio comprobar Deshacer sobre la barra inferior, teclado al abrir y cancelar un gasto, VoiceOver al repetir +1 y texto ampliado. Verificar los avisos en Categorías, Actividad y Me deben.
 
 - [ ] Comprobar la barra inferior desde el icono y Safari, pulsación, cambio de pestaña, vuelta arriba con borrador, Atrás en listas largas y Reducir movimiento.
 
-- [ ] En Inicio e Historial comprobar el teclado decimal, la visibilidad de Guardar, los atajos Hoy y Ayer y la selección de otra fecha con el calendario nativo.
+- [ ] En Inicio y Actividad comprobar el teclado decimal, la visibilidad de Guardar, los atajos Hoy y Ayer y la selección de otra fecha con el calendario nativo.
 
 - [ ] Desde el icono, probar el teclado y el retorno del foco al crear, editar y cancelar. Revisar con VoiceOver la fecha de los registros, el despliegue de periodos, el total tras un cobro y el restablecimiento de la apariencia.
 
@@ -159,7 +166,7 @@ Usa una compilación de producción que incluya M-001, servida por **HTTPS** baj
 - [ ] **Instalar con conexión.** Abre `/margen/` en Safari. Elige **Compartir → Añadir a pantalla de inicio** y activa **Abrir como app web** si aparece. Comprueba el nombre MARGEN y su icono. Abre desde el icono y verifica que llega a Inicio dentro de `/margen/`.
 - [ ] **Preparar datos.** Con la app instalada todavía conectada, crea una categoría cuantificable de prueba, anota un consumo y cambia tema y acento. Guarda los valores esperados. Deja abierta la pantalla Inicio para que termine la precarga.
 - [ ] **Reabrir sin conexión.** Cierra la app, activa modo avión y verifica que la Wi-Fi también esté apagada. Vuelve a abrir desde el icono. Deben aparecer Inicio, la categoría, el consumo y las preferencias guardadas.
-- [ ] **Navegar y registrar offline.** Abre Categorías, el detalle de la categoría, Historial y Ajustes. En Inicio usa **+1** y **Otra cantidad**. Corrige un registro offline y comprueba su importe o cantidad, fecha y nota en Historial. Revisa el nuevo margen en Inicio y en el detalle. Comprueba el teclado decimal, el foco, el área segura inferior y que Guardar siga accesible con el teclado abierto.
+- [ ] **Navegar y registrar offline.** Abre Categorías, el detalle de la categoría, Actividad y Ajustes. En Inicio usa **+1** y **Otra cantidad**. Corrige un registro offline y comprueba su importe o cantidad, fecha y nota en Historial. Revisa el nuevo margen en Inicio y en el detalle. Comprueba el teclado decimal, el foco, el área segura inferior y que Guardar siga accesible con el teclado abierto.
 - [ ] **Comprobar persistencia.** Cierra y reabre con el modo avión activo. Comprueba que se mantienen los consumos nuevos y el aspecto. Restablece la conexión, vuelve a abrir y comprueba los mismos valores.
 - [ ] **Probar Me deben.** Con una compilación que incluya M-005, abre Inicio → Me deben en modo avión. Guarda dos deudas ficticias de 0,10 € y 0,20 €. Comprueba que el total es 0,30 €, cobra una y vuelve a pendiente desde Ver cobradas. Reabre sin red y revisa que los datos siguen disponibles. Al recuperar conexión, comprueba las deudas en la vista previa de Drive.
 - [ ] **Comprobar una actualización.** Cuando haya otra compilación publicada en ese mismo origen, vuelve a abrir con conexión y permite que termine la descarga. Cierra y abre de nuevo. Verifica los datos anteriores y repite la apertura offline. Para esta prueba usa datos ficticios o crea una copia de seguridad antes de empezar. Mantén la instalación y sus datos durante el cambio de versión.

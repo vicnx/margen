@@ -14,6 +14,11 @@ import { MargenDatabase } from './margen-database';
 export class CategoryDataService {
   private readonly database = inject(MargenDatabase);
 
+  async listById(): Promise<ReadonlyMap<string, Category>> {
+    const categories = await this.database.categories.toArray();
+    return new Map(categories.map((category) => [category.id, category]));
+  }
+
   async listActive(): Promise<Category[]> {
     const categories = await this.database.categories.toArray();
     return categories

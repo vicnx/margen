@@ -27,6 +27,17 @@
   color: var(--text-primary);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .date-row button:enabled[aria-pressed='false']:hover {
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+
+  summary:hover {
+    color: var(--accent);
+  }
+}
+
 .date-row button[aria-pressed='true'] {
   background: var(--accent-soft);
   border-color: var(--accent);

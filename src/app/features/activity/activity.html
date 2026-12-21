@@ -1,5 +1,8 @@
-<div class="space-y-4">
-  <app-page-header title="Historial" />
+<div class="mx-auto max-w-2xl space-y-5">
+  <app-page-header
+    title="Actividad"
+    [subtitle]="entries()?.length ? 'Pulsa un movimiento para corregirlo.' : ''"
+  />
   <app-confirmation-badge [notice]="correctionOutsidePage()" [persistent]="true" />
 
   @if (error(); as loadError) {
@@ -29,45 +32,35 @@
       [entry]="correctionOutsidePage() ? null : correctedEntry()"
     />
     @for (group of days(); track $index) {
+      @let relative = relativeDays().get(group.day);
       <section class="space-y-2">
         <h2 class="text-sm font-semibold text-[var(--text-secondary)] first-letter:uppercase">
-          <time [attr.datetime]="group.day">{{
-            group.day | date: "EEEE, d 'de' MMMM 'de' y"
-          }}</time>
+          <time [attr.datetime]="group.day">
+            @if (relative) {
+              {{ relative }} · {{ group.day | date: 'd MMM' }}
+            } @else {
+              {{ group.day | date: 'EEEE, d MMM y' }}
+            }
+          </time>
         </h2>
         <app-card padding="sm">
-          <ul class="divide-y">
+          <ul class="-my-2 divide-y">
             @for (entry of group.entries; track entry.id) {
-              <li class="py-3 first:pt-0 last:pb-0">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="min-w-0 flex-[1_1_10rem]">
-                    <h3 class="break-words font-semibold text-[var(--text-primary)]">
-                      {{ entry.categoryNameSnapshot }}
-                    </h3>
-                    <app-entry-summary
-                      class="mt-1"
-                      [entry]="entry"
-                      [showDate]="false"
-                      [showTime]="!!entry.createdAt"
-                    />
-                  </div>
-                  @if (editingId() !== entry.id) {
-                    <app-button
-                      size="sm"
-                      variant="ghost"
-                      [ariaLabel]="'Corregir registro de ' + entry.categoryNameSnapshot"
-                      [disabled]="loading() !== null || editingId() !== null"
-                      (click)="startCorrection(entry)"
-                      >Corregir</app-button
-                    >
-                  }
-                </div>
-                @if (editingId() === entry.id) {
-                  <div class="mt-4 border-t pt-4">
+              @let editing = editingId() === entry.id;
+              <li>
+                <app-movement-row
+                  [entry]="entry"
+                  [category]="categories().get(entry.categoryId)"
+                  [editing]="editing"
+                  [disabled]="rowsLocked()"
+                  (correct)="startCorrection(entry)"
+                />
+                @if (editing) {
+                  <div [id]="'correction-' + entry.id" class="pt-2 pb-4">
                     <app-entry-form
                       [target]="entry"
                       (saved)="correctionSaved($event)"
-                      (cancelled)="editingId.set(null)"
+                      (cancelled)="cancelCorrection(entry.id)"
                     />
                   </div>
                 }

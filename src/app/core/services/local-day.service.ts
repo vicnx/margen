@@ -1,12 +1,23 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
-import { getTodayKey } from '../utils/period';
+import { getTodayKey, shiftCalendarDate } from '../utils/period';
 
 @Injectable({ providedIn: 'root' })
 export class LocalDayService {
   private readonly currentDay = signal(getTodayKey());
   readonly today = this.currentDay.asReadonly();
+
+  readonly relativeDays = computed(() => {
+    const today = this.today();
+    const yesterday = shiftCalendarDate(today, 'daily', -1);
+    const dayBeforeYesterday = shiftCalendarDate(yesterday, 'daily', -1);
+    return new Map([
+      [today, 'Hoy'],
+      [yesterday, 'Ayer'],
+      [dayBeforeYesterday, 'Anteayer'],
+    ]);
+  });
 
   constructor() {
     const document = inject(DOCUMENT);

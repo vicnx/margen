@@ -17,10 +17,11 @@ export const routes: Routes = [
       import('./features/categories/category-detail').then((module) => module.CategoryDetail),
     title: 'MARGEN — Detalle de categoría',
   },
+  { path: 'history', redirectTo: 'activity', pathMatch: 'full' },
   {
-    path: 'history',
-    loadComponent: () => import('./features/history/history').then((module) => module.History),
-    title: 'MARGEN — Historial',
+    path: 'activity',
+    loadComponent: () => import('./features/activity/activity').then((module) => module.Activity),
+    title: 'MARGEN — Actividad',
   },
   {
     path: 'me-deben',
