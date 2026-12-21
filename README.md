@@ -24,7 +24,7 @@
 
 ## ✨ Funciones
 
-- 📅 **Actividad.** Revisa los movimientos agrupados por día y pulsa una fila para corregirla. Abre una categoría para ver sus totales agrupados por día, semana o mes, según el periodo elegido.
+- 📅 **Actividad.** Elige el mes, consulta los totales diarios por moneda y unidad y pulsa una fila para corregirla. Abre una categoría para ver sus totales agrupados por día, semana o mes, según el periodo elegido.
 - 🗂️ **Categorías a tu medida.** Edita los límites y los periodos en cualquier momento. Puedes archivar una categoría cuando dejes de usarla.
 - 🎨 **Apariencia personalizable.** Elige entre cuatro temas y cinco colores de acento. La interfaz se adapta a ordenador y móvil.
 - 💾 **Copias de seguridad.** Guarda y recupera copias manuales en Google Drive desde Ajustes. La conexión es opcional. Consulta [cómo guardar y recuperar una copia](docs/GOOGLE_DRIVE.md).

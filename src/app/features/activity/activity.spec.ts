@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { EntryPage, QuantityEntry } from '../../core/models/entry.model';
+import { QuantityEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
@@ -31,15 +31,14 @@ const second: QuantityEntry = {
 };
 
 describe('Activity', () => {
-  const listPage =
-    vi.fn<(...args: Parameters<EntryDataService['listPage']>) => Promise<EntryPage>>();
+  const listForMonth = vi.fn<EntryDataService['listForMonth']>();
   const correct = vi.fn<EntryDataService['correct']>();
   let fixture: ComponentFixture<Activity>;
   let view: HTMLElement;
 
   beforeEach(() => {
     correct.mockReset();
-    listPage.mockReset().mockResolvedValue({ entries: [second, first], nextCursor: null });
+    listForMonth.mockReset().mockResolvedValue([second, first]);
     TestBed.configureTestingModule({
       imports: [Activity],
       providers: [
@@ -61,7 +60,7 @@ describe('Activity', () => {
               ]),
           },
         },
-        { provide: EntryDataService, useValue: { listPage, correct } },
+        { provide: EntryDataService, useValue: { listForMonth, correct } },
       ],
     });
     fixture = TestBed.createComponent(Activity);
@@ -87,10 +86,7 @@ describe('Activity', () => {
   }
 
   it('groups entries by day and keeps the newest day first', async () => {
-    listPage.mockResolvedValueOnce({
-      entries: [second, { ...second, id: 'same-day' }, first],
-      nextCursor: null,
-    });
+    listForMonth.mockResolvedValueOnce([second, { ...second, id: 'same-day' }, first]);
     await render();
 
     const groups = Array.from(view.querySelectorAll('section'), (group) => [
@@ -164,12 +160,9 @@ describe('Activity', () => {
   });
 
   it('keeps the original category name and identifies a later registration date', async () => {
-    listPage.mockResolvedValueOnce({
-      entries: [
-        { ...first, categoryId: 'missing', createdAt: '2026-12-02T10:00:00Z', note: 'Prueba' },
-      ],
-      nextCursor: null,
-    });
+    listForMonth.mockResolvedValueOnce([
+      { ...first, categoryId: 'missing', createdAt: '2026-12-02T10:00:00Z', note: 'Prueba' },
+    ]);
     await render();
     const row = view.querySelector('app-movement-row')!;
     expect(row.textContent).toContain('Cigarros');
@@ -183,19 +176,16 @@ describe('Activity', () => {
     vi.spyOn(TestBed.inject(CategoryDataService), 'listById').mockRejectedValueOnce(
       new Error('Read failed'),
     );
-    listPage.mockResolvedValueOnce({
-      entries: [
-        {
-          ...first,
-          type: 'monetary',
-          categoryNameSnapshot: 'Viaje',
-          currency: 'EUR',
-          amountMinorUnits: 2745,
-          limitMinorUnitsSnapshot: 10000,
-        },
-      ],
-      nextCursor: null,
-    });
+    listForMonth.mockResolvedValueOnce([
+      {
+        ...first,
+        type: 'monetary',
+        categoryNameSnapshot: 'Viaje',
+        currency: 'EUR',
+        amountMinorUnits: 2745,
+        limitMinorUnitsSnapshot: 10000,
+      },
+    ]);
     await render();
     const row = view.querySelector('app-movement-row')!;
     expect(row.textContent).toContain('Viaje');
@@ -205,18 +195,18 @@ describe('Activity', () => {
   });
 
   it('distinguishes a failed first read from an empty history and retries it', async () => {
-    listPage.mockRejectedValueOnce(new Error('Read failed'));
+    listForMonth.mockRejectedValueOnce(new Error('Read failed'));
     await render();
 
     expect(view.querySelector('[role=alert]')?.textContent).toContain('No se pudieron cargar');
-    expect(view.textContent).not.toContain('aparecerán aquí');
+    expect(view.querySelector('app-empty-state')).toBeNull();
 
-    listPage.mockResolvedValueOnce({ entries: [], nextCursor: null });
+    listForMonth.mockResolvedValueOnce([]);
     clickButton('Reintentar');
     await render();
 
     expect(view.querySelector('[role=alert]')).toBeNull();
-    expect(view.textContent).toContain('aparecerán aquí');
+    expect(view.querySelector('app-empty-state')).not.toBeNull();
     expect(view.querySelector('app-empty-state a')?.getAttribute('href')).toContain('/dashboard');
   });
 
@@ -226,7 +216,7 @@ describe('Activity', () => {
     fixture.detectChanges();
 
     const corrected = { ...first, amount: 3, occurredAt: '2026-12-03T10:00:00Z' };
-    listPage.mockRejectedValueOnce(new Error('Refresh failed'));
+    listForMonth.mockRejectedValueOnce(new Error('Refresh failed'));
     const form = fixture.debugElement.query(By.directive(EntryForm)).componentInstance as EntryForm;
     form.saved.emit(corrected);
     await render();
@@ -239,7 +229,7 @@ describe('Activity', () => {
     expect(rows[0]?.textContent).toContain('3 cigarros');
     expect(view.querySelector('.confirmation')?.textContent).toContain('Registro corregido');
 
-    listPage.mockResolvedValueOnce({ entries: [corrected, second], nextCursor: null });
+    listForMonth.mockResolvedValueOnce([corrected, second]);
     clickButton('Reintentar');
     await render();
 
@@ -247,31 +237,70 @@ describe('Activity', () => {
     expect(view.querySelector('li')?.textContent).toContain('3 cigarros');
   });
 
-  it('retries the same next page and appends its entries without duplicating a visible row', async () => {
-    const cursor = { id: first.id, occurredAt: first.occurredAt };
-    const older = {
-      ...first,
-      id: 'older',
-      categoryNameSnapshot: 'Registro antiguo',
-      occurredAt: '2026-11-30T10:00:00Z',
-    };
-    listPage.mockResolvedValueOnce({ entries: [second, first], nextCursor: cursor });
+  it('uses the entire day for totals even before revealing the remaining rows', async () => {
+    const entries = Array.from({ length: 31 }, (_, index) => ({ ...first, id: String(index) }));
+    listForMonth.mockResolvedValueOnce(entries);
     await render();
-
-    listPage.mockRejectedValueOnce(new Error('Page failed'));
+    expect(view.querySelectorAll('li')).toHaveLength(30);
+    expect(view.querySelector('h2')?.textContent).toContain('31 cigarros');
     clickButton('Cargar más');
     await render();
-    expect(view.querySelector('[role=alert]')?.textContent).toContain('No se pudieron cargar más');
-    expect(view.querySelectorAll('li')).toHaveLength(2);
-    expect(listPage).toHaveBeenLastCalledWith(30, cursor);
-
-    listPage.mockResolvedValueOnce({ entries: [first, older], nextCursor: null });
-    clickButton('Reintentar');
-    await render();
-    expect(listPage).toHaveBeenLastCalledWith(30, cursor);
-    expect(view.querySelector('[role=alert]')).toBeNull();
-    expect(view.querySelectorAll('li')).toHaveLength(3);
-    expect(view.textContent).toContain('Registro antiguo');
+    expect(view.querySelectorAll('li')).toHaveLength(31);
+    expect(view.querySelector('h2')?.textContent).toContain('31 cigarros');
+    expect(listForMonth).toHaveBeenCalledOnce();
     expect(view.textContent).not.toContain('Cargar más');
+  });
+
+  it('keeps currencies and units separate in the same day', async () => {
+    const money = {
+      ...first,
+      type: 'monetary' as const,
+      amountMinorUnits: 120,
+      limitMinorUnitsSnapshot: 10000,
+    };
+    listForMonth.mockResolvedValueOnce([
+      first,
+      { ...first, id: 'water', unit: 'litros', amount: 2 },
+      { ...money, id: 'euro', currency: 'EUR' },
+      { ...money, id: 'more', currency: 'EUR' },
+      { ...money, id: 'dollar', currency: 'USD' },
+    ]);
+    await render();
+    const header = view.querySelector('h2')?.textContent;
+    expect(header).toContain('2 litros');
+    expect(header).toContain('1 cigarros');
+    expect(header).toMatch(/2[.,]40/);
+    expect(header).toMatch(/1[.,]20/);
+  });
+
+  it('crosses the year, clears the previous editor and returns to the current month', async () => {
+    await render();
+    expect(listForMonth).toHaveBeenCalledWith('2026-12-01');
+    movement(first.id).click();
+    await render();
+    listForMonth.mockResolvedValueOnce([]);
+    view.querySelector<HTMLButtonElement>('button[aria-label="Mes siguiente"]')!.click();
+    await render();
+    expect(listForMonth).toHaveBeenLastCalledWith('2027-01-01');
+    expect(view.querySelector('app-entry-form')).toBeNull();
+    expect(view.querySelector('app-movement-row')).toBeNull();
+    expect(view.textContent).toContain('Sin movimientos este mes');
+    clickButton('Mes actual');
+    await render();
+    expect(listForMonth).toHaveBeenLastCalledWith('2026-12-01');
+    expect(view.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  it('removes a correction from the month and identifies its destination even when refresh fails', async () => {
+    await render();
+    movement(first.id).click();
+    await render();
+    const form = fixture.debugElement.query(By.directive(EntryForm)).componentInstance as EntryForm;
+    listForMonth.mockRejectedValueOnce(new Error('Read failed'));
+    form.saved.emit({ ...first, occurredAt: '2026-11-30T12:00:00Z' });
+    await render();
+    expect(view.querySelectorAll('li')).toHaveLength(1);
+    expect(view.querySelector('.confirmation')?.textContent).toContain('2026');
+    expect(view.querySelector('#movement-first')).toBeNull();
   });
 });

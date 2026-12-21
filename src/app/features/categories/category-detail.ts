@@ -1,4 +1,4 @@
-import { DatePipe, formatDate } from '@angular/common';
+import { formatDate } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,13 +18,14 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { CategoryMargin } from '../../shared/ui/category-margin/category-margin';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { EntryDayHeader } from '../entries/entry-day-header';
 import { EntrySummary } from '../entries/entry-summary';
 import { CategoryTrend } from './category-trend';
 
 @Component({
   selector: 'app-category-detail',
   imports: [
-    DatePipe,
+    EntryDayHeader,
     RouterLink,
     LucideDynamicIcon,
     PageHeader,

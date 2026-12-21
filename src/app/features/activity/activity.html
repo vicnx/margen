@@ -1,15 +1,25 @@
 <div class="mx-auto max-w-2xl space-y-5">
-  <app-page-header
-    title="Actividad"
-    [subtitle]="entries()?.length ? 'Pulsa un movimiento para corregirlo.' : ''"
+  <app-page-header title="Actividad">
+    <div actions class="flex min-h-[44px] items-center">
+      @if (month() !== currentMonth()) {
+        <app-button size="sm" [disabled]="rowsLocked()" (click)="changeMonth(currentMonth())"
+          >Mes actual</app-button
+        >
+      }
+    </div>
+  </app-page-header>
+  <app-month-selector
+    [month]="month()"
+    [disabled]="rowsLocked()"
+    (monthChange)="changeMonth($event)"
   />
   <app-confirmation-badge [notice]="correctionOutsidePage()" [persistent]="true" />
 
   @if (error(); as loadError) {
     <app-load-error
       [message]="loadError"
-      [disabled]="editingId() !== null || loading() !== null"
-      [retrying]="loading() === 'refresh'"
+      [disabled]="editingId() !== null || loading()"
+      [retrying]="loading()"
       (retry)="load()"
     />
   }
@@ -21,8 +31,8 @@
     }
   } @else if (records.length === 0) {
     <app-empty-state
-      title="Aún no hay registros"
-      description="Tus gastos y consumos aparecerán aquí cuando los añadas desde Inicio."
+      title="Sin movimientos este mes"
+      description="Aquí aparecerán los gastos y consumos que registres para este mes."
     >
       <a routerLink="/dashboard" class="empty-action">Ir a Inicio</a>
     </app-empty-state>
@@ -31,17 +41,10 @@
       action="corrected"
       [entry]="correctionOutsidePage() ? null : correctedEntry()"
     />
-    @for (group of days(); track $index) {
-      @let relative = relativeDays().get(group.day);
+    @for (group of visibleDays(); track group.day.date) {
       <section class="space-y-2">
-        <h2 class="text-sm font-semibold text-[var(--text-secondary)] first-letter:uppercase">
-          <time [attr.datetime]="group.day">
-            @if (relative) {
-              {{ relative }} · {{ group.day | date: 'd MMM' }}
-            } @else {
-              {{ group.day | date: 'EEEE, d MMM y' }}
-            }
-          </time>
+        <h2>
+          <app-entry-day-header [day]="group.day" [compact]="true" />
         </h2>
         <app-card padding="sm">
           <ul class="-my-2 divide-y">
@@ -71,19 +74,12 @@
       </section>
     }
 
-    @if (nextCursor()) {
-      <div class="space-y-2">
-        @if (moreError()) {
-          <p role="alert" class="field-error">No se pudieron cargar más registros.</p>
-        }
-        <app-button
-          size="sm"
-          [disabled]="loading() !== null || editingId() !== null"
-          [focusableWhenDisabled]="true"
-          (click)="load(true)"
+    @if (records.length > limit()) {
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm text-[var(--text-secondary)]" aria-live="polite"
+          >{{ limit() }} de {{ records.length }} movimientos</span
         >
-          {{ loading() === 'more' ? 'Cargando…' : moreError() ? 'Reintentar' : 'Cargar más' }}
-        </app-button>
+        <app-button size="sm" [disabled]="rowsLocked()" (click)="showMore()">Cargar más</app-button>
       </div>
     }
   }

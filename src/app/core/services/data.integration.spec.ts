@@ -94,7 +94,7 @@ describe('MARGEN persistence', () => {
     Object.assign(Dexie.dependencies, dependencies);
   });
 
-  it('upgrades a version 2 database and keeps all records with the same timestamp across pages', async () => {
+  it('upgrades a version 2 database and keeps all records with the same timestamp within the selected month', async () => {
     const legacy = new Dexie('margen', { indexedDB, IDBKeyRange });
     legacy.version(1).stores({
       categories: '&id, name, archived',
@@ -113,15 +113,26 @@ describe('MARGEN persistence', () => {
       legacy.close();
     }
 
-    const first = await entries.listPage(2);
-    expect(first.entries.map(({ id }) => id)).toEqual(['c', 'b']);
-    expect(first.nextCursor).toEqual({ id: 'b', occurredAt: storedEntry.occurredAt });
-    const second = await entries.listPage(2, first.nextCursor);
-    expect(second.entries.map(({ id }) => id)).toEqual(['a', 'd']);
-    expect(second.nextCursor).toBeNull();
+    const march = await entries.listForMonth('2026-03-01');
+    expect(march.map(({ id }) => id)).toEqual(['c', 'b', 'a']);
+    const february = await entries.listForMonth('2026-02-01');
+    expect(february.map(({ id }) => id)).toEqual(['d']);
     expect(await database.preferences.get('theme')).toEqual({ id: 'theme', value: 'light' });
     expect(database.verno).toBe(4);
     expect(await database.receivables.count()).toBe(0);
+  });
+
+  it('uses the saved local date on both UTC boundaries of the month', async () => {
+    const east = { ...storedEntry, timeZone: 'Asia/Tokyo' };
+    const west = { ...storedEntry, timeZone: 'America/New_York' };
+    await database.entries.bulkAdd([
+      { ...east, id: 'march-start', occurredAt: '2026-02-28T19:00:00.000Z' },
+      { ...west, id: 'february', occurredAt: '2026-03-01T01:00:00.000Z' },
+      { ...east, id: 'april', occurredAt: '2026-03-31T23:00:00.000Z' },
+      { ...west, id: 'march-end', occurredAt: '2026-04-01T02:00:00.000Z' },
+    ]);
+    const result = await entries.listForMonth('2026-03-01');
+    expect(result.map((entry) => entry.id)).toEqual(['march-end', 'march-start']);
   });
 
   it('creates, edits, collects, reopens and deletes a receivable without touching expenses', async () => {
@@ -269,7 +280,7 @@ describe('MARGEN persistence', () => {
 
     await categories.archive(category.id);
     expect(await categories.listActive()).toEqual([]);
-    expect((await entries.listPage(30)).entries).toEqual([corrected]);
+    expect(await entries.listForMonth('2026-05-01')).toEqual([corrected]);
     await expect(
       entries.create(category.id, { date: '2026-05-03', amount: 3, note: '' }),
     ).rejects.toThrow('activa');

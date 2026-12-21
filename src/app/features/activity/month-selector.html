@@ -1,0 +1,31 @@
+<div
+  role="group"
+  aria-label="Seleccionar mes"
+  class="flex items-center justify-between gap-1 rounded-2xl border bg-[var(--bg-surface)] p-1"
+>
+  <app-button
+    variant="ghost"
+    ariaLabel="Mes anterior"
+    [focusableWhenDisabled]="true"
+    [disabled]="disabled()"
+    (click)="move(-1)"
+  >
+    <svg [lucideIcon]="icons.chevronRight" [size]="20" class="rotate-180" aria-hidden="true"></svg>
+  </app-button>
+  <time
+    [attr.datetime]="month().slice(0, 7)"
+    aria-live="polite"
+    class="min-w-0 text-center font-semibold wrap-anywhere first-letter:uppercase"
+  >
+    {{ month() | date: 'MMMM y' }}
+  </time>
+  <app-button
+    variant="ghost"
+    ariaLabel="Mes siguiente"
+    [focusableWhenDisabled]="true"
+    [disabled]="disabled()"
+    (click)="move(1)"
+  >
+    <svg [lucideIcon]="icons.chevronRight" [size]="20" aria-hidden="true"></svg>
+  </app-button>
+</div>

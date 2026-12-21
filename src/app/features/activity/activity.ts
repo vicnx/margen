@@ -1,7 +1,8 @@
-import { DatePipe, DOCUMENT } from '@angular/common';
+import { DOCUMENT, formatDate } from '@angular/common';
 import {
   Component,
   Injector,
+  LOCALE_ID,
   OnInit,
   afterNextRender,
   computed,
@@ -14,9 +15,10 @@ import { RouterLink } from '@angular/router';
 import { Category } from '../../core/models/category-data.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
-import { Entry, EntryPageCursor } from '../../core/models/entry.model';
+import { Entry } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
-import { getEntryDay } from '../../core/utils/entry-history';
+import { getEntryDay, groupEntriesByDay, summarizeEntryDays } from '../../core/utils/entry-history';
+import { getCalendarPeriodStart } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
@@ -24,6 +26,8 @@ import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { EntryDayHeader } from '../entries/entry-day-header';
+import { MonthSelector } from './month-selector';
 import { EntryForm } from '../entries/entry-form';
 import { MovementRow } from './movement-row';
 
@@ -32,7 +36,8 @@ const PAGE_SIZE = 30;
 @Component({
   selector: 'app-activity',
   imports: [
-    DatePipe,
+    MonthSelector,
+    EntryDayHeader,
     RouterLink,
     PageHeader,
     Card,
@@ -54,36 +59,50 @@ export class Activity implements OnInit {
   private readonly injector = inject(Injector);
   private readonly editor = viewChild(EntryForm);
 
-  protected readonly relativeDays = inject(LocalDayService).relativeDays;
+  private readonly today = inject(LocalDayService).today;
+  private readonly locale = inject(LOCALE_ID);
+  protected readonly currentMonth = computed(() => getCalendarPeriodStart(this.today(), 'monthly'));
+  protected readonly month = signal(this.currentMonth());
+  protected readonly limit = signal(PAGE_SIZE);
   protected readonly categories = signal<ReadonlyMap<string, Category>>(new Map());
   protected readonly entries = signal<Entry[] | null>(null);
-  protected readonly loading = signal<'refresh' | 'more' | null>(null);
+  protected readonly loading = signal(false);
   protected readonly error = signal('');
-  protected readonly moreError = signal(false);
-  protected readonly nextCursor = signal<EntryPageCursor | null>(null);
   protected readonly correctedEntry = signal<Entry | null>(null);
   protected readonly editingId = signal<string | null>(null);
 
   protected readonly rowsLocked = computed(
-    () => this.loading() !== null || this.editor()?.saving() === true,
+    () => this.loading() || this.editor()?.saving() === true,
+  );
+  private readonly days = computed(() =>
+    summarizeEntryDays(groupEntriesByDay(this.entries() ?? [])),
   );
 
-  // Solo agrupamos fechas contiguas para respetar el orden de paginación entre zonas horarias.
-  protected readonly days = computed(() => {
-    const groups: { day: string; entries: Entry[] }[] = [];
-    for (const entry of this.entries() ?? []) {
-      const day = getEntryDay(entry);
-      const last = groups.at(-1);
-      if (last?.day === day) last.entries.push(entry);
-      else groups.push({ day, entries: [entry] });
-    }
-    return groups;
+  // El límite afecta solo a las filas. Los totales siempre incluyen el día completo.
+  protected readonly visibleDays = computed(() => {
+    let remaining = this.limit();
+    return this.days().flatMap((day) => {
+      if (remaining <= 0) return [];
+      const entries = day.entries.slice(0, remaining);
+      remaining -= entries.length;
+      return [{ day, entries }];
+    });
   });
+
   protected readonly correctionOutsidePage = computed(() => {
     const corrected = this.correctedEntry();
-    return corrected && !this.entries()?.some(({ id }) => id === corrected.id)
-      ? { message: 'Registro corregido. Su nueva fecha está entre los registros anteriores.' }
-      : null;
+    if (!corrected) return null;
+    const day = getEntryDay(corrected);
+    if (getCalendarPeriodStart(day, 'monthly') !== this.month()) {
+      const month = formatDate(day, "MMMM 'de' y", this.locale);
+      return { message: 'Registro corregido. Ahora está en ' + month + '.' };
+    }
+    const visible = this.visibleDays().some((group) =>
+      group.entries.some((entry) => entry.id === corrected.id),
+    );
+    return visible
+      ? null
+      : { message: 'Registro corregido. Pulsa «Cargar más» para ver su nueva fecha.' };
   });
 
   ngOnInit(): void {
@@ -95,36 +114,34 @@ export class Activity implements OnInit {
       .catch(() => this.categories.set(new Map()));
   }
 
-  protected async load(append = false): Promise<void> {
+  protected changeMonth(month: string): void {
+    if (this.rowsLocked() || month === this.month()) return;
+    this.month.set(month);
+    this.entries.set(null);
+    this.editingId.set(null);
+    this.correctedEntry.set(null);
+    this.limit.set(PAGE_SIZE);
+    void this.load();
+  }
+
+  protected showMore(): void {
+    this.limit.update((limit) => limit + PAGE_SIZE);
+  }
+
+  protected async load(): Promise<void> {
     if (this.loading() || this.editingId() !== null) return;
-
-    const before = append ? this.nextCursor() : null;
-    if (append && !before) return;
-
-    this.loading.set(append ? 'more' : 'refresh');
+    this.loading.set(true);
+    this.error.set('');
     try {
-      const size = append ? PAGE_SIZE : Math.max(PAGE_SIZE, this.entries()?.length ?? 0);
-      const page = await this.entryData.listPage(size, before);
-      if (append) {
-        this.entries.update((current) => mergeEntries(current ?? [], page.entries));
-      } else {
-        this.entries.set(page.entries);
-        this.error.set('');
-      }
-      this.nextCursor.set(page.nextCursor);
-      this.moreError.set(false);
+      this.entries.set(await this.entryData.listForMonth(this.month()));
     } catch {
-      if (append) {
-        this.moreError.set(true);
-      } else {
-        this.error.set(
-          this.entries() === null
-            ? 'No se pudieron cargar los registros.'
-            : 'No se pudieron actualizar los movimientos. Se muestran los últimos registros disponibles.',
-        );
-      }
+      this.error.set(
+        this.entries() === null
+          ? 'No se pudieron cargar los registros del mes.'
+          : 'No se pudieron actualizar los movimientos. Se muestran los últimos registros disponibles.',
+      );
     } finally {
-      this.loading.set(null);
+      this.loading.set(false);
     }
   }
 
@@ -151,7 +168,13 @@ export class Activity implements OnInit {
   }
 
   protected async correctionSaved(entry: Entry): Promise<void> {
-    this.entries.update((entries) => entries && mergeEntries(entries, [entry]));
+    const inMonth = getCalendarPeriodStart(getEntryDay(entry), 'monthly') === this.month();
+    this.entries.update((entries) => {
+      if (!entries) return null;
+      return inMonth
+        ? mergeEntries(entries, [entry])
+        : entries.filter((row) => row.id !== entry.id);
+    });
     this.editingId.set(null);
     this.correctedEntry.set(entry);
     await this.load();

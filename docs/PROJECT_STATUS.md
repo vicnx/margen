@@ -1,10 +1,12 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `793a3f4`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `d7709ac`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Actividad · Primera fase en local
+## Actividad · Selector mensual y totales diarios en local
 
-La lista global de Historial pasa a Actividad. Los movimientos se agrupan por fecha y se corrigen pulsando la fila. Al cambiar de movimiento se descarta el borrador sin aviso y el foco pasa al nuevo importe o cantidad. Las filas distinguen selección, pulsación, ratón y foco de teclado. El enlace anterior redirige a la nueva ruta. [Pruebas con 65 movimientos](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Al cambiar de sección y regresar se vuelve a la primera página. El siguiente paso propuesto es seleccionar el mes y calcular los totales diarios completos. Quedan fuera de esta fase las pestañas de estadísticas, los filtros, el modal de edición y el borrado.
+La referencia d7709ac ya incluye Actividad, la redirección de Historial, las filas por fecha y el cambio directo de editor. En local se añade la navegación mensual con vuelta al mes actual. Cada día con varios movimientos muestra sus totales completos por moneda y unidad aunque se hayan desplegado solo 30 filas. Las correcciones que salen del mes indican el destino. [Verificación en Chrome y pruebas de fechas](RELEASE_READINESS.md).
+
+Al volver desde otra sección se abre de nuevo el mes actual con las primeras 30 filas. Pendientes Safari real y revisión del propietario. Las estadísticas, filtros adicionales, modal y borrado siguen siendo propuestas.
 
 ## Mascota de Inicio · En la referencia
 
@@ -98,7 +100,7 @@ El propietario eligió copias manuales y opcionales desde Ajustes. Se descartaro
 |---|---|
 | Inicio, límites y registro | Implementados. Totales de hoy, progreso por periodo, alta en formulario, `+1` y deshacer. Reglas de límite y conservación del foco cubiertas por el código y por pruebas del repositorio. |
 | Categorías, detalle y gráfica | Implementados. Alta, edición, archivado, historial agrupado y gráfica de hasta seis periodos completos con su unidad o moneda. |
-| Actividad | Historial en la referencia y lista rediseñada en local. Corrección, paginación de 30 registros y recuperación ante fallos de lectura. |
+| Actividad | Lista y correcciones en la referencia. Consulta mensual, totales por día y bloques de 30 filas en local. |
 | Ajustes, IndexedDB y copias | Implementados. Cuatro temas, cinco acentos, créditos, persistencia local y restauración JSON con validación y confirmación. |
 | Sitio estático e instalación | GitHub Pages publicó la revisión de referencia. El manifiesto, el icono y los metadatos de instalación están versionados. La instalación depende del navegador y queda pendiente su comprobación en dispositivos. |
 

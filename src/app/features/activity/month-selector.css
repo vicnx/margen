@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  --button-touch-size: 44px;
+}
+
+@container (width < 17rem) {
+  div {
+    flex-wrap: wrap;
+  }
+
+  time {
+    order: -1;
+    flex-basis: 100%;
+    font-size: 0.875rem;
+  }
+}

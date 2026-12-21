@@ -1,0 +1,23 @@
+@let group = day();
+@let relative = relativeDays().get(group.date);
+<span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+  <time class="font-semibold first-letter:uppercase" [attr.datetime]="group.date">
+    @if (compact()) {
+      @if (relative) {
+        {{ relative }} · {{ group.date | date: 'd MMM' }}
+      } @else {
+        {{ group.date | date: 'EEEE, d MMM' }}
+      }
+    } @else {
+      {{ relative ?? (group.date | date: "EEEE, d 'de' MMMM 'de' y") }}
+    }
+  </time>
+  @if (group.entries.length > 1) {
+    <span class="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-[var(--text-secondary)] tabular-nums">
+      <span class="sr-only">Total del día</span>
+      @for (total of totals(); track total.type + ':' + total.unit) {
+        <span class="wrap-anywhere">{{ total.amount | entryAmount: total.type : total.unit }}</span>
+      }
+    </span>
+  }
+</span>

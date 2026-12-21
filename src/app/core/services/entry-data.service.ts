@@ -6,8 +6,6 @@ import {
   Entry,
   ENTRY_NOTE_MAX,
   EntryDraft,
-  EntryPage,
-  EntryPageCursor,
   QuantityEntry,
   QuickEntryUndoResult,
 } from '../models/entry.model';
@@ -36,23 +34,10 @@ export class EntryDataService {
     );
   }
 
-  async listPage(size: number, before: EntryPageCursor | null = null): Promise<EntryPage> {
-    const table = this.database.entries;
-    const index = '[occurredAt+id]';
-    const range = before
-      ? table.where(index).below([before.occurredAt, before.id])
-      : table.orderBy(index);
-    const rows = await range
-      .reverse()
-      .limit(size + 1)
-      .toArray();
-    const entries = rows.slice(0, size);
-    const last = entries.at(-1);
-
-    return {
-      entries,
-      nextCursor: last && rows.length > size ? { occurredAt: last.occurredAt, id: last.id } : null,
-    };
+  async listForMonth(day: string): Promise<Entry[]> {
+    const { from, until, key } = periodRange(day, 'monthly');
+    const entries = await this.database.entries.where('occurredAt').between(from, until).toArray();
+    return entries.reverse().filter((entry) => getEntryCalendarPeriod(entry, 'monthly') === key);
   }
 
   listForCurrentPeriods(
@@ -65,12 +50,7 @@ export class EntryDataService {
     return this.database.transaction('r', table, async () => {
       const byCategory = await Promise.all(
         categories.map(async ({ id, period }) => {
-          const start = getCalendarPeriodStart(today, period);
-          const next = shiftCalendarDate(start, period, 1);
-          // El instante UTC de un día local puede quedar en el día anterior o en el siguiente.
-          const from = `${shiftCalendarDate(start, 'daily', -1)}T00:00:00.000Z`;
-          const until = `${shiftCalendarDate(next, 'daily', 1)}T00:00:00.000Z`;
-          const key = getCalendarPeriodKey(today, period);
+          const { from, until, key } = periodRange(today, period);
           // Filtrar después de toArray permite leer el intervalo en bloque sin recorrer un cursor.
           const entries = await table
             .where('[categoryId+occurredAt]')
@@ -173,6 +153,17 @@ export class EntryDataService {
       return { status: 'removed' };
     });
   }
+}
+
+// Ampliamos un día a cada lado en UTC y después filtramos por la zona de cada registro.
+function periodRange(day: string, period: PeriodType) {
+  const start = getCalendarPeriodStart(day, period);
+  const next = shiftCalendarDate(start, period, 1);
+  return {
+    key: getCalendarPeriodKey(day, period),
+    from: shiftCalendarDate(start, 'daily', -1) + 'T00:00:00.000Z',
+    until: shiftCalendarDate(next, 'daily', 1) + 'T00:00:00.000Z',
+  };
 }
 
 function readEntryDate(value: string, period: PeriodType) {

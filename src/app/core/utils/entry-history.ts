@@ -71,13 +71,17 @@ export function groupEntriesByDay(
 
 export function summarizeEntryDays(
   entriesByDay: ReadonlyMap<string, readonly Entry[]>,
-  today: string,
+  today?: string,
 ): EntryDay[] {
   return Array.from(entriesByDay, ([date, dayEntries]) => ({
     date,
     entries: dayEntries,
     totals: sumEntryAmounts(dayEntries),
-  })).sort((first, second) => compareHistoryKeys(first.date, second.date, today));
+  })).sort((first, second) =>
+    today
+      ? compareHistoryKeys(first.date, second.date, today)
+      : second.date.localeCompare(first.date),
+  );
 }
 
 export function groupDaysByPeriod(

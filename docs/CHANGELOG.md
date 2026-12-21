@@ -2,6 +2,14 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-21 · Consulta mensual y totales diarios en Actividad
+
+- **Objetivo.** Revisar un mes con totales completos por moneda y unidad aunque se muestren solo parte de las filas.
+- **Cambios.** Activity y MonthSelector gestionan el mes y la presentación en bloques de 30. EntryDayHeader se comparte con CategoryDetail. EntryDataService, entry.model y entry-history sustituyen el cursor global por una consulta mensual acotada y agrupada por fecha local. Se conserva IndexedDB v4. Cambian activity.spec, data.integration.spec, README, producto, arquitectura, estado y preparación.
+- **Decisiones.** Se abre el mes actual. Cambiar de mes descarta el borrador. Una corrección que cambia de mes deja un aviso con el destino. Un día con un único registro muestra el valor en su fila.
+- **Incidencias y verificación.** Se corrigieron el corte del nombre del mes al ampliar texto y una prueba dependiente del texto anterior del estado vacío. Tras un bloqueo al arrancar Vitest se repitió la suite completa con 125 pruebas correctas en 22 archivos. TypeScript, Prettier, git diff --check y compilación de Pages correctos. [Verificación en Chrome](RELEASE_READINESS.md).
+- **Estado.** Local sobre d7709ac. Pendientes Safari real y revisión del propietario. Al volver desde otra sección se abre el mes actual.
+
 ## 2026-12-21 · Interacción entre movimientos de Actividad
 
 - **Objetivo.** Al editar se bloqueaban todas las filas. El fondo al pasar el ratón coincidía con el de selección y quedaba pegado al contenido.

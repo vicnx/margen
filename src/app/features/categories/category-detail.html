@@ -111,28 +111,7 @@
                       @for (day of period.days; track day.date) {
                         <li>
                           @if (state.category.period !== 'daily') {
-                            <p
-                              class="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm"
-                            >
-                              <time
-                                class="font-semibold text-[var(--text-primary)]"
-                                [attr.datetime]="day.date"
-                              >
-                                {{
-                                  relativeDays().get(day.date) ??
-                                    (day.date | date: "EEEE, d 'de' MMMM 'de' y")
-                                }}
-                              </time>
-                              @if (day.entries.length > 1) {
-                                @for (total of day.totals; track total.type + ':' + total.unit) {
-                                  <span
-                                    class="break-words tabular-nums text-[var(--text-secondary)]"
-                                  >
-                                    {{ total.amount | entryAmount: total.type : total.unit }}
-                                  </span>
-                                }
-                              }
-                            </p>
+                            <app-entry-day-header class="mb-1" [day]="day" />
                           }
                           <ul class="space-y-2">
                             @for (entry of day.entries; track entry.id) {
