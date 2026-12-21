@@ -33,7 +33,16 @@
         Categorías que han usado el 80 % o más de su límite.
       </p>
     }
-    <section aria-label="Totales por categoría" class="category-grid">
+    @if (orderError()) {
+      <p role="alert" class="field-error">No se pudo guardar el orden en este dispositivo.</p>
+    }
+    <section
+      appDashboardOrder
+      [disabled]="busy || visibleItems().length < 2"
+      (reordered)="moveCategory($event)"
+      aria-label="Totales por categoría"
+      class="category-grid"
+    >
       @for (item of visibleItems(); track item.category.id) {
         @let category = item.category;
         <app-card class="relative" padding="sm" [interactive]="true">

@@ -1,6 +1,10 @@
 # M-004 — Preparación para el uso real
 
-**18 de diciembre de 2026 · Me deben, lista local sobre 973fc95.** Chrome con cuatro deudas ficticias de tres personas. Se probaron alta, desglose, cobro individual, reversión, edición, cancelación y confirmación de borrado. Sin desbordamiento de página a 320, 390, 768 y 1280 px al 100 % y 200 %, incluso con nombre largo e importe de trece cifras enteras. Pendiente Safari.
+**21 de diciembre de 2026 · Arrastre directo sobre 8b6dca2.** En Chrome con 14 tarjetas a 390 px, la pulsación larga movió la primera a la tercera posición y la recarga conservó el orden. Un deslizamiento rápido desplazó la página y el toque abrió el detalle. El ratón reordenó Avisos manteniendo las posiciones ocultas. Añadir gasto abrió el formulario. Compilación para Pages de 493,34 kB iniciales.
+
+**21 de diciembre de 2026 · Primera versión de ordenación sustituida por el arrastre directo.** Chrome táctil a 390 px con 14 categorías ficticias. Se movió la primera fila a la tercera posición. Se comprobó el hueco durante el gesto, Guardar orden, la recarga y el orden relativo de las categorías en Avisos. La compilación de Pages queda en 494,82 kB iniciales sobre 500 kB. Pendiente comprobar el desplazamiento automático en Safari real.
+
+**18 de diciembre de 2026 · Me deben en 8b6dca2.** Chrome con cuatro deudas ficticias de tres personas. Se probaron alta, desglose, cobro individual, reversión, edición, cancelación y confirmación de borrado. Sin desbordamiento de página a 320, 390, 768 y 1280 px al 100 % y 200 %, incluso con nombre largo e importe de trece cifras enteras. Pendiente Safari.
 
 **18 de diciembre de 2026 · Botón compacto en local.** Chrome midió 85 × 44 px a 320 px y 119 × 44 px a 390, 430 y 1280 px. La ida y vuelta mantuvo la misma pestaña. Pendiente Safari.
 
@@ -103,6 +107,8 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
 ## Checklist de Safari en iPhone
+
+- [ ] En Inicio, mantener pulsada una tarjeta, arrastrar al borde, soltar y reabrir la PWA. Verificar el desplazamiento normal, los botones y el acceso al detalle.
 
 - [ ] En Me deben, abrir una persona con varias deudas, cobrar una y devolverla a pendientes. Verificar el total y los controles con texto ampliado.
 

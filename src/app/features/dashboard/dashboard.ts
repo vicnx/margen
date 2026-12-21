@@ -5,6 +5,7 @@ import { Category, QuantityCategory } from '../../core/models/category-data.mode
 import { evaluateCategoryLimit } from '../../core/models/category.model';
 import { Entry, EntryTotal, QuantityEntry } from '../../core/models/entry.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
+import { DashboardOrderService } from '../../core/services/dashboard-order.service';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
 import { getCategoryProgress } from '../../core/utils/category-progress';
@@ -22,6 +23,7 @@ import { CategoryMargin } from '../../shared/ui/category-margin/category-margin'
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
 import { EntryForm } from '../entries/entry-form';
 import { DashboardHeader } from './dashboard-header';
+import { DashboardOrder } from './dashboard-order';
 import { DashboardOverview } from './dashboard-overview';
 import { DashboardStart } from './dashboard-start';
 
@@ -29,6 +31,7 @@ import { DashboardStart } from './dashboard-start';
   selector: 'app-dashboard',
   imports: [
     DashboardStart,
+    DashboardOrder,
     DashboardHeader,
     Card,
     EmptyState,
@@ -43,6 +46,12 @@ import { DashboardStart } from './dashboard-start';
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
+  private readonly order = inject(DashboardOrderService);
+  protected readonly orderError = signal(false);
+  protected readonly orderedCategories = computed(() =>
+    this.order.arrange(this.snapshot()?.categories ?? []),
+  );
+
   private readonly document = inject(DOCUMENT);
   private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);
@@ -86,9 +95,9 @@ export class Dashboard {
     const snapshot = this.snapshot();
     if (!snapshot) return [];
 
-    const { day, categories } = snapshot;
+    const { day } = snapshot;
     const byCategory = this.entriesByCategoryAndDay();
-    return categories.map((category) => {
+    return this.orderedCategories().map((category) => {
       const entriesByDay = byCategory.get(category.id) ?? new Map<string, readonly Entry[]>();
       const progress = getCategoryProgress(category, entriesByDay, day);
       const periodTotal = { type: progress.type, unit: progress.unit, amount: progress.consumed };
@@ -114,6 +123,21 @@ export class Dashboard {
   protected readonly visibleItems = computed(() =>
     this.alertsOnly() ? this.alerts() : this.items(),
   );
+
+  protected moveCategory({ from, to }: { from: number; to: number }): void {
+    const visible = this.visibleItems().map((item) => item.category);
+    const moved = visible[from];
+    if (!moved || !visible[to] || from === to) return;
+    const ids = new Set(visible.map((item) => item.id));
+    visible.splice(from, 1);
+    visible.splice(to, 0, moved);
+    // En Avisos, conservar las posiciones de las categorías ocultas.
+    let index = 0;
+    const next = this.orderedCategories().map((category) =>
+      ids.has(category.id) ? visible[index++]! : category,
+    );
+    this.orderError.set(!this.order.save(next));
+  }
 
   constructor() {
     this.localDay.refresh();

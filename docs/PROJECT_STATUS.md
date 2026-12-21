@@ -1,10 +1,14 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 18 de diciembre de 2026.** La referencia de `master` y `origin/master` es `973fc95`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 21 de diciembre de 2026.** La referencia de `master` y `origin/master` es `8b6dca2`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Lista de Me deben · Solo en local
+## Orden manual en Inicio · Solo en local
 
-Se destaca el total, se anticipan fecha y concepto de deudas individuales y se separan el formulario y las acciones. [Pruebas](RELEASE_READINESS.md). Pendientes revisión del propietario y Safari real. El siguiente punto propuesto es ordenar las categorías de Inicio arrastrando.
+Las tarjetas se arrastran directamente en Inicio. En móvil se mantienen pulsadas 350 ms antes de moverlas. Al soltar, el orden se guarda en el dispositivo. Avisos conserva las posiciones ocultas. [Comprobaciones](RELEASE_READINESS.md). Pendientes Safari en iPhone y revisión del propietario. El siguiente punto propuesto es ampliar el catálogo de iconos de categoría.
+
+## Lista de Me deben · En la referencia
+
+Se destaca el total, se anticipan fecha y concepto de deudas individuales y se separan el formulario y las acciones. [Pruebas](RELEASE_READINESS.md). Pendientes revisión del propietario y Safari real.
 
 ## Navegación de Me deben · En la referencia
 

@@ -6,3 +6,17 @@
 :host:has(app-entry-confirmation app-button) {
   padding-bottom: 8rem;
 }
+
+.category-grid app-card {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.category-grid app-card.moving {
+  z-index: 20;
+  pointer-events: none;
+  outline: 2px solid var(--accent);
+  border-radius: 1rem;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 20%);
+}

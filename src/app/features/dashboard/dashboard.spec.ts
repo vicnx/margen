@@ -90,6 +90,27 @@ describe('Dashboard totals and confirmations', () => {
     return view.textContent;
   }
 
+  it('moves cards directly with the keyboard and saves their order', async () => {
+    const { fixture, view } = await render(
+      [category, { ...category, id: 'second', name: 'Otra' }],
+      [],
+    );
+    try {
+      const link = view.querySelector('.stretched-card-link')!;
+      link.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(view.querySelector('app-dashboard-overview')?.textContent).toContain('Otra');
+      expect(JSON.parse(localStorage.getItem('margen.dashboardOrder')!)).toEqual([
+        'second',
+        'food',
+      ]);
+    } finally {
+      localStorage.removeItem('margen.dashboardOrder');
+    }
+  });
+
   it('offers two starting points only after loading an empty dashboard', async () => {
     const { view } = await render([], []);
     const actions = Array.from(view.querySelectorAll('app-empty-state a'), (link) =>
