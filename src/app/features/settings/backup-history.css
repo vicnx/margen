@@ -1,6 +1,10 @@
 :host {
   display: block;
 }
+
+:host([hidden]) {
+  display: none;
+}
 .actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));

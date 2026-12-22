@@ -137,6 +137,22 @@ describe('Google Drive', () => {
     expect(request.mock.calls[2][0]).toContain('/demo-1?alt=media');
   });
 
+  it('reads all pages before cleanup and deletes a validated file by its ID', async () => {
+    await auth.connect();
+    const older = { ...file, id: 'demo-older' };
+    request
+      .mockResolvedValueOnce(Response.json({ files: [file], nextPageToken: 'next' }))
+      .mockResolvedValueOnce(Response.json({ files: [file, older] }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await expect(drive.listAll()).resolves.toEqual([file, older]);
+    await expect(drive.remove({ ...older, id: '../about' })).rejects.toThrow('referencia');
+    await drive.remove(older);
+    expect(request.mock.calls[0][0]).toContain('pageSize=100');
+    expect(request.mock.calls[1][0]).toContain('pageToken=next');
+    expect(request.mock.calls[2][0]).toBe('https://www.googleapis.com/drive/v3/files/demo-older');
+    expect(request.mock.calls[2][1]?.method).toBe('DELETE');
+  });
+
   it('rejects upload locations outside Drive before sending data', async () => {
     await auth.connect();
     request.mockResolvedValueOnce(

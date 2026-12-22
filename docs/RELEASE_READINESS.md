@@ -1,5 +1,11 @@
 # M-004 — Preparación para el uso real
 
+**22 de diciembre de 2026 · Limpieza automática de copias antiguas.** Con Drive simulado, un solo guardado pasó de 11 a 10 copias en Brave, sin diálogo y con las dos eliminaciones ordenadas de más antigua a menos antigua tras la verificación. Ante un fallo de verificación o un cambio concurrente se omite la limpieza. Validación con Drive real pendiente.
+
+**22 de diciembre de 2026 · Retención en Drive.** Brave a 390 px con API simulada pasó de 11 a 10 copias. Cancelar conservó el historial. Confirmar subió y verificó la nueva antes de eliminar las dos más antiguas. La suite confirmó la cancelación, el fallo de verificación y la omisión de la limpieza ante cambios desde otro dispositivo. Pasaron 149 pruebas en 24 archivos. No se operó sobre cuentas reales. Queda verificar el borrado definitivo con una cuenta de pruebas, nunca con copias necesarias para recuperar datos.
+
+**22 de diciembre de 2026 · Historial de Drive.** Brave a 390 px con respuestas simuladas mostró 5 copias visibles y después el total de 6. Al cancelar la revisión se conservó el historial desplegado y se devolvió el foco a la misma fila. Sin desbordamiento horizontal en el recorrido. Pasaron 145 pruebas y la compilación local de Pages. Continúa el aviso previo por 388 bytes sobre el presupuesto inicial.
+
 **22 de diciembre de 2026 · Aviso de actualización de la PWA.** Con dos compilaciones de Pages en el mismo origen, Brave a 390 px comprobó la búsqueda manual, la detección al simular el regreso a primer plano, la cancelación y la confirmación. La página seguía en la versión anterior hasta confirmar. La nueva versión abrió también sin conexión y las cuatro tablas de IndexedDB devolvieron datos idénticos. Sin desbordamiento horizontal en el aviso. Pasaron 143 pruebas. El paquete inicial mide 500,39 kB y supera en 388 bytes el presupuesto de 500 kB. Sigue pendiente el ensayo en la PWA de iPhone instalada desde Safari.
 
 **22 de diciembre de 2026 · Ajustes sin datos de prueba.** La compilación de desarrollo se comprobó en Brave a 390 px. El bloque retirado no aparece y Copias de seguridad, Apariencia y Créditos siguen disponibles. Sin desbordamiento horizontal observado. Pasaron 140 pruebas y las compilaciones de desarrollo y Pages.

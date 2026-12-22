@@ -2,6 +2,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -34,6 +36,8 @@ export class SettingsBackup {
   protected readonly icons = icons;
 
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('heading');
+  private readonly history = viewChild(BackupHistory);
+  private readonly injector = inject(Injector);
   protected readonly cloud = inject(DriveBackupService);
   readonly disabled = input(false);
   protected readonly busy = computed(() => this.disabled() || this.cloud.operation() !== null);
@@ -46,7 +50,12 @@ export class SettingsBackup {
     if (this.busy()) return;
     this.cloud.preview.set(null);
     this.cloud.error.set('');
-    this.heading()?.nativeElement.focus();
+    afterNextRender(
+      () => {
+        if (!this.history()?.focusLastReview()) this.heading()?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected async restore(appearance: boolean): Promise<void> {

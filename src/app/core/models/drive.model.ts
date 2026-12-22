@@ -1,3 +1,5 @@
+export const DRIVE_COPY_LIMIT = 10;
+
 export interface DriveCopy {
   readonly id: string;
   readonly createdTime: string;

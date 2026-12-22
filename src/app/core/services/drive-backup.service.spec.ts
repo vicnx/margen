@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { DriveCopy } from '../models/drive.model';
+import { DRIVE_COPY_LIMIT, DriveCopy } from '../models/drive.model';
 import { BackupService } from './backup.service';
 import { DriveAuthService } from './drive-auth.service';
 import { DriveBackupService } from './drive-backup.service';
@@ -14,6 +14,8 @@ describe('Copias manuales en Ajustes', () => {
   const active = signal(false);
   const save = vi.fn();
   const list = vi.fn();
+  const listAll = vi.fn<() => Promise<DriveCopy[]>>();
+  const remove = vi.fn();
   const restoreBackup = vi.fn();
   let service: DriveBackupService;
 
@@ -21,7 +23,9 @@ describe('Copias manuales en Ajustes', () => {
     localStorage.clear();
     active.set(false);
     list.mockReset().mockResolvedValue({ files: [first] });
+    listAll.mockReset().mockImplementation(async () => (await list()).files);
     save.mockReset().mockResolvedValue(other.id);
+    remove.mockReset().mockResolvedValue(undefined);
     restoreBackup.mockReset();
     TestBed.configureTestingModule({
       providers: [
@@ -39,7 +43,9 @@ describe('Copias manuales en Ajustes', () => {
           provide: DriveService,
           useValue: {
             list,
+            listAll,
             save,
+            remove,
             read: async () => ({ version: 2 }),
             account: async () => 'demo@example.invalid',
           },
@@ -100,5 +106,51 @@ describe('Copias manuales en Ajustes', () => {
     expect(service.error()).toBe('offline');
     expect(service.notice()).toBeNull();
     expect(localStorage.length).toBe(0);
+  });
+
+  function existingCopies(count = DRIVE_COPY_LIMIT): DriveCopy[] {
+    return Array.from({ length: count }, (_, index) => ({
+      id: 'existing-' + index,
+      createdTime: new Date(Date.UTC(2026, 2, 20 - index)).toISOString(),
+    }));
+  }
+
+  it('guarda y verifica antes de eliminar automáticamente las copias más antiguas', async () => {
+    const copies = existingCopies(DRIVE_COPY_LIMIT + 2);
+    list.mockResolvedValue({ files: copies });
+    await service.connect();
+    listAll.mockResolvedValueOnce(copies).mockResolvedValueOnce([other, ...copies]);
+    await service.save();
+    expect(save).toHaveBeenCalledBefore(remove);
+    expect(remove.mock.calls.flat()).toEqual(copies.slice(DRIVE_COPY_LIMIT - 1).reverse());
+    expect(service.error()).toBe('');
+  });
+
+  it('guarda sin eliminar cuando la cuenta todavía tiene espacio para una copia', async () => {
+    list.mockResolvedValue({ files: existingCopies(DRIVE_COPY_LIMIT - 1) });
+    await service.connect();
+    await service.save();
+    expect(save).toHaveBeenCalledOnce();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('conserva todas las copias cuando falla la verificación de la nueva', async () => {
+    list.mockResolvedValue({ files: existingCopies() });
+    await service.connect();
+    save.mockRejectedValueOnce(new Error('No se pudo verificar'));
+    await service.save();
+    expect(save).toHaveBeenCalledOnce();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('omite la limpieza si otro dispositivo cambia el historial durante el guardado', async () => {
+    const copies = existingCopies();
+    list.mockResolvedValue({ files: copies });
+    await service.connect();
+    listAll.mockResolvedValueOnce(copies).mockResolvedValueOnce([other, first, ...copies]);
+    await service.save();
+    expect(remove).not.toHaveBeenCalled();
+    expect(service.notice()?.message).toContain('guardada y verificada');
+    expect(service.error()).toContain('Se han conservado las copias anteriores');
   });
 });

@@ -7,6 +7,14 @@
         <time [attr.datetime]="last.createdTime" class="font-semibold">{{
           last.createdTime | date: 'medium'
         }}</time>
+        <p role="status" class="mt-1 text-sm text-[var(--text-secondary)]">
+          @if (cloud.nextPage()) {
+            {{ count() === 1 ? '1 copia visible' : count() + ' copias visibles' }}. Hay más en
+            Drive.
+          } @else {
+            {{ count() === 1 ? '1 copia guardada' : count() + ' copias guardadas' }}
+          }
+        </p>
       </div>
       @if (cloud.different()) {
         <div
@@ -21,7 +29,8 @@
       <h3 class="font-medium">Aún no tienes copias en esta cuenta</h3>
     }
     <p class="text-sm text-[var(--text-secondary)]">
-      Cada copia guarda categorías, registros, deudas y apariencia. Las anteriores se conservan.
+      Cada copia guarda categorías, registros, deudas y apariencia. Se conservan las
+      {{ copyLimit }} más recientes.
     </p>
     <div class="actions">
       <app-button
@@ -41,10 +50,11 @@
       </app-button>
       @if (cloud.latest(); as last) {
         <app-button
+          #reviewLatest
           size="sm"
           [variant]="cloud.different() ? 'primary' : 'secondary'"
           [disabled]="busy()"
-          (click)="cloud.read(last)"
+          (click)="review(last, reviewLatest)"
           ><span class="whitespace-normal">Revisar última</span></app-button
         >
       }
@@ -66,10 +76,11 @@
             copy.createdTime | date: 'medium'
           }}</time>
           <app-button
+            #reviewCopy
             size="sm"
             [disabled]="busy()"
             [ariaLabel]="'Revisar copia del ' + (copy.createdTime | date: 'medium')"
-            (click)="cloud.read(copy)"
+            (click)="review(copy, reviewCopy)"
             >Revisar</app-button
           >
         </li>

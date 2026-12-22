@@ -3,7 +3,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
 import { MargenBackup } from '../models/backup.model';
 import { ConfirmationNotice } from '../models/confirmation.model';
-import { DriveCopy } from '../models/drive.model';
+import { DRIVE_COPY_LIMIT, DriveCopy } from '../models/drive.model';
 import { BackupService } from './backup.service';
 import { DriveAuthService } from './drive-auth.service';
 import { DriveService } from './drive.service';
@@ -85,16 +85,40 @@ export class DriveBackupService {
   save(): Promise<void> {
     const displayedId = this.latest()?.id;
     return this.run('save', async () => {
-      await this.load();
-      if (this.latest()?.id !== displayedId) {
+      const before = await this.drive.listAll();
+      if (before[0]?.id !== displayedId) {
+        await this.load();
         this.error.set('La lista de Drive ha cambiado. Revisa la última copia antes de guardar.');
         return;
       }
+      const expired = before.slice(DRIVE_COPY_LIMIT - 1).reverse();
+
       const id = await this.drive.save(await this.backups.createBackup());
       this.remember(id);
       this.notice.set({ message: 'Copia guardada y verificada' });
+      if (expired.length) await this.removeExpiredCopies(before, expired, id);
       await this.load();
     });
+  }
+
+  private async removeExpiredCopies(
+    before: DriveCopy[],
+    expired: DriveCopy[],
+    savedId: string,
+  ): Promise<void> {
+    try {
+      const after = await this.drive.listAll();
+      const originalCopies = after.filter((copy) => copy.id !== savedId);
+      if (after.length === originalCopies.length || !sameCopies(originalCopies, before)) {
+        this.error.set(
+          'La lista de Drive cambió al guardar. Se han conservado las copias anteriores.',
+        );
+        return;
+      }
+      for (const copy of expired) await this.drive.remove(copy);
+    } catch {
+      this.error.set('La nueva copia está guardada. No se pudo completar la limpieza de Drive.');
+    }
   }
 
   read(copy: DriveCopy): Promise<void> {
@@ -134,9 +158,9 @@ export class DriveBackupService {
     } catch (error) {
       if (operation === 'restore')
         this.error.set('No se pudo restaurar la copia. Se conservan tus datos actuales.');
-      else if (this.notice())
+      else if (this.notice() && !this.error())
         this.error.set('La copia está guardada. Actualiza la lista para verla.');
-      else
+      else if (!this.notice())
         this.error.set(
           error instanceof Error && !(error instanceof SyntaxError)
             ? error.message
@@ -146,4 +170,12 @@ export class DriveBackupService {
       this.operation.set(null);
     }
   }
+}
+
+function sameCopies(first: DriveCopy[], second: DriveCopy[]): boolean {
+  const dates = new Map(second.map(({ id, createdTime }) => [id, createdTime]));
+  return (
+    first.length === second.length &&
+    first.every(({ id, createdTime }) => dates.get(id) === createdTime)
+  );
 }

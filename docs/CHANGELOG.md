@@ -2,6 +2,23 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-22 · Limpieza automática de copias antiguas
+
+- **Cambios.** Al guardar, MARGEN verifica la nueva copia y elimina las sobrantes de Drive por orden de antigüedad, sin confirmación adicional. Se retiraron el diálogo y su estado. Conectar, revisar o restaurar no inicia una limpieza.
+- **Seguridad.** Si falla el guardado o cambia el historial, se preservan las copias anteriores. Si Drive interrumpe una limpieza, el usuario conserva la nueva y puede completar la rotación con un guardado posterior.
+- **Verificación.** Pasaron 150 pruebas en 24 archivos y la compilación local para Pages con el aviso previo de 388 bytes sobre el presupuesto inicial. Con Drive simulado se comprobó el paso de 11 a 10 copias mediante un solo guardado, con verificación previa a la eliminación. No se operó sobre cuentas reales. Cambio local sin publicación.
+
+## 2026-12-22 · Límite de diez copias en Google Drive
+
+- **Cambios.** Al guardar por encima de diez copias por cuenta, Ajustes pide confirmación y verifica la nueva antes de eliminar definitivamente las más antiguas. Si el inventario cambia, se detiene la eliminación. DriveService lista todas las páginas y limita las operaciones a copias JSON en el espacio de MARGEN. Se actualizó el aviso de privacidad.
+- **Verificación.** Pasaron 149 pruebas y la compilación local de Pages. Brave con Drive simulado pasó de 11 copias a 10 y confirmó que cancelar no escribe y que se verifica antes de eliminar. Sigue el aviso de 388 bytes sobre el presupuesto inicial.
+- **Estado.** Cambio local con pruebas simuladas. El límite se aplicará al guardar y confirmar. Conectar, revisar o restaurar por sí solos conserva todas las copias.
+
+## 2026-12-22 · Recuento y revisión del historial de Drive
+
+- **Cambios.** BackupHistory indica cuántas copias están visibles si hay más páginas y muestra el total al llegar a la última. SettingsBackup conserva la lista desplegada durante la vista previa y devuelve el foco al botón de origen al cancelar. No se modifican las operaciones de Drive ni la retención.
+- **Verificación.** Pasaron 145 pruebas en 24 archivos. En Brave a 390 px con Drive simulado se verificó el paso de 5 copias visibles a 6 guardadas y la vuelta a la misma fila al cancelar. La compilación de Pages conserva el aviso previo por 388 bytes sobre el presupuesto inicial. Cambio local, sin publicación.
+
 ## 2026-12-22 · Aviso y aplicación de actualizaciones de la PWA
 
 - **Cambios.** AppUpdateService consulta el service worker al abrir, volver a primer plano o recuperar conexión, sin solapar comprobaciones y con un intervalo automático de cinco minutos. AppUpdateNotice pide confirmación antes de recargar y espera a que termine una restauración. SettingsUpdate muestra la revisión de Git inyectada por GitHub Actions y ofrece la comprobación manual.

@@ -1,6 +1,6 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 21 de diciembre de 2026.** La referencia local de `master` es `b2cde51`. La referencia registrada de `origin/master` sigue en `d7709ac`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 22 de diciembre de 2026.** La referencia registrada de `origin/master` y la última versión verificada en Pages corresponden a `73eeb2e`. La revisión local añade el historial y la rotación de copias descritos abajo. Se verificaron los recursos publicados y la búsqueda manual de actualizaciones en Brave. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
 ## Incidencia de IndexedDB del navegador integrado
 
@@ -8,9 +8,13 @@ La versión local conserva el aviso de apertura y el mensaje de error con una so
 
 La restauración de copias de Drive v1 y v2 se verificó en pruebas de integración locales con descargas simuladas y reapertura de IndexedDB. Falta el ensayo con Drive real en Safari y con la PWA instalada en iPhone. [Flujo de restauración y entorno de prueba](GOOGLE_DRIVE.md).
 
-## Actualización de la PWA · En local
+## Actualización de la PWA · Publicada
 
-GitHub Pages servía `d7709ac` al revisar el manifiesto y sus 45 recursos. La versión local añade detección al regresar a la app, aviso para aplicar la versión y búsqueda manual con identificador de compilación en Ajustes. Se verificó el cambio real entre dos compilaciones en Brave y se conservó el contenido de IndexedDB. Falta actualizar desde el icono instalado en un iPhone con dos versiones de prueba bajo el mismo origen HTTPS. [Evidencia y checklist](RELEASE_READINESS.md).
+La versión publicada incluye la detección al regresar a la app, el aviso para aplicar la versión y la búsqueda manual en Ajustes. Se verificó el cambio real entre dos compilaciones locales en Brave con IndexedDB intacto. Falta actualizar desde el icono instalado en un iPhone. [Evidencia y checklist](RELEASE_READINESS.md).
+
+## Copias de Drive · Historial en local
+
+El historial local muestra cuántas copias están visibles y el total al terminar de cargar las páginas. Al cancelar una vista previa, conserva el historial abierto y devuelve el foco a la copia revisada. La versión local limita Drive a diez copias por cuenta. Al guardar y verificar una nueva, elimina automáticamente las más antiguas sin pedir confirmación. La publicación de referencia todavía conserva todas. Falta comprobar el flujo con una cuenta de Drive de pruebas.
 
 ## Ajustes · Datos de prueba
 

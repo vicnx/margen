@@ -21,13 +21,13 @@ export class DriveService {
     return user.emailAddress;
   }
 
-  async list(pageToken?: string): Promise<DrivePage> {
+  async list(pageToken?: string, pageSize = 5): Promise<DrivePage> {
     const params = new URLSearchParams({
       spaces: 'appDataFolder',
-      q: "trashed = false and name = '" + filename + "'",
+      q: "trashed = false and mimeType = 'application/json' and name = '" + filename + "'",
       orderBy: 'createdTime desc',
       fields: 'nextPageToken,files(id,createdTime)',
-      pageSize: '5',
+      pageSize: String(pageSize),
     });
     if (pageToken) params.set('pageToken', pageToken);
     const response = await this.request(api + '/files?' + params);
@@ -40,6 +40,22 @@ export class DriveService {
       throw new Error('No se pudo leer la lista de copias de Drive.');
     }
     return page;
+  }
+
+  async listAll(): Promise<DriveCopy[]> {
+    const copies = new Map<string, DriveCopy>();
+    const seenTokens = new Set<string>();
+    let token: string | undefined;
+    do {
+      const page = await this.list(token, 100);
+      for (const copy of page.files) copies.set(copy.id, copy);
+      token = page.nextPageToken;
+      if (token) {
+        if (seenTokens.has(token)) throw new Error('No se pudo completar la lista de Drive.');
+        seenTokens.add(token);
+      }
+    } while (token);
+    return [...copies.values()];
   }
 
   async save(backup: CurrentBackup): Promise<string> {
@@ -72,6 +88,11 @@ export class DriveService {
 
   async read(file: DriveCopy): Promise<MargenBackup> {
     return parseBackup(await this.content(file.id));
+  }
+
+  async remove(copy: DriveCopy): Promise<void> {
+    if (!validId(copy.id)) throw new Error('La referencia de la copia no es válida.');
+    await this.request(api + '/files/' + copy.id, { method: 'DELETE' });
   }
 
   private async content(id: string): Promise<string> {

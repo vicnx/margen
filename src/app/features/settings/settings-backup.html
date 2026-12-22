@@ -24,6 +24,7 @@
     }
 
     @if (cloud.auth.connected()) {
+      <app-backup-history [hidden]="!!cloud.preview()" [busy]="busy()" />
       @if (cloud.preview(); as preview) {
         <app-backup-preview
           [busy]="busy()"
@@ -32,8 +33,6 @@
           (restore)="restore($event)"
           (cancel)="cancel()"
         />
-      } @else {
-        <app-backup-history [busy]="busy()" />
       }
     }
   </section>
