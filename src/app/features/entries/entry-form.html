@@ -6,9 +6,6 @@
 @let dateError = validation && validation.field === 'date' ? validation.message : null;
 @let noteError = validation && validation.field === 'note' ? validation.message : null;
 <form (ngSubmit)="save()" class="space-y-2">
-  @if ('categoryId' in entryTarget) {
-    <h3 class="font-semibold text-[var(--text-primary)]">Corregir registro</h3>
-  }
   <fieldset [disabled]="saving()" class="min-w-0 space-y-3">
     <div class="field-label">
       <label [for]="inputId + '-amount'">

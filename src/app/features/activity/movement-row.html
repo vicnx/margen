@@ -15,11 +15,7 @@
   <span class="details">
     <span class="font-semibold">{{ record.categoryNameSnapshot }}</span>
     <strong class="amount font-semibold tabular-nums" [class.quantity]="record.type === 'quantity'">
-      @if (singleUnit()) {
-        {{ value.amount }}
-      } @else {
-        {{ value.amount | entryAmount: value.type : value.unit }}
-      }
+      {{ value.amount | entryAmount: value.type : value.unit : record.categoryNameSnapshot }}
     </strong>
     @if (record.note || time || category()?.archived) {
       <span class="metadata text-sm text-[var(--text-secondary)]">

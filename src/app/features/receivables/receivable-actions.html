@@ -31,21 +31,11 @@
   >
 </div>
 @if (confirming()) {
-  <div class="mt-3 space-y-2 border-t pt-3">
-    <p class="break-words text-sm">
-      ¿Eliminar la deuda de {{ record.person }}? Esta acción no se puede deshacer.
-    </p>
-    <div class="flex flex-wrap gap-2">
-      <app-button
-        size="sm"
-        [id]="'receivable-cancel-delete-' + record.id"
-        [disabled]="busy()"
-        (click)="cancelDelete.emit()"
-        >Cancelar</app-button
-      >
-      <app-button size="sm" [disabled]="busy()" (click)="remove.emit()"
-        >Confirmar eliminación</app-button
-      >
-    </div>
-  </div>
+  <app-delete-confirmation
+    class="mt-3 border-t pt-3"
+    [question]="'¿Eliminar la deuda de ' + record.person + '?'"
+    [busy]="busy()"
+    (cancelled)="cancelDelete.emit()"
+    (confirmed)="remove.emit()"
+  />
 }

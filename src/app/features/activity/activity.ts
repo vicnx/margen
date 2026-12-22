@@ -14,10 +14,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, Scroll } from '@angular/router';
 
+import { ActivityFilter } from '../../core/models/activity-filter.model';
 import { Category } from '../../core/models/category-data.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
 import { LocalDayService } from '../../core/services/local-day.service';
-import { Entry } from '../../core/models/entry.model';
+import { ConfirmationNotice } from '../../core/models/confirmation.model';
+import { Entry, EntryRemovalResult } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
 import { getEntryDay, groupEntriesByDay, summarizeEntryDays } from '../../core/utils/entry-history';
 import { getCalendarPeriodStart } from '../../core/utils/period';
@@ -27,11 +29,10 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';
 import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-confirmation';
-import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { EntryDayHeader } from '../entries/entry-day-header';
-import { EntryForm } from '../entries/entry-form';
 import { ActivityPosition } from './activity-position';
-import { MonthSelector } from './month-selector';
+import { ActivityHeader } from './activity-header';
+import { MovementEditor } from './movement-editor';
 import { MovementRow } from './movement-row';
 
 const PAGE_SIZE = 30;
@@ -39,17 +40,16 @@ const PAGE_SIZE = 30;
 @Component({
   selector: 'app-activity',
   imports: [
-    MonthSelector,
+    ActivityHeader,
     EntryDayHeader,
     RouterLink,
-    PageHeader,
     Card,
     EmptyState,
     LoadError,
     Button,
     ConfirmationBadge,
     EntryConfirmation,
-    EntryForm,
+    MovementEditor,
     MovementRow,
   ],
   templateUrl: './activity.html',
@@ -60,7 +60,7 @@ export class Activity implements OnInit {
   private readonly entryData = inject(EntryDataService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  private readonly editor = viewChild(EntryForm);
+  private readonly editor = viewChild(MovementEditor);
 
   private readonly position = inject(ActivityPosition);
   private readonly routerReady = signal(false);
@@ -69,18 +69,27 @@ export class Activity implements OnInit {
   protected readonly currentMonth = computed(() => getCalendarPeriodStart(this.today(), 'monthly'));
   protected readonly month = signal(this.position.month ?? this.currentMonth());
   protected readonly limit = signal(this.position.limit ?? PAGE_SIZE);
+  protected readonly filters = signal(this.position.filters);
   protected readonly categories = signal<ReadonlyMap<string, Category>>(new Map());
   protected readonly entries = signal<Entry[] | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
+  protected readonly removalNotice = signal<ConfirmationNotice | null>(null);
   protected readonly correctedEntry = signal<Entry | null>(null);
   protected readonly editingId = signal<string | null>(null);
 
-  protected readonly rowsLocked = computed(
-    () => this.loading() || this.editor()?.saving() === true,
-  );
+  protected readonly rowsLocked = computed(() => this.loading() || this.editor()?.busy() === true);
+  protected readonly filteredEntries = computed(() => {
+    const entries = this.entries();
+    const { type, categoryId } = this.filters();
+    if (!entries || (!type && !categoryId)) return entries;
+    return entries.filter(
+      (entry) => (!type || entry.type === type) && (!categoryId || entry.categoryId === categoryId),
+    );
+  });
+
   private readonly days = computed(() =>
-    summarizeEntryDays(groupEntriesByDay(this.entries() ?? [])),
+    summarizeEntryDays(groupEntriesByDay(this.filteredEntries() ?? [])),
   );
 
   // El límite afecta solo a las filas. Los totales siempre incluyen el día completo.
@@ -94,6 +103,10 @@ export class Activity implements OnInit {
     });
   });
 
+  private readonly visibleEntries = computed(() =>
+    this.visibleDays().flatMap((group) => group.entries),
+  );
+
   protected readonly correctionOutsidePage = computed(() => {
     const corrected = this.correctedEntry();
     if (!corrected) return null;
@@ -102,9 +115,7 @@ export class Activity implements OnInit {
       const month = formatDate(day, "MMMM 'de' y", this.locale);
       return { message: 'Registro corregido. Ahora está en ' + month + '.' };
     }
-    const visible = this.visibleDays().some((group) =>
-      group.entries.some((entry) => entry.id === corrected.id),
-    );
+    const visible = this.visibleEntries().some((entry) => entry.id === corrected.id);
     return visible
       ? null
       : { message: 'Registro corregido. Pulsa «Cargar más» para ver su nueva fecha.' };
@@ -114,7 +125,8 @@ export class Activity implements OnInit {
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
-        if (event instanceof NavigationStart) this.position.remember(this.month(), this.limit());
+        if (event instanceof NavigationStart)
+          this.position.remember(this.month(), this.limit(), this.filters());
         if (event instanceof Scroll) this.routerReady.set(true);
       });
 
@@ -138,9 +150,26 @@ export class Activity implements OnInit {
     this.month.set(month);
     this.entries.set(null);
     this.editingId.set(null);
-    this.correctedEntry.set(null);
-    this.limit.set(PAGE_SIZE);
+    this.resetList();
     void this.load();
+  }
+
+  protected changeFilters(filters: ActivityFilter): void {
+    if (this.rowsLocked()) return;
+    const current = this.filters();
+    if (current.type === filters.type && current.categoryId === filters.categoryId) return;
+    this.filters.set(filters);
+    this.resetList();
+    const editing = this.editingId();
+    if (editing && !this.visibleEntries().some((entry) => entry.id === editing)) {
+      this.editingId.set(null);
+    }
+  }
+
+  private resetList(): void {
+    this.correctedEntry.set(null);
+    this.removalNotice.set(null);
+    this.limit.set(PAGE_SIZE);
   }
 
   protected showMore(): void {
@@ -168,6 +197,7 @@ export class Activity implements OnInit {
     if (this.rowsLocked()) return;
 
     this.correctedEntry.set(null);
+    this.removalNotice.set(null);
     this.editingId.set(entry.id);
   }
 
@@ -176,28 +206,49 @@ export class Activity implements OnInit {
     this.focusMovement(id);
   }
 
-  private focusMovement(id: string): void {
+  private focusMovement(id?: string): void {
     afterNextRender(
       () => {
-        const row = this.document.getElementById('movement-' + id);
-        row?.focus({ preventScroll: true });
+        const row = id ? this.document.getElementById('movement-' + id) : null;
+        if (row) row.focus({ preventScroll: true });
+        else this.document.querySelector<HTMLElement>('app-month-selector button')?.focus();
       },
       { injector: this.injector },
     );
   }
 
   protected async correctionSaved(entry: Entry): Promise<void> {
-    const inMonth = getCalendarPeriodStart(getEntryDay(entry), 'monthly') === this.month();
-    this.entries.update((entries) => {
-      if (!entries) return null;
-      return inMonth
-        ? mergeEntries(entries, [entry])
-        : entries.filter((row) => row.id !== entry.id);
-    });
+    this.replaceEntry(entry.id, entry);
     this.editingId.set(null);
     this.correctedEntry.set(entry);
     await this.load();
     this.focusMovement(entry.id);
+  }
+
+  protected async removalFinished(id: string, result: EntryRemovalResult): Promise<void> {
+    const index = this.visibleEntries().findIndex((row) => row.id === id);
+    const updated = result.status === 'changed' ? result.entry : null;
+    this.replaceEntry(id, updated);
+    this.editingId.set(null);
+    this.removalNotice.set({
+      message: updated
+        ? 'El movimiento cambió en otra pestaña. Se ha conservado.'
+        : 'Movimiento eliminado',
+    });
+    await this.load();
+    const remaining = this.visibleEntries();
+    this.focusMovement(updated?.id ?? remaining[index]?.id ?? remaining.at(-1)?.id);
+  }
+
+  // La vista refleja la escritura aunque falle la siguiente lectura.
+  private replaceEntry(id: string, entry: Entry | null): void {
+    this.entries.update((entries) => {
+      if (!entries) return null;
+      if (entry && getCalendarPeriodStart(getEntryDay(entry), 'monthly') === this.month()) {
+        return mergeEntries(entries, [entry]);
+      }
+      return entries.filter((row) => row.id !== id);
+    });
   }
 }
 

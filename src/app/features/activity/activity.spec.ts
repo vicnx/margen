@@ -35,11 +35,13 @@ const second: QuantityEntry = {
 describe('Activity', () => {
   const listForMonth = vi.fn<EntryDataService['listForMonth']>();
   const correct = vi.fn<EntryDataService['correct']>();
+  const remove = vi.fn<EntryDataService['remove']>();
   let fixture: ComponentFixture<Activity>;
   let view: HTMLElement;
 
   beforeEach(() => {
     correct.mockReset();
+    remove.mockReset().mockResolvedValue({ status: 'removed' });
     listForMonth.mockReset().mockResolvedValue([second, first]);
     TestBed.configureTestingModule({
       imports: [Activity],
@@ -62,7 +64,7 @@ describe('Activity', () => {
               ]),
           },
         },
-        { provide: EntryDataService, useValue: { listForMonth, correct } },
+        { provide: EntryDataService, useValue: { listForMonth, correct, remove } },
       ],
     });
     fixture = TestBed.createComponent(Activity);
@@ -99,6 +101,130 @@ describe('Activity', () => {
       ['2026-12-02', 2],
       ['2026-12-01', 1],
     ]);
+  });
+
+  async function selectCategory(id: string): Promise<void> {
+    const select = view.querySelector<HTMLSelectElement>('app-activity-header select')!;
+    select.value = id;
+    select.dispatchEvent(new Event('change'));
+    await render();
+  }
+
+  it('combines type and category by saved type and stable id before summing and paging', async () => {
+    const expenses = Array.from({ length: 31 }, (_, index) => ({
+      ...first,
+      id: 'expense-' + index,
+      type: 'monetary' as const,
+      currency: 'EUR',
+      amountMinorUnits: 100,
+      limitMinorUnitsSnapshot: 10000,
+      categoryNameSnapshot: 'Nombre anterior',
+    }));
+    listForMonth.mockResolvedValueOnce([
+      first,
+      { ...expenses[0]!, id: 'other', categoryId: 'other' },
+      ...expenses,
+    ]);
+    await render();
+    clickButton('Filtros');
+    await render();
+    expect(view.querySelector('option[value="cigarettes"]')?.textContent).toContain('archivada');
+    clickButton('Gastos');
+    await render();
+    expect(view.querySelector('h2')?.textContent).toMatch(/32[.,]00/);
+    await selectCategory('cigarettes');
+    expect(view.querySelectorAll('li')).toHaveLength(30);
+    expect(view.textContent).toContain('30 de 31 movimientos');
+    expect(view.querySelector('h2')?.textContent).toMatch(/31[.,]00/);
+    clickButton('Cargar más');
+    await render();
+    expect(view.querySelectorAll('li')).toHaveLength(31);
+    clickButton('Consumos');
+    await render();
+    expect(view.querySelectorAll('li')).toHaveLength(1);
+    expect(view.querySelector('li')?.textContent).toContain('Cigarros');
+    clickButton('Limpiar filtros');
+    await render();
+    expect(view.textContent).toContain('30 de 33 movimientos');
+    expect(listForMonth).toHaveBeenCalledOnce();
+  });
+
+  it('keeps filters between months and sections and distinguishes no matches from no data', async () => {
+    const water = {
+      ...first,
+      id: 'water-entry',
+      categoryId: 'water',
+      categoryNameSnapshot: 'Agua',
+    };
+    listForMonth.mockResolvedValueOnce([first, water]).mockResolvedValue([water]);
+    await render();
+    clickButton('Filtros');
+    await render();
+    await selectCategory('cigarettes');
+    clickButton('Filtros');
+    await render();
+    expect(view.querySelector('app-activity-header [role=status]')?.textContent).toContain(
+      '1 movimiento',
+    );
+    view.querySelector<HTMLButtonElement>('button[aria-label="Mes anterior"]')!.click();
+    await render();
+    expect(view.textContent).toContain('Sin coincidencias');
+    await TestBed.inject(Router).navigateByUrl('/');
+    fixture.destroy();
+    fixture = TestBed.createComponent(Activity);
+    view = fixture.nativeElement as HTMLElement;
+    await render();
+    expect(view.textContent).toContain('Sin coincidencias');
+    clickButton('Filtros');
+    await render();
+    expect(view.querySelector<HTMLSelectElement>('select')?.value).toBe('cigarettes');
+    clickButton('Limpiar filtros');
+    await render();
+    expect(view.querySelector('li')?.textContent).toContain('Agua');
+    listForMonth.mockResolvedValueOnce([]);
+    clickButton('Mes actual');
+    await render();
+    expect(view.textContent).toContain('Sin movimientos este mes');
+  });
+
+  it('keeps unsaved changes while the edited movement remains visible', async () => {
+    await render();
+    movement(first.id).click();
+    await render();
+    const amount = view.querySelector<HTMLInputElement>('input[name="amount"]')!;
+    amount.value = '7';
+    amount.dispatchEvent(new Event('input'));
+    clickButton('Filtros');
+    await render();
+    clickButton('Consumos');
+    await render();
+    expect(view.querySelector<HTMLInputElement>('input[name="amount"]')?.value).toBe('7');
+    clickButton('Limpiar filtros');
+    await render();
+    expect(view.querySelector<HTMLInputElement>('input[name="amount"]')?.value).toBe('7');
+    expect(document.activeElement?.textContent?.trim()).toBe('Filtros');
+    expect(correct).not.toHaveBeenCalled();
+  });
+
+  it('uses the saved category name when metadata is unavailable and cancels a pending deletion when filtering', async () => {
+    vi.spyOn(TestBed.inject(CategoryDataService), 'listById').mockRejectedValueOnce(
+      new Error('Read failed'),
+    );
+    await render();
+    movement(second.id).click();
+    await render();
+    await requestRemoval();
+    clickButton('Filtros');
+    await render();
+    expect(view.querySelector('option[value="cigarettes"]')?.textContent).toContain(
+      'Otro registro',
+    );
+    clickButton('Gastos');
+    await render();
+    expect(view.querySelector('app-delete-confirmation')).toBeNull();
+    expect(view.textContent).toContain('Sin coincidencias');
+    expect(remove).not.toHaveBeenCalled();
+    expect(correct).not.toHaveBeenCalled();
   });
 
   it('labels recent days and opens a correction from the whole row', async () => {
@@ -159,6 +285,93 @@ describe('Activity', () => {
     await render();
     expect(movement(first.id).getAttribute('aria-expanded')).toBe('true');
     expect(view.querySelector('[role=alert]')).toBeNull();
+  });
+
+  async function requestRemoval(): Promise<HTMLElement> {
+    clickButton('Eliminar');
+    await render();
+    return view.querySelector<HTMLElement>('app-delete-confirmation')!;
+  }
+
+  it('keeps the draft on cancel and drops the confirmation when switching rows', async () => {
+    await render();
+    movement(second.id).click();
+    await render();
+    const amount = view.querySelector<HTMLInputElement>('input[name="amount"]')!;
+    amount.value = '7';
+    amount.dispatchEvent(new Event('input'));
+    const confirmation = await requestRemoval();
+    expect(confirmation.textContent).toContain('Otro registro');
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancelar');
+    clickButton('Cancelar', confirmation);
+    await render();
+    expect(document.activeElement?.textContent?.trim()).toBe('Eliminar');
+    expect(amount.value).toBe('7');
+    await requestRemoval();
+    movement(first.id).click();
+    await render();
+    expect(view.querySelector('app-delete-confirmation')).toBeNull();
+    expect(document.activeElement?.id).toBe('entry-first-amount');
+    expect(remove).not.toHaveBeenCalled();
+    expect(correct).not.toHaveBeenCalled();
+  });
+
+  it('deletes only the confirmed movement and preserves that result on failed refresh', async () => {
+    const sibling = { ...second, id: 'sibling', amount: 3 };
+    listForMonth.mockResolvedValueOnce([second, sibling, first]);
+    await render();
+    expect(view.querySelector('h2')?.textContent).toContain('4 cigarros');
+    movement(second.id).click();
+    await render();
+    const confirmation = await requestRemoval();
+    listForMonth.mockRejectedValueOnce(new Error('Read failed'));
+    clickButton('Confirmar eliminación', confirmation);
+    fixture.detectChanges();
+    expect(movement(first.id).disabled).toBe(true);
+    await render();
+    expect(remove).toHaveBeenCalledExactlyOnceWith(second);
+    expect(view.querySelectorAll('li')).toHaveLength(2);
+    expect(view.querySelector('h2')?.textContent).not.toContain('4 cigarros');
+    expect(view.querySelector('.confirmation')?.textContent).toContain('Movimiento eliminado');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(movement(sibling.id));
+    expect(view.querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('shows a failed deletion and can retry the last movement of a month', async () => {
+    listForMonth.mockResolvedValueOnce([second]).mockResolvedValueOnce([]);
+    remove.mockRejectedValueOnce(new Error('Write failed'));
+    await render();
+    movement(second.id).click();
+    await render();
+    const confirmation = await requestRemoval();
+    clickButton('Confirmar eliminación', confirmation);
+    await render();
+    expect(confirmation.querySelector('[role=alert]')?.textContent).toContain(
+      'No se pudo eliminar',
+    );
+    expect(movement(second.id)).toBeTruthy();
+    clickButton('Confirmar eliminación', confirmation);
+    await render();
+    expect(view.querySelector('app-empty-state')).not.toBeNull();
+    expect(view.querySelector('.confirmation')?.textContent).toContain('Movimiento eliminado');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(view.querySelector('app-month-selector button'));
+  });
+
+  it('keeps a movement corrected in another tab and closes the stale editor', async () => {
+    const changed = { ...second, amount: 8 };
+    remove.mockResolvedValueOnce({ status: 'changed', entry: changed });
+    listForMonth.mockResolvedValueOnce([second, first]).mockResolvedValueOnce([changed, first]);
+    await render();
+    movement(second.id).click();
+    await render();
+    const confirmation = await requestRemoval();
+    clickButton('Confirmar eliminación', confirmation);
+    await render();
+    expect(movement(second.id).textContent).toContain('8 cigarros');
+    expect(view.querySelector('app-movement-editor')).toBeNull();
+    expect(view.querySelector('.confirmation')?.textContent).toContain('Se ha conservado');
   });
 
   it('keeps the original category name and identifies a later registration date', async () => {

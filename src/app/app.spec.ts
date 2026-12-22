@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 
 import { App } from './app';
 import { routes } from './app.routes';
+import { MargenDatabase } from './core/services/margen-database';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -16,6 +17,22 @@ describe('App', () => {
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('keeps the menu visible during startup and reports a storage failure', async () => {
+    const open = vi.fn().mockRejectedValue(new Error('Almacenamiento no disponible'));
+    TestBed.overrideProvider(MargenDatabase, { useValue: { open } });
+    const fixture = TestBed.createComponent(App);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+
+    expect(page.querySelector('nav')).not.toBeNull();
+    expect(page.querySelector('[role=status]')?.textContent).toContain('Abriendo');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('datos locales');
+    expect(page.querySelector('router-outlet')).toBeNull();
+    expect(open).toHaveBeenCalledOnce();
   });
 
   it('scrolls to the top when reselecting the current mobile tab', async () => {

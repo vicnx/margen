@@ -1,0 +1,27 @@
+@let record = entry();
+<div [hidden]="confirming()">
+  <div class="mb-1 flex flex-wrap items-center justify-between gap-x-2">
+    <h3 class="font-semibold">Editar movimiento</h3>
+    <app-button
+      #deleteAction
+      variant="ghost"
+      size="sm"
+      [disabled]="busy()"
+      (click)="confirming.set(true)"
+    >
+      <span class="text-[var(--status-exceeded-text)]">Eliminar</span>
+    </app-button>
+  </div>
+  <app-entry-form [target]="record" (saved)="saved.emit($event)" (cancelled)="cancelled.emit()" />
+</div>
+@if (confirming()) {
+  <app-delete-confirmation
+    [question]="'¿Eliminar el movimiento de ' + record.categoryNameSnapshot + '?'"
+    [busy]="deleting()"
+    [error]="error()"
+    (cancelled)="cancelDelete()"
+    (confirmed)="remove()"
+  >
+    <app-entry-summary [entry]="record" />
+  </app-delete-confirmation>
+}

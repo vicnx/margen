@@ -1,0 +1,16 @@
+<div role="group" [attr.aria-label]="question()" class="space-y-2 text-sm wrap-anywhere">
+  <p class="font-semibold">{{ question() }}</p>
+  <ng-content />
+  <p class="text-[var(--text-secondary)]">Esta acción no se puede deshacer.</p>
+  @if (error()) {
+    <p role="alert" class="field-error">{{ error() }}</p>
+  }
+  <div class="flex flex-wrap gap-2">
+    <app-button #cancelAction size="sm" [disabled]="busy()" (click)="cancelled.emit()"
+      >Cancelar</app-button
+    >
+    <app-button size="sm" variant="danger" [disabled]="busy()" (click)="confirmed.emit()">
+      {{ busy() ? 'Eliminando…' : 'Confirmar eliminación' }}
+    </app-button>
+  </div>
+</div>

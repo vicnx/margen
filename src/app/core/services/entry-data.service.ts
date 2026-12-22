@@ -7,7 +7,7 @@ import {
   ENTRY_NOTE_MAX,
   EntryDraft,
   QuantityEntry,
-  QuickEntryUndoResult,
+  EntryRemovalResult,
 } from '../models/entry.model';
 import { FieldValidationError } from '../models/field-error.model';
 import { getEntryCalendarPeriod, getEntryDay, getEntryRecordedAt } from '../utils/entry-history';
@@ -128,31 +128,55 @@ export class EntryDataService {
     });
   }
 
-  undoQuickEntry(expected: QuantityEntry): Promise<QuickEntryUndoResult> {
+  async undoQuickEntry(expected: QuantityEntry): Promise<EntryRemovalResult> {
+    if (expected.amount !== 1) return { status: 'changed', entry: expected };
+    return this.remove(expected);
+  }
+
+  remove(expected: Entry): Promise<EntryRemovalResult> {
     const entries = this.database.entries;
     return this.database.transaction('rw', entries, async () => {
       const current = await entries.get(expected.id);
       if (!current) return { status: 'removed' };
 
-      // Si se corrigió en otra pestaña, conserva el registro y devuelve su versión actual.
-      if (
-        expected.amount !== 1 ||
-        current.type !== 'quantity' ||
-        current.amount !== expected.amount ||
-        current.categoryId !== expected.categoryId ||
-        current.createdAt !== expected.createdAt ||
-        current.occurredAt !== expected.occurredAt ||
-        current.timeZone !== expected.timeZone ||
-        current.note !== expected.note ||
-        current.unit !== expected.unit
-      ) {
-        return { status: 'changed', entry: current };
-      }
+      // Leer y comparar en la misma transacción protege las correcciones de otra pestaña.
+      if (!sameEntry(current, expected)) return { status: 'changed', entry: current };
 
       await entries.delete(expected.id);
       return { status: 'removed' };
     });
   }
+}
+
+function sameEntry(current: Entry, expected: Entry): boolean {
+  if (
+    current.id !== expected.id ||
+    current.categoryId !== expected.categoryId ||
+    current.categoryNameSnapshot !== expected.categoryNameSnapshot ||
+    current.createdAt !== expected.createdAt ||
+    current.occurredAt !== expected.occurredAt ||
+    current.timeZone !== expected.timeZone ||
+    current.period !== expected.period ||
+    current.periodKey !== expected.periodKey ||
+    current.note !== expected.note
+  ) {
+    return false;
+  }
+
+  if (current.type === 'monetary') {
+    return (
+      expected.type === 'monetary' &&
+      current.amountMinorUnits === expected.amountMinorUnits &&
+      current.currency === expected.currency &&
+      current.limitMinorUnitsSnapshot === expected.limitMinorUnitsSnapshot
+    );
+  }
+  return (
+    expected.type === 'quantity' &&
+    current.amount === expected.amount &&
+    current.unit === expected.unit &&
+    current.limitSnapshot === expected.limitSnapshot
+  );
 }
 
 // Ampliamos un día a cada lado en UTC y después filtramos por la zona de cada registro.

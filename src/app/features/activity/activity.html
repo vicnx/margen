@@ -1,19 +1,21 @@
 <div class="mx-auto max-w-2xl space-y-5">
-  <app-page-header title="Actividad">
-    <div actions class="flex min-h-[44px] items-center">
-      @if (month() !== currentMonth()) {
-        <app-button size="sm" [disabled]="rowsLocked()" (click)="changeMonth(currentMonth())"
-          >Mes actual</app-button
-        >
-      }
-    </div>
-  </app-page-header>
-  <app-month-selector
+  @let records = filteredEntries();
+  <app-activity-header
     [month]="month()"
+    [currentMonth]="currentMonth()"
+    [entries]="entries()"
+    [categories]="categories()"
+    [filters]="filters()"
+    [count]="records?.length ?? 0"
     [disabled]="rowsLocked()"
     (monthChange)="changeMonth($event)"
+    (filterChange)="changeFilters($event)"
   />
-  <app-confirmation-badge [notice]="correctionOutsidePage()" [persistent]="true" />
+  <app-confirmation-badge
+    [notice]="correctionOutsidePage() ?? removalNotice()"
+    [persistent]="!!correctionOutsidePage()"
+    [floating]="!!removalNotice()"
+  />
 
   @if (error(); as loadError) {
     <app-load-error
@@ -24,11 +26,15 @@
     />
   }
 
-  @let records = entries();
   @if (records === null) {
     @if (loading() && !error()) {
       <p role="status" class="loading-status">Cargando registros…</p>
     }
+  } @else if (records.length === 0 && entries()?.length) {
+    <app-empty-state
+      title="Sin coincidencias"
+      description="Prueba con otro mes o cambia los filtros para ver más movimientos."
+    />
   } @else if (records.length === 0) {
     <app-empty-state
       title="Sin movimientos este mes"
@@ -59,13 +65,14 @@
                   (correct)="startCorrection(entry)"
                 />
                 @if (editing) {
-                  <div [id]="'correction-' + entry.id" class="pt-2 pb-4">
-                    <app-entry-form
-                      [target]="entry"
-                      (saved)="correctionSaved($event)"
-                      (cancelled)="cancelCorrection(entry.id)"
-                    />
-                  </div>
+                  <app-movement-editor
+                    [id]="'correction-' + entry.id"
+                    class="pt-2 pb-4"
+                    [entry]="entry"
+                    (saved)="correctionSaved($event)"
+                    (cancelled)="cancelCorrection(entry.id)"
+                    (removalFinished)="removalFinished(entry.id, $event)"
+                  />
                 }
               </li>
             }

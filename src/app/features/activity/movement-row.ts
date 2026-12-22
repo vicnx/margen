@@ -23,14 +23,6 @@ export class MovementRow {
   readonly correct = output<void>();
 
   protected readonly amount = computed(() => getEntryAmount(this.entry()));
-  protected readonly singleUnit = computed(() => {
-    const entry = this.entry();
-    return (
-      entry.type === 'quantity' &&
-      entry.amount === 1 &&
-      entry.unit.trim().toLowerCase() === entry.categoryNameSnapshot.trim().toLowerCase()
-    );
-  });
   protected readonly recorded = computed(() => {
     const entry = this.entry();
     if (!entry.createdAt) return null;

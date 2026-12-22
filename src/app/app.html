@@ -1,3 +1,12 @@
 <app-shell>
-  <router-outlet />
+  @let state = startup();
+  @if (state === 'ready') {
+    <router-outlet />
+  } @else if (state === 'failed') {
+    <p class="field-error rounded-xl border p-3" role="alert">
+      El navegador no ha podido abrir los datos locales de MARGEN. Conserva los datos de este sitio.
+    </p>
+  } @else {
+    <p class="loading-status" role="status">Abriendo MARGEN…</p>
+  }
 </app-shell>

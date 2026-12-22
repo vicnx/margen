@@ -2,7 +2,7 @@
 @let value = total();
 <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-[var(--text-secondary)]">
   <strong class="font-semibold tabular-nums text-[var(--text-primary)]">
-    {{ value.amount | entryAmount: value.type : value.unit }}
+    {{ value.amount | entryAmount: value.type : value.unit : record.categoryNameSnapshot }}
   </strong>
   @if (showDate()) {
     <span

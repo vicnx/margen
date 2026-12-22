@@ -1,6 +1,8 @@
 import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 
+import { ActivityFilter, ALL_MOVEMENTS } from '../../core/models/activity-filter.model';
+
 @Injectable({ providedIn: 'root' })
 export class ActivityPosition {
   private readonly document = inject(DOCUMENT);
@@ -8,10 +10,12 @@ export class ActivityPosition {
   private scrollY = 0;
   private rowId = '';
   private rowTop = 0;
+  filters = ALL_MOVEMENTS;
   month: string | null = null;
   limit: number | null = null;
 
-  remember(month: string, limit: number): void {
+  remember(month: string, limit: number, filters: ActivityFilter = ALL_MOVEMENTS): void {
+    this.filters = filters;
     this.month = month;
     this.limit = limit;
     this.scrollY = this.viewport.getScrollPosition()[1];

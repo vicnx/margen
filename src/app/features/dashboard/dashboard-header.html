@@ -25,7 +25,7 @@
 </header>
 
 @if (total() > 1 || alertsOnly()) {
-  <div class="filters" role="group" aria-label="Filtrar categorías">
+  <div class="filters segmented-control" role="group" aria-label="Filtrar categorías">
     <button
       type="button"
       [attr.aria-pressed]="!alertsOnly()"

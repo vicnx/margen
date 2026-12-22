@@ -1,10 +1,11 @@
 import { Component, input, output } from '@angular/core';
 import { Receivable } from '../../core/models/receivable.model';
+import { DeleteConfirmation } from '../../shared/ui/delete-confirmation/delete-confirmation';
 import { Button } from '../../shared/ui/button/button';
 
 @Component({
   selector: 'app-receivable-actions',
-  imports: [Button],
+  imports: [Button, DeleteConfirmation],
   templateUrl: './receivable-actions.html',
   styleUrl: './receivable-actions.css',
 })

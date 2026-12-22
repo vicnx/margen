@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-2xl space-y-5">
   <app-page-header title="Ajustes" />
-  <app-settings-backup [disabled]="demoBusy() || mascotService.saving()" />
+  <app-settings-backup [disabled]="mascotService.saving()" />
   <app-settings-appearance />
   <app-card padding="sm">
     <app-settings-switch
@@ -40,35 +40,5 @@
       </div>
     </app-settings-section>
   </app-card>
-  @if (demoAvailable) {
-    <app-card padding="sm">
-      <h2 class="text-base font-semibold text-[var(--text-primary)]">Datos de prueba</h2>
-      <p class="mt-1 text-sm text-[var(--text-secondary)]">
-        Al retirarlos, se borran las categorías de prueba y sus registros.
-      </p>
-      <div class="mt-4 flex flex-wrap gap-2">
-        <app-button
-          size="sm"
-          variant="primary"
-          [disabled]="demoBusy() || restoringBackup()"
-          (click)="changeDemoData(true)"
-          >Cargar Comidas y Cigarros</app-button
-        >
-        <app-button
-          size="sm"
-          [disabled]="demoBusy() || restoringBackup()"
-          (click)="changeDemoData(false)"
-          >Retirar datos de prueba</app-button
-        >
-        <app-confirmation-badge [notice]="demoNotice()" />
-      </div>
-      @if (demoError()) {
-        <p role="alert" class="mt-2 text-sm text-[var(--status-exceeded-text)]">
-          {{ demoError() }}
-        </p>
-      }
-    </app-card>
-  }
-
   <app-settings-credits />
 </div>

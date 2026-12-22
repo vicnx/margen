@@ -1,12 +1,24 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 21 de diciembre de 2026.** La referencia local de `master` es `e6d6417`. La referencia registrada de `origin/master` sigue en `d7709ac`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 21 de diciembre de 2026.** La referencia local de `master` es `b2cde51`. La referencia registrada de `origin/master` sigue en `d7709ac`. La última publicación verificada en esta revisión corresponde a `424c951`. [GitHub Actions](https://github.com/vicnx/margen/actions/runs/50251167096) completó el despliegue. Chrome confirmó la carga de Inicio, la navegación y la persistencia de gastos con la pestaña sin conexión simulada. El propietario confirmó la publicación de OAuth y probó la aplicación desde el icono en iPhone 15. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
-## Actividad · Posición de lectura en local
+## Incidencia de IndexedDB del navegador integrado
 
-La revisión d7709ac incluye Actividad y el cambio directo de editor. El commit local e6d6417 añade navegación mensual, totales completos por moneda y unidad, bloques de 30 filas y el aviso al trasladar una corrección de mes. No se ha enviado al remoto.
+La versión local conserva el aviso de apertura y el mensaje de error con una sola solicitud de arranque. Brave abrió Inicio en un perfil aislado. Dentro de Codex fallaron tanto la base existente como dos bases ficticias en orígenes nuevos. Borrar los datos de navegación tampoco resolvió el fallo según el propietario, que continuará las pruebas en Brave. Las copias de recuperación quedan fuera del proyecto. [Pruebas de recuperación y actualización](RELEASE_READINESS.md).
 
-En el árbol de trabajo, al regresar desde otra sección se recuperan el mes, los bloques desplegados y la posición de lectura con datos actualizados. La edición permanece cerrada. La recarga completa abre el mes actual con las primeras 30 filas. [Pruebas de regreso y navegación](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Las estadísticas, filtros adicionales, modal y borrado siguen siendo propuestas.
+La restauración de copias de Drive v1 y v2 se verificó en pruebas de integración locales con descargas simuladas y reapertura de IndexedDB. Falta el ensayo con Drive real en Safari y con la PWA instalada en iPhone. [Flujo de restauración y entorno de prueba](GOOGLE_DRIVE.md).
+
+## Ajustes · Datos de prueba
+
+En local se retiró la opción de cargar o retirar datos de prueba y su configuración de desarrollo. Los registros existentes se conservan. Se verificó Ajustes en Brave a 390 px. La publicación de referencia ya ocultaba esta opción.
+
+## Actividad · Eliminación y filtros en local
+
+La revisión d7709ac incluye Actividad y el cambio directo de editor. El commit local e6d6417 añade navegación mensual y totales diarios. b2cde51 conserva la posición de lectura al volver desde otra sección. Ambas revisiones están por delante del remoto registrado.
+
+El árbol de trabajo añade el borrado individual desde el editor. La confirmación reutilizada en Me deben identifica el registro y devuelve el foco al cancelar. En Actividad se conserva el borrador al cancelar y se protege el movimiento si otra pestaña lo ha modificado.
+
+Los filtros por tipo y categoría se aplican antes de calcular los totales y dividir la lista en bloques. Al cambiar de mes o volver desde otra sección se conserva la selección. [Evidencia de verificación](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Las estadísticas y el modal siguen siendo propuestas.
 
 ## Mascota de Inicio · En la referencia
 
@@ -100,7 +112,7 @@ El propietario eligió copias manuales y opcionales desde Ajustes. Se descartaro
 |---|---|
 | Inicio, límites y registro | Implementados. Totales de hoy, progreso por periodo, alta en formulario, `+1` y deshacer. Reglas de límite y conservación del foco cubiertas por el código y por pruebas del repositorio. |
 | Categorías, detalle y gráfica | Implementados. Alta, edición, archivado, historial agrupado y gráfica de hasta seis periodos completos con su unidad o moneda. |
-| Actividad | Consulta mensual y totales en e6d6417. Regreso a la posición de lectura en el árbol de trabajo. |
+| Actividad | Consulta mensual y recuperación de la posición en b2cde51. Borrado con confirmación y filtros por categoría y tipo en el árbol de trabajo. |
 | Ajustes, IndexedDB y copias | Implementados. Cuatro temas, cinco acentos, créditos, persistencia local y restauración JSON con validación y confirmación. |
 | Sitio estático e instalación | GitHub Pages publicó la revisión de referencia. El manifiesto, el icono y los metadatos de instalación están versionados. La instalación depende del navegador y queda pendiente su comprobación en dispositivos. |
 

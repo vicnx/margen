@@ -2,6 +2,63 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-22 · Retirada de los datos de prueba de Ajustes
+
+- **Cambios.** Se retiraron el bloque de Ajustes, el generador de datos de ejemplo y el reemplazo de módulos que lo activaba en `angular.json`. Se conservan las vistas previas de límites y los registros guardados. La opción solo existía en desarrollo.
+- **Verificación.** Pasaron 140 pruebas en 22 archivos y las compilaciones de desarrollo y Pages. Brave abrió Ajustes a 390 px con Copias de seguridad, Apariencia y Créditos disponibles, sin el bloque retirado ni desbordamiento horizontal.
+
+## 2026-12-22 · Limpieza del arranque local
+
+- **Cambios.** Arranque con tres estados, apertura, disponible y error. Se retiraron el temporizador, la suscripción al bloqueo de Dexie y los textos intermedios. Se conservan el mensaje inicial, el aviso de error, los cambios funcionales previos y las pruebas de restauración.
+- **Verificación.** Pasaron 140 pruebas en 22 archivos. Se corrigió el dato de prueba duplicado que producía un aviso en Actividad. Brave con perfil aislado abrió Inicio con IndexedDB real. La compilación de Pages quedó en 499,35 kB iniciales sobre el límite de 500 kB. La carga y el fallo simulados se verificaron en las pruebas automatizadas de Angular.
+
+## 2026-12-22 · Avisos de arranque y error del paquete de Windows
+
+- **Hallazgo.** Dos orígenes nuevos sin datos antiguos ni código de MARGEN devolvieron UnknownError al crear una base ficticia en el navegador integrado. Windows devolvió `0x80070199` al abrir los archivos recién creados en una de las carpetas de prueba, porque el paquete esperaba que estuvieran cifrados. Quitar el atributo EFS de la carpeta vacía no resolvió el fallo.
+- **Cambios.** App vuelve a mostrar los avisos de carga, espera y bloqueo y ofrece una explicación si no se puede abrir IndexedDB. Se mantiene una sola apertura de arranque. Se añadieron una prueba de interfaz y los avisos en producto y arquitectura. Sin cambios de esquema ni de Drive.
+- **Verificación y pendientes.** Pasaron 140 pruebas en 22 archivos y la compilación local para Pages. Sigue el aviso de claves duplicadas de una prueba de Actividad. Queda verificar la reparación del paquete de Windows con la opción que conserva los datos y la restauración de Drive en Safari real.
+
+## 2026-12-22 · Retirada del reintento de arranque y aislamiento de la incidencia
+
+- **Hallazgo.** El propietario reprodujo el error en el navegador integrado con la API nativa de IndexedDB y sin cargar MARGEN. También falló al abrir en ese perfil una copia legible en Chrome. La causa interna concreta en Chromium o Windows sigue pendiente.
+- **Cambios.** Se restauró el arranque anterior de Angular en App, app.config e index.html, se retiró database-startup.ts y su prueba, y se eliminó la página de diagnóstico temporal. Se conservaron las pruebas de restauración y se actualizaron estado, arquitectura, producto y preparación.
+- **Alcance.** No se cambió el esquema de datos ni el código de Drive. La comprobación de restauración con Drive en Safari real permanece pendiente.
+- **Verificación.** La publicación y la candidata mostraron Inicio con copias aisladas de la misma base y devolvieron exactamente el mismo contenido. Pasaron 139 pruebas en 22 archivos. Permanece el aviso de claves duplicadas de la prueba de Actividad. Compilación local de Pages con 498,71 kB iniciales sobre un presupuesto de 500 kB.
+
+## 2026-12-22 · Restauración de copias antiguas de Google Drive
+
+- **Pruebas.** Se añadió una prueba de integración por cada formato en `data.integration.spec.ts`. Ambas recorren la descarga simulada, la validación, la vista previa, la confirmación y la reapertura de IndexedDB. Una versión desconocida y la vista previa dejan intacto el contenido local. La v1 conserva las deudas existentes y la v2 aplica las que contiene la copia.
+- **Estado.** Pasaron 140 pruebas en 22 archivos. La suite de Actividad emitió un aviso Angular por un identificador repetido en sus datos de prueba. Se amplió el [checklist de Safari](RELEASE_READINESS.md). Sigue pendiente confirmar Google Drive y Safari reales en un origen HTTPS de pruebas.
+
+## 2026-12-21 · Compatibilidad con datos existentes
+
+- **Objetivo.** Comprobar la actualización desde GitHub Pages y distinguir un fallo de apertura en un perfil del navegador de un problema de migración.
+- **Verificación.** Chrome instaló la compilación local bajo `/margen/` desde los archivos publicados. Conservó todas las filas ficticias y pudo recargar sin conexión. Las migraciones desde los esquemas 1, 2 y 3 conservaron todas las filas anteriores y completaron las preferencias ausentes. [Evidencia y pruebas pendientes](RELEASE_READINESS.md).
+- **Estado.** La copia del almacenamiento afectado abrió en otro perfil y se verificó tras cerrar y volver a abrir. El perfil original se preservó. La causa interna del fallo de apertura y la actualización en Safari real siguen pendientes. Se actualizaron el estado y la preparación sin modificar el código de la aplicación.
+
+## 2026-12-21 · Pantalla negra y reintento de apertura de IndexedDB
+
+- **Problema.** El navegador notificó UnknownError al abrir el almacenamiento y Dexie quedó cerrado. Los inicializadores de tema y mascota impedían mostrar Angular durante la espera. El reintento de Inicio repetía una lectura sobre la base cerrada.
+- **Cambios.** index.html muestra la carga inicial. App, app.config y core/services/database-startup.ts separan la apertura del montaje de la navegación. Se reutiliza LoadError para reabrir la base y se distingue la actualización bloqueada por otra conexión. Se actualizan app.spec, producto, arquitectura, estado y preparación. Sin cambios de esquema ni borrado de datos.
+- **Verificación.** Se reprodujo el comportamiento anterior con el error de apertura simulado y se verificó la recuperación tras reintento con registros ficticios. [Resultados en Chrome y prueba de una conexión antigua](RELEASE_READINESS.md). 138 pruebas en 22 archivos, TypeScript, Prettier y git diff --check correctos. Se ajustó la implementación tras superar inicialmente el presupuesto de compilación. Pages quedó en 499,87 kB sin subir el límite.
+- **Estado.** Corrección local sobre b2cde51. Se desconoce la causa subyacente del fallo de almacenamiento en el perfil original. Pendientes confirmar allí el acceso y validar Safari real. Sin commit ni publicación.
+
+## 2026-12-21 · Filtros por categoría y tipo de movimiento
+
+- **Objetivo.** Acotar los movimientos del mes sin ocupar espacio en móvil cuando los filtros están cerrados.
+- **Cambios.** ActivityHeader integra el selector mensual y los filtros definidos en activity-filter.model. Activity aplica la selección antes de calcular totales y paginar. ActivityPosition conserva los filtros en memoria. DashboardHeader comparte los estilos del selector con Actividad en styles.css. Se actualizaron activity.spec, README, producto, arquitectura, estado y preparación.
+- **Decisiones.** La categoría se distingue por identificador y el tipo se lee del movimiento histórico. La selección se mantiene al cambiar de mes. Se conservan los borradores que siguen visibles. Al ocultar la fila se descartan el borrador y cualquier confirmación pendiente sin borrar nada.
+- **Problemas y comprobaciones.** Se corrigió el resumen que se partía letra a letra a 320 px con texto al 200 %. Pasaron 137 pruebas en 22 archivos, TypeScript, Prettier, git diff --check y compilación para Pages. [Comprobaciones en Chrome](RELEASE_READINESS.md).
+- **Estado.** En el árbol de trabajo sobre b2cde51 junto a la eliminación individual. Pendiente Safari real y revisión del propietario. Sin commit ni publicación.
+
+## 2026-12-21 · Eliminación de movimientos desde Actividad
+
+- **Objetivo.** Permitir eliminar una anotación errónea desde el editor, con confirmación explícita y sin añadir acciones a las filas cerradas.
+- **Cambios.** Activity y MovementEditor coordinan edición y borrado. EntryForm y EntrySummary se reutilizan junto con MovementRow y EntryAmountPipe. Button y DeleteConfirmation comparten el estilo, el foco y la confirmación con ReceivableActions y Receivables. Cambian los modelos entry y ui. EntryDataService comparte una eliminación transaccional con Deshacer +1 y conserva el registro si cambió desde su lectura. Actualizados README, producto, arquitectura, estado y preparación.
+- **Decisiones.** La confirmación identifica los datos guardados. Cancelar mantiene el borrador y cambiar de movimiento lo descarta. El borrado individual es definitivo en la aplicación. La categoría y las copias anteriores permanecen intactas.
+- **Problemas y comprobaciones.** Se corrigieron el tipado de la consulta de botones, la unidad redundante en la confirmación y dos comprobaciones de foco que se adelantaban al renderizado. Pasaron 133 pruebas en 22 archivos, incluidas activity.spec y data.integration.spec. TypeScript, Prettier, git diff --check y compilación para Pages correctos. [Recorrido de Chrome y pruebas de conflicto](RELEASE_READINESS.md).
+- **Estado.** En local sobre b2cde51. Pendientes revisión del propietario y Safari real. Sin commit ni publicación.
+
 ## 2026-12-21 · Commit mensual y recuperación de la posición en Actividad
 
 - **Objetivo.** Registrar el selector y los totales y resolver la pérdida de la posición de lectura al cambiar de sección.

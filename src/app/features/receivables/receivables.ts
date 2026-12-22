@@ -167,7 +167,6 @@ export class Receivables implements OnInit {
   protected confirmDelete(record: Receivable): void {
     this.error.set('');
     this.deleteId.set(record.id);
-    this.focus(`receivable-cancel-delete-${record.id}`);
   }
 
   protected cancelDelete(record: Receivable): void {

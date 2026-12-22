@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, ElementRef, computed, input, viewChild } from '@angular/core';
 
 import { ButtonSize, ButtonVariant } from '../../../core/models/ui.model';
 
@@ -7,6 +7,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     'border-transparent bg-[var(--accent-solid)] text-[var(--accent-contrast)] hover:bg-[var(--accent-solid-hover)]',
   secondary:
     'border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)]',
+  danger:
+    'border-[var(--status-exceeded)] text-[var(--status-exceeded-text)] hover:bg-[var(--bg-muted)]',
   ghost:
     'border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]',
 };
@@ -22,6 +24,7 @@ const sizeClasses: Record<ButtonSize, string> = {
   styleUrl: './button.css',
 })
 export class Button {
+  private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');
   readonly variant = input<ButtonVariant>('secondary');
   readonly size = input<ButtonSize>('md');
   readonly type = input<'button' | 'submit'>('button');
@@ -34,6 +37,10 @@ export class Button {
   protected readonly buttonClasses = computed(
     () => `${variantClasses[this.variant()]} ${sizeClasses[this.size()]}`,
   );
+
+  focus(): void {
+    this.button().nativeElement.focus();
+  }
 
   protected preventDisabledClick(event: Event): void {
     if (!this.disabled()) return;

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import Dexie from 'dexie';
 import { IDBKeyRange, indexedDB } from 'fake-indexeddb';
@@ -6,6 +7,8 @@ import { Entry, QuantityEntry } from '../models/entry.model';
 import { parseBackup } from '../utils/backup';
 import { BackupService } from './backup.service';
 import { CategoryDataService } from './category-data.service';
+import { DriveAuthService } from './drive-auth.service';
+import { DriveBackupService } from './drive-backup.service';
 import { EntryDataService } from './entry-data.service';
 import { MargenDatabase } from './margen-database';
 import { MascotService } from './mascot.service';
@@ -44,7 +47,13 @@ describe('MARGEN persistence', () => {
     Object.assign(Dexie.dependencies, { indexedDB, IDBKeyRange });
     database = new MargenDatabase();
     TestBed.configureTestingModule({
-      providers: [{ provide: MargenDatabase, useValue: database }],
+      providers: [
+        { provide: MargenDatabase, useValue: database },
+        {
+          provide: DriveAuthService,
+          useValue: { connected: signal(true), authorization: () => 'Bearer test-only' },
+        },
+      ],
     });
     categories = TestBed.inject(CategoryDataService);
     entries = TestBed.inject(EntryDataService);
@@ -133,6 +142,26 @@ describe('MARGEN persistence', () => {
     ]);
     const result = await entries.listForMonth('2026-03-01');
     expect(result.map((entry) => entry.id)).toEqual(['march-end', 'march-start']);
+  });
+
+  it('removes only the selected entry and refuses to delete a newer version', async () => {
+    const money: Entry = {
+      ...storedEntry,
+      id: 'coffee',
+      type: 'monetary',
+      currency: 'EUR',
+      amountMinorUnits: 120,
+      limitMinorUnitsSnapshot: 10000,
+    };
+    const quantity = { ...storedEntry, amount: 3 };
+    await database.entries.bulkAdd([money, quantity]);
+    const updated = { ...money, amountMinorUnits: 250 };
+    await database.entries.put(updated);
+    expect(await entries.remove(money)).toEqual({ status: 'changed', entry: updated });
+    expect(await entries.remove(quantity)).toEqual({ status: 'removed' });
+    expect(await database.entries.toArray()).toEqual([updated]);
+    expect(await entries.remove(updated)).toEqual({ status: 'removed' });
+    expect(await database.entries.count()).toBe(0);
   });
 
   it('creates, edits, collects, reopens and deletes a receivable without touching expenses', async () => {
@@ -512,4 +541,61 @@ describe('MARGEN persistence', () => {
     await backups.restoreBackup({ ...backup, receivables: [] }, false);
     expect(await receivables.list()).toEqual([]);
   });
+
+  it.each([1, 2])(
+    'downloads and restores a Drive v%s copy after explicit confirmation',
+    async (version) => {
+      const backups = TestBed.inject(BackupService);
+      const drive = TestBed.inject(DriveBackupService);
+      const receivables = TestBed.inject(ReceivableService);
+      const category = await categories.create({
+        type: 'quantity',
+        name: 'Categoría de prueba',
+        unit: 'tazas',
+        period: 'daily',
+        limit: 5,
+      });
+      const original = await entries.create(category.id, {
+        date: '2026-03-01',
+        amount: 1.5,
+        note: '',
+      });
+      const older = await backups.createBackup();
+      const currentEntry = await entries.correct(original.id, {
+        date: '2026-03-01',
+        amount: 2,
+        note: '',
+      });
+      await receivables.save(receivableDraft);
+      const currentDebts = await receivables.list();
+      const copy = { id: 'preview-test', createdTime: older.exportedAt };
+      const download = vi.spyOn(globalThis, 'fetch');
+
+      try {
+        download.mockResolvedValueOnce(Response.json({ ...older, version: 99 }));
+        await drive.read(copy);
+        expect(drive.preview()).toBeNull();
+        expect(drive.error()).toContain('versión');
+        expect(await database.entries.toArray()).toEqual([currentEntry]);
+        expect(await receivables.list()).toEqual(currentDebts);
+
+        download.mockResolvedValueOnce(Response.json({ ...older, version }));
+        await drive.read(copy);
+        expect(drive.preview()?.data.version).toBe(version);
+        expect(await database.entries.toArray()).toEqual([currentEntry]);
+        expect(await receivables.list()).toEqual(currentDebts);
+
+        await drive.restore(false);
+        expect(drive.notice()?.message).toBe('Copia restaurada');
+        database.close();
+        await database.open();
+        expect(await database.categories.toArray()).toEqual([category]);
+        expect(await database.entries.toArray()).toEqual([original]);
+        expect(await receivables.list()).toEqual(version === 1 ? currentDebts : []);
+      } finally {
+        download.mockRestore();
+        localStorage.removeItem('margen.drive.lastCopy');
+      }
+    },
+  );
 });
