@@ -131,14 +131,16 @@ describe('Activity', () => {
     expect(view.querySelector('option[value="cigarettes"]')?.textContent).toContain('archivada');
     clickButton('Gastos');
     await render();
-    expect(view.querySelector('h2')?.textContent).toMatch(/32[.,]00/);
+    expect(view.querySelector('app-entry-day-header')?.textContent).toMatch(/32[.,]00/);
     await selectCategory('cigarettes');
     expect(view.querySelectorAll('li')).toHaveLength(30);
     expect(view.textContent).toContain('30 de 31 movimientos');
-    expect(view.querySelector('h2')?.textContent).toMatch(/31[.,]00/);
+    expect(view.querySelector('app-entry-day-header')?.textContent).toMatch(/31[.,]00/);
+    expect(view.querySelector('app-activity-month-summary')?.textContent).toMatch(/31[.,]00/);
     clickButton('Cargar más');
     await render();
     expect(view.querySelectorAll('li')).toHaveLength(31);
+    expect(view.querySelector('app-activity-month-summary')?.textContent).toMatch(/31[.,]00/);
     clickButton('Consumos');
     await render();
     expect(view.querySelectorAll('li')).toHaveLength(1);
@@ -147,6 +149,45 @@ describe('Activity', () => {
     await render();
     expect(view.textContent).toContain('30 de 33 movimientos');
     expect(listForMonth).toHaveBeenCalledOnce();
+  });
+
+  it('summarizes the month by currency and unit and resets the summary when changing month', async () => {
+    const euro = {
+      ...first,
+      type: 'monetary' as const,
+      id: 'eur',
+      currency: 'EUR',
+      amountMinorUnits: 1200,
+      limitMinorUnitsSnapshot: 10000,
+    };
+    listForMonth.mockResolvedValueOnce([
+      euro,
+      { ...euro, id: 'usd', currency: 'USD', amountMinorUnits: 2300 },
+      first,
+      { ...second, amount: 2 },
+      { ...first, id: 'water', unit: 'litros', amount: 1.5 },
+    ]);
+    await render();
+
+    const summary = view.querySelector('app-activity-month-summary')!;
+    const amounts = Array.from(summary.querySelectorAll('dd'), (total) => total.textContent);
+    expect(amounts).toEqual([
+      expect.stringMatching(/€.*12[.,]00|12[.,]00.*€/),
+      expect.stringMatching(/\$.*23[.,]00|23[.,]00.*\$/),
+      expect.stringContaining('3 cigarros'),
+      expect.stringMatching(/1[.,]5 litros/),
+    ]);
+    clickButton('Filtros');
+    await render();
+    clickButton('Consumos');
+    await render();
+    expect(summary.textContent).not.toContain('Gastos');
+    expect(summary.querySelectorAll('dd')).toHaveLength(2);
+
+    listForMonth.mockResolvedValueOnce([]);
+    view.querySelector<HTMLButtonElement>('button[aria-label="Mes anterior"]')!.click();
+    await render();
+    expect(view.querySelector('app-activity-month-summary')).toBeNull();
   });
 
   it('keeps filters between months and sections and distinguishes no matches from no data', async () => {
@@ -320,7 +361,8 @@ describe('Activity', () => {
     const sibling = { ...second, id: 'sibling', amount: 3 };
     listForMonth.mockResolvedValueOnce([second, sibling, first]);
     await render();
-    expect(view.querySelector('h2')?.textContent).toContain('4 cigarros');
+    expect(view.querySelector('app-entry-day-header')?.textContent).toContain('4 cigarros');
+    expect(view.querySelector('app-activity-month-summary')?.textContent).toContain('5 cigarros');
     movement(second.id).click();
     await render();
     const confirmation = await requestRemoval();
@@ -331,7 +373,8 @@ describe('Activity', () => {
     await render();
     expect(remove).toHaveBeenCalledExactlyOnceWith(second);
     expect(view.querySelectorAll('li')).toHaveLength(2);
-    expect(view.querySelector('h2')?.textContent).not.toContain('4 cigarros');
+    expect(view.querySelector('app-entry-day-header')?.textContent).not.toContain('4 cigarros');
+    expect(view.querySelector('app-activity-month-summary')?.textContent).toContain('4 cigarros');
     expect(view.querySelector('.confirmation')?.textContent).toContain('Movimiento eliminado');
     await fixture.whenStable();
     expect(document.activeElement).toBe(movement(sibling.id));
@@ -457,11 +500,11 @@ describe('Activity', () => {
     listForMonth.mockResolvedValueOnce(entries);
     await render();
     expect(view.querySelectorAll('li')).toHaveLength(30);
-    expect(view.querySelector('h2')?.textContent).toContain('31 cigarros');
+    expect(view.querySelector('app-entry-day-header')?.textContent).toContain('31 cigarros');
     clickButton('Cargar más');
     await render();
     expect(view.querySelectorAll('li')).toHaveLength(31);
-    expect(view.querySelector('h2')?.textContent).toContain('31 cigarros');
+    expect(view.querySelector('app-entry-day-header')?.textContent).toContain('31 cigarros');
     expect(listForMonth).toHaveBeenCalledOnce();
     expect(view.textContent).not.toContain('Cargar más');
   });
@@ -540,7 +583,7 @@ describe('Activity', () => {
       { ...money, id: 'dollar', currency: 'USD' },
     ]);
     await render();
-    const header = view.querySelector('h2')?.textContent;
+    const header = view.querySelector('app-entry-day-header')?.textContent;
     expect(header).toContain('2 litros');
     expect(header).toContain('1 cigarros');
     expect(header).toMatch(/2[.,]40/);

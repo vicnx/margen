@@ -21,7 +21,12 @@ import { LocalDayService } from '../../core/services/local-day.service';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { Entry, EntryRemovalResult } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
-import { getEntryDay, groupEntriesByDay, summarizeEntryDays } from '../../core/utils/entry-history';
+import {
+  getEntryDay,
+  groupEntriesByDay,
+  sumEntryAmounts,
+  summarizeEntryDays,
+} from '../../core/utils/entry-history';
 import { getCalendarPeriodStart } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
@@ -32,6 +37,7 @@ import { EntryConfirmation } from '../../shared/ui/entry-confirmation/entry-conf
 import { EntryDayHeader } from '../entries/entry-day-header';
 import { ActivityPosition } from './activity-position';
 import { ActivityHeader } from './activity-header';
+import { ActivityMonthSummary } from './activity-month-summary';
 import { MovementEditor } from './movement-editor';
 import { MovementRow } from './movement-row';
 
@@ -41,6 +47,7 @@ const PAGE_SIZE = 30;
   selector: 'app-activity',
   imports: [
     ActivityHeader,
+    ActivityMonthSummary,
     EntryDayHeader,
     RouterLink,
     Card,
@@ -87,6 +94,7 @@ export class Activity implements OnInit {
       (entry) => (!type || entry.type === type) && (!categoryId || entry.categoryId === categoryId),
     );
   });
+  protected readonly monthTotals = computed(() => sumEntryAmounts(this.filteredEntries() ?? []));
 
   private readonly days = computed(() =>
     summarizeEntryDays(groupEntriesByDay(this.filteredEntries() ?? [])),

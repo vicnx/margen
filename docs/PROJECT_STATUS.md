@@ -14,19 +14,19 @@ La versión publicada incluye la detección al regresar a la app, el aviso para 
 
 ## Copias de Drive · Historial en local
 
-El historial local muestra cuántas copias están visibles y el total al terminar de cargar las páginas. Al cancelar una vista previa, conserva el historial abierto y devuelve el foco a la copia revisada. La versión local limita Drive a diez copias por cuenta. Al guardar y verificar una nueva, elimina automáticamente las más antiguas sin pedir confirmación. La publicación de referencia todavía conserva todas. Falta comprobar el flujo con una cuenta de Drive de pruebas.
+El historial local muestra cuántas copias están visibles y el total al terminar de cargar las páginas. Al cancelar una vista previa, conserva el historial abierto y devuelve el foco a la copia revisada. La versión local de referencia `edc6bdb` limita Drive a diez copias por cuenta y elimina automáticamente las más antiguas después de guardar y verificar una nueva. La publicación de referencia todavía conserva todas. Se verificó en Brave la transición entre esas dos versiones y la rotación con Drive simulado, conservando el contenido de IndexedDB. Falta comprobar el flujo con una cuenta de Drive de pruebas en iPhone.
 
 ## Ajustes · Datos de prueba
 
 En local se retiró la opción de cargar o retirar datos de prueba y su configuración de desarrollo. Los registros existentes se conservan. Se verificó Ajustes en Brave a 390 px. La publicación de referencia ya ocultaba esta opción.
 
-## Actividad · Eliminación y filtros en local
+## Actividad · Resumen mensual en local
 
 La revisión d7709ac incluye Actividad y el cambio directo de editor. El commit local e6d6417 añade navegación mensual y totales diarios. b2cde51 conserva la posición de lectura al volver desde otra sección. Ambas revisiones están por delante del remoto registrado.
 
 El árbol de trabajo añade el borrado individual desde el editor. La confirmación reutilizada en Me deben identifica el registro y devuelve el foco al cancelar. En Actividad se conserva el borrador al cancelar y se protege el movimiento si otra pestaña lo ha modificado.
 
-Los filtros por tipo y categoría se aplican antes de calcular los totales y dividir la lista en bloques. Al cambiar de mes o volver desde otra sección se conserva la selección. [Evidencia de verificación](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Las estadísticas y el modal siguen siendo propuestas.
+Los filtros por tipo y categoría se aplican antes de calcular los totales y dividir la lista en bloques. Al cambiar de mes o volver desde otra sección se conserva la selección. El resumen mensual local usa todas las coincidencias, agrupa gastos por moneda y consumos por unidad. [Evidencia de verificación](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Los gráficos de tendencias y el modal siguen siendo propuestas.
 
 ## Mascota de Inicio · En la referencia
 

@@ -153,4 +153,19 @@ describe('Copias manuales en Ajustes', () => {
     expect(service.notice()?.message).toContain('guardada y verificada');
     expect(service.error()).toContain('Se han conservado las copias anteriores');
   });
+
+  it('detiene la limpieza si Drive rechaza una eliminación y mantiene la nueva copia verificada', async () => {
+    const copies = existingCopies(DRIVE_COPY_LIMIT + 2);
+    list.mockResolvedValue({ files: copies });
+    await service.connect();
+    listAll.mockResolvedValueOnce(copies).mockResolvedValueOnce([other, ...copies]);
+    remove.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('Drive unavailable'));
+
+    await service.save();
+
+    expect(remove.mock.calls.flat()).toEqual([copies.at(-1), copies.at(-2)]);
+    expect(service.notice()?.message).toBe('Copia guardada y verificada');
+    expect(service.error()).toContain('No se pudo completar la limpieza');
+    expect(localStorage.getItem('margen.drive.lastCopy')).toBe(other.id);
+  });
 });

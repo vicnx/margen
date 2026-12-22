@@ -103,6 +103,8 @@ Inicio consulta el periodo vigente de cada categoría mediante un intervalo UTC 
 
 Actividad usa EntryDataService.listForMonth con el índice occurredAt y comparte con Inicio el cálculo de límites UTC ampliados en un día por extremo. El filtro por zona horaria se aplica antes de sumar. La consulta mensual sustituye al cursor global y conserva el esquema de IndexedDB. Activity limita solo las filas visibles, en bloques de 30, para que un corte dentro de un día no modifique sus totales. La memoria utilizada depende del número de movimientos del mes.
 
+Activity calcula el resumen mensual a partir de las coincidencias del mes antes de paginar. ActivityMonthSummary presenta los grupos con EntryAmountPipe. Tanto el resumen como los totales diarios reutilizan sumEntryAmounts para separar moneda y unidad.
+
 MovementEditor mantiene EntryForm oculto durante la confirmación y usa EntrySummary para mostrar los datos originales. DeleteConfirmation se comparte con Me deben y enfoca Cancelar al abrir. EntryDataService.remove lee el registro, compara su contenido con la versión seleccionada y elimina por identificador en la misma transacción de IndexedDB. Deshacer +1 reutiliza esta operación. Activity aplica el resultado antes de recargar el mes para conservar la lista correcta si la lectura falla.
 
 ActivityHeader construye las opciones de categoría con los identificadores del mes y mantiene la selección al navegar. Utiliza el nombre actual si está disponible y el histórico como alternativa. Activity calcula filteredEntries por tipo guardado e identificador antes de agrupar, sumar y limitar las filas. Cambiar filtros reutiliza los registros cargados en memoria. DashboardHeader y ActivityHeader comparten los estilos de segmented-control.

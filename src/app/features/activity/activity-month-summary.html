@@ -1,0 +1,15 @@
+<app-card padding="sm">
+  <h2 class="text-sm font-semibold">Resumen del mes</h2>
+  <dl class="summary-groups mt-2 gap-3">
+    @for (group of groups(); track group.label) {
+      <div class="min-w-0">
+        <dt class="text-xs font-medium text-[var(--text-secondary)]">{{ group.label }}</dt>
+        @for (total of group.totals; track total.unit) {
+          <dd class="text-sm font-semibold wrap-anywhere tabular-nums">
+            {{ total.amount | entryAmount: total.type : total.unit }}
+          </dd>
+        }
+      </div>
+    }
+  </dl>
+</app-card>

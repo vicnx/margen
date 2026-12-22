@@ -2,6 +2,16 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-22 · Resumen mensual de Actividad
+
+- **Cambios.** ActivityMonthSummary presenta gastos por moneda y consumos por unidad. Activity usa los movimientos filtrados de todo el mes y la misma suma y formato que los totales diarios. El resumen se oculta si no hay coincidencias.
+- **Verificación.** Pasaron 152 pruebas en 24 archivos. En Brave, con 35 movimientos ficticios, el total se mantuvo al pasar de 30 a 35 filas y el filtro Consumos dejó solo la cantidad en litros. Sin desbordamiento a 320 px y texto al 200 %. Compilación local de Pages con el aviso previo de 388 bytes sobre el presupuesto inicial.
+
+## 2026-12-22 · Verificación de la actualización con retención de Drive
+
+- **Verificación.** Brave actualizó desde los archivos publicados de `73eeb2e` a la compilación local con rotación. Tras cancelar y confirmar en intentos separados, la versión nueva redujo 11 copias ficticias a 10. Los datos locales coincidieron incluso tras recargar sin conexión.
+- **Prueba de regresión.** Si Drive rechaza una eliminación intermedia, el servicio detiene la limpieza, conserva la nueva copia verificada y comunica el error. Pasaron 151 pruebas en 24 archivos. Queda pendiente el ensayo en Safari y con una cuenta real de pruebas.
+
 ## 2026-12-22 · Limpieza automática de copias antiguas
 
 - **Cambios.** Al guardar, MARGEN verifica la nueva copia y elimina las sobrantes de Drive por orden de antigüedad, sin confirmación adicional. Se retiraron el diálogo y su estado. Conectar, revisar o restaurar no inicia una limpieza.
