@@ -1,0 +1,27 @@
+<app-card padding="sm">
+  <h2 class="font-semibold">Actualizaciones</h2>
+  <p class="mt-1 text-sm text-[var(--text-secondary)]">Versión instalada · {{ version }}</p>
+  @if (updates.enabled) {
+    @if (updates.ready()) {
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">
+        Tienes una actualización lista en el aviso de arriba.
+      </p>
+    } @else {
+      <app-button
+        class="mt-3"
+        size="sm"
+        [disabled]="updates.status() === 'checking'"
+        (click)="updates.check(true)"
+      >
+        Buscar actualizaciones
+      </app-button>
+      <p role="status" class="mt-2 text-sm text-[var(--text-secondary)]">
+        {{ messages[updates.status()] }}
+      </p>
+    }
+  } @else {
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      La búsqueda de actualizaciones está desactivada en esta sesión.
+    </p>
+  }
+</app-card>

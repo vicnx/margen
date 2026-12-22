@@ -8,6 +8,10 @@ La versión local conserva el aviso de apertura y el mensaje de error con una so
 
 La restauración de copias de Drive v1 y v2 se verificó en pruebas de integración locales con descargas simuladas y reapertura de IndexedDB. Falta el ensayo con Drive real en Safari y con la PWA instalada en iPhone. [Flujo de restauración y entorno de prueba](GOOGLE_DRIVE.md).
 
+## Actualización de la PWA · En local
+
+GitHub Pages servía `d7709ac` al revisar el manifiesto y sus 45 recursos. La versión local añade detección al regresar a la app, aviso para aplicar la versión y búsqueda manual con identificador de compilación en Ajustes. Se verificó el cambio real entre dos compilaciones en Brave y se conservó el contenido de IndexedDB. Falta actualizar desde el icono instalado en un iPhone con dos versiones de prueba bajo el mismo origen HTTPS. [Evidencia y checklist](RELEASE_READINESS.md).
+
 ## Ajustes · Datos de prueba
 
 En local se retiró la opción de cargar o retirar datos de prueba y su configuración de desarrollo. Los registros existentes se conservan. Se verificó Ajustes en Brave a 390 px. La publicación de referencia ya ocultaba esta opción.

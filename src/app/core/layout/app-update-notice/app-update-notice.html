@@ -1,0 +1,16 @@
+@if (updates.ready()) {
+  <div
+    class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-[var(--bg-surface)] p-3"
+  >
+    <p role="status" class="text-sm font-medium">
+      {{
+        restoring()
+          ? 'Nueva versión lista. Espera a que termine la restauración.'
+          : 'Nueva versión de MARGEN disponible.'
+      }}
+    </p>
+    <app-button size="sm" [disabled]="restoring()" (click)="applyUpdate()">
+      Actualizar ahora
+    </app-button>
+  </div>
+}

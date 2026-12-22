@@ -1,4 +1,7 @@
 <app-shell>
+  @defer (on immediate) {
+    <app-update-notice />
+  }
   @let state = startup();
   @if (state === 'ready') {
     <router-outlet />

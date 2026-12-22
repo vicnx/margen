@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**22 de diciembre de 2026 · Aviso de actualización de la PWA.** Con dos compilaciones de Pages en el mismo origen, Brave a 390 px comprobó la búsqueda manual, la detección al simular el regreso a primer plano, la cancelación y la confirmación. La página seguía en la versión anterior hasta confirmar. La nueva versión abrió también sin conexión y las cuatro tablas de IndexedDB devolvieron datos idénticos. Sin desbordamiento horizontal en el aviso. Pasaron 143 pruebas. El paquete inicial mide 500,39 kB y supera en 388 bytes el presupuesto de 500 kB. Sigue pendiente el ensayo en la PWA de iPhone instalada desde Safari.
+
 **22 de diciembre de 2026 · Ajustes sin datos de prueba.** La compilación de desarrollo se comprobó en Brave a 390 px. El bloque retirado no aparece y Copias de seguridad, Apariencia y Créditos siguen disponibles. Sin desbordamiento horizontal observado. Pasaron 140 pruebas y las compilaciones de desarrollo y Pages.
 
 **22 de diciembre de 2026 · Limpieza del arranque.** La compilación de Pages abrió Inicio en Brave con IndexedDB real en un perfil aislado. La prueba Angular verificó el menú y el aviso de carga mientras se inicia la apertura y el aviso de error tras un fallo simulado. Pasaron 140 pruebas en 22 archivos y la compilación quedó en 499,35 kB iniciales. La prueba de actualización y restauración en Safari real sigue pendiente.
@@ -147,6 +149,7 @@ La recuperación externa funciona en este escenario de escritorio. Queda comprob
 ## Checklist de Safari en iPhone
 
 - [ ] En un entorno de prueba HTTPS con el mismo origen durante todo el ensayo, crear datos ficticios desde la versión anterior como PWA instalada. Actualizar a la compilación candidata, verificar Inicio, Actividad, Me deben y preferencias, y repetir la comprobación tras cerrar y reabrir sin conexión.
+- [ ] Con una versión que ya incluya el aviso, enviar MARGEN a segundo plano y servir la siguiente compilación en el mismo origen. Volver a la app con conexión. Comprobar el aviso y el identificador en Ajustes. Cancelar y verificar que se conserva la versión. Confirmar y comprobar el nuevo identificador sin perder registros. Repetir con Buscar actualizaciones.
 - [ ] En Safari y desde el icono instalado, usar un origen HTTPS autorizado y una cuenta de Google de pruebas. Con datos ficticios distintos en Drive y en el dispositivo, cancelar la vista previa de una copia anterior y verificar que se conserva el contenido local. Confirmar la restauración, cerrar y reabrir, y verificar categorías, movimientos, deudas y apariencia según el formato y la selección.
 
 - [ ] Abrir con registros existentes desde Safari y desde el icono. Comprobar el aviso de carga, la recuperación de tema y mascota y la aparición de la pantalla elegida con sus datos.

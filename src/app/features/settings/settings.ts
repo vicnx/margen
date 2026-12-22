@@ -13,6 +13,7 @@ import { SettingsSwitch } from './settings-switch';
 import { SettingsSection } from './settings-section';
 import { SettingsBackup } from './settings-backup';
 import { SettingsCredits } from './settings-credits';
+import { SettingsUpdate } from './settings-update';
 import { STATUS_PREVIEWS } from './status-previews.mock';
 
 @Component({
@@ -26,6 +27,7 @@ import { STATUS_PREVIEWS } from './status-previews.mock';
     ProgressBar,
     SettingsBackup,
     SettingsCredits,
+    SettingsUpdate,
     LucideDynamicIcon,
   ],
   templateUrl: './settings.html',
