@@ -204,6 +204,7 @@ describe('Activity', () => {
     expect(comparison.textContent).toContain('El mes seleccionado aún está en curso');
     expect(comparison.textContent).toContain('3 cigarros');
     expect(comparison.textContent).toContain('0 litros');
+    expect(comparison.querySelector('.difference')).toBeNull();
 
     clickButton('Filtros');
     await render();
@@ -213,6 +214,46 @@ describe('Activity', () => {
     clickButton('Ocultar comparación');
     await render();
     expect(view.querySelector('app-activity-month-comparison')).toBeNull();
+  });
+
+  it('shows precise differences by unit and currency for completed months', async () => {
+    const november = {
+      ...first,
+      occurredAt: '2026-11-14T10:00:00Z',
+      amount: 0.3,
+    };
+    const novemberExpense = {
+      ...november,
+      id: 'expense',
+      type: 'monetary' as const,
+      currency: 'EUR',
+      amountMinorUnits: 300,
+      limitMinorUnitsSnapshot: 10000,
+    };
+    const novemberWater = { ...november, id: 'water', unit: 'litros', amount: 1.75 };
+    const october = { occurredAt: '2026-10-14T10:00:00Z' };
+    listForMonth
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([november, novemberExpense, novemberWater])
+      .mockResolvedValueOnce([
+        { ...november, ...october, amount: 0.1 },
+        { ...novemberExpense, ...october, amountMinorUnits: 550 },
+        { ...novemberWater, ...october },
+      ]);
+    await render();
+    view.querySelector<HTMLButtonElement>('button[aria-label="Mes anterior"]')!.click();
+    await render();
+    clickButton('Comparar con el mes anterior');
+    await render();
+
+    const differences = Array.from(view.querySelectorAll('.difference'), (item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(differences).toEqual([
+      expect.stringMatching(/2[.,]50.*€ menos|€.*2[.,]50 menos/),
+      expect.stringMatching(/0[.,]2 cigarros más/),
+      'Sin cambios',
+    ]);
   });
 
   it('permite reintentar la comparación sin quitar el resumen del mes seleccionado', async () => {

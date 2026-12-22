@@ -28,7 +28,7 @@ El árbol de trabajo añade el borrado individual desde el editor. La confirmaci
 
 Los filtros por tipo y categoría se aplican antes de calcular los totales y dividir la lista en bloques. Al cambiar de mes o volver desde otra sección se conserva la selección. El resumen mensual local usa todas las coincidencias, agrupa gastos por moneda y consumos por unidad. [Evidencia de verificación](RELEASE_READINESS.md). Pendientes Safari real y revisión del propietario. Los gráficos de tendencias y el modal siguen siendo propuestas.
 
-La comparación local se abre desde el resumen y consulta el mes anterior solo cuando se solicita. Aplica la misma selección a ambos meses y avisa si el mes actual sigue en curso.
+La comparación de `961c343` se abre desde el resumen y consulta el mes anterior solo cuando se solicita. Aplica la misma selección a ambos meses y avisa si el mes actual sigue en curso. En el árbol de trabajo añade la diferencia absoluta para meses cerrados sin mezclar monedas ni unidades.
 
 ## Mascota de Inicio · En la referencia
 

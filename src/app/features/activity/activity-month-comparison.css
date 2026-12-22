@@ -12,6 +12,7 @@ th,
 td {
   padding: 0.5rem 0.25rem;
   overflow-wrap: anywhere;
+  vertical-align: top;
 }
 
 thead th {

@@ -17,8 +17,8 @@ import { ActivityMonthComparison } from './activity-month-comparison';
 export class ActivityMonthSummary {
   readonly totals = input.required<readonly EntryTotal[]>();
   readonly month = input.required<string>();
+  readonly currentMonth = input.required<string>();
   readonly filters = input.required<ActivityFilter>();
-  readonly ongoing = input(false);
   protected readonly showComparison = signal(false);
   protected readonly previousMonth = computed(() => shiftCalendarDate(this.month(), 'monthly', -1));
 

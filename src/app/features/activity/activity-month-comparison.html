@@ -7,7 +7,7 @@
     No hay movimientos con esta selección en {{ previousMonth() | date: 'MMMM y' }}.
   </p>
 } @else {
-  @if (ongoing()) {
+  @if (month() === currentMonth()) {
     <p class="mb-2 text-sm text-[var(--text-secondary)]">El mes seleccionado aún está en curso.</p>
   }
   <table class="text-sm">
@@ -33,6 +33,17 @@
           </th>
           <td class="tabular-nums">
             {{ row.current | entryAmount: row.type : row.unit }}
+            @if (completedMonth()) {
+              <span class="difference block text-xs text-[var(--text-secondary)]">
+                @if (row.difference === 0) {
+                  Sin cambios
+                } @else {
+                  {{ row.differenceAmount | entryAmount: row.type : row.unit }}
+                  {{ row.difference > 0 ? 'más' : 'menos' }}
+                  <span class="sr-only">que el mes anterior</span>
+                }
+              </span>
+            }
           </td>
           <td class="text-[var(--text-secondary)] tabular-nums">
             {{ row.previous | entryAmount: row.type : row.unit }}

@@ -46,8 +46,8 @@
     <app-activity-month-summary
       [totals]="monthTotals()"
       [month]="month()"
+      [currentMonth]="currentMonth()"
       [filters]="filters()"
-      [ongoing]="month() === currentMonth()"
     />
     <app-entry-confirmation
       action="corrected"

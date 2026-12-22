@@ -4,7 +4,7 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { ActivityFilter } from '../../core/models/activity-filter.model';
 import { Entry, EntryTotal } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
-import { sumEntryAmounts } from '../../core/utils/entry-history';
+import { sumAmounts, sumEntryAmounts } from '../../core/utils/entry-history';
 import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
 import { LoadError } from '../../shared/ui/load-error/load-error';
 import { filterActivityEntries } from './filter-activity-entries';
@@ -20,29 +20,37 @@ export class ActivityMonthComparison implements OnInit {
   private readonly previousEntries = signal<Entry[]>([]);
 
   readonly month = input.required<string>();
+  readonly currentMonth = input.required<string>();
   readonly previousMonth = input.required<string>();
   readonly totals = input.required<readonly EntryTotal[]>();
   readonly filters = input.required<ActivityFilter>();
-  readonly ongoing = input(false);
-
   protected readonly loading = signal(false);
   protected readonly error = signal(false);
   private readonly previousTotals = computed(() =>
     sumEntryAmounts(filterActivityEntries(this.previousEntries(), this.filters())),
   );
   protected readonly hasPreviousTotals = computed(() => this.previousTotals().length > 0);
+  protected readonly completedMonth = computed(() => this.month() < this.currentMonth());
 
   protected readonly rows = computed(() => {
     const current = new Map(this.totals().map((total) => [totalKey(total), total]));
     const previous = new Map(this.previousTotals().map((total) => [totalKey(total), total]));
     return [...new Map([...current, ...previous]).values()]
       .sort((a, b) => a.type.localeCompare(b.type) || a.unit.localeCompare(b.unit))
-      .map((total) => ({
-        ...total,
-        key: totalKey(total),
-        current: current.get(totalKey(total))?.amount ?? 0,
-        previous: previous.get(totalKey(total))?.amount ?? 0,
-      }));
+      .map((total) => {
+        const key = totalKey(total);
+        const selectedAmount = current.get(key)?.amount ?? 0;
+        const previousAmount = previous.get(key)?.amount ?? 0;
+        const difference = sumAmounts(total.type, [selectedAmount, -previousAmount]);
+        return {
+          ...total,
+          key,
+          current: selectedAmount,
+          previous: previousAmount,
+          difference,
+          differenceAmount: Math.abs(difference),
+        };
+      });
   });
 
   ngOnInit(): void {

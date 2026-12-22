@@ -2,6 +2,11 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-22 · Diferencia entre meses cerrados en Actividad
+
+- **Cambios.** La comparación indica cuánto subió o bajó cada total frente al mes anterior, o si quedó igual. La diferencia se muestra solo para meses cerrados y se mantiene separada por moneda o unidad. Se reutiliza la aritmética decimal de los movimientos.
+- **Verificación.** Pasaron 155 pruebas. Brave mostró 3,50 € más y 2 litros menos con registros ficticios y omitió la diferencia en el mes en curso. Sin desbordamiento a 320 px con texto al 200 %. Pages conserva el aviso previo por 388 bytes sobre el presupuesto inicial. Cambio local sin publicación.
+
 ## 2026-12-22 · Comparación con el mes anterior en Actividad
 
 - **Cambios.** ActivityMonthComparison consulta el mes inmediato anterior al abrir la comparación. Reutiliza el filtro del listado y separa los totales por moneda o unidad. Distingue la ausencia de coincidencias de un fallo de lectura. El mes en curso se identifica como tal.

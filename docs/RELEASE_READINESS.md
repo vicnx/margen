@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**22 de diciembre de 2026 · Diferencias entre meses cerrados.** En Brave la comparación ficticia mostró 3,50 € más y 2 litros menos entre noviembre y octubre y omitió la diferencia en diciembre en curso. Sin desbordamiento a 320 px con texto al 200 %. Pasaron 155 pruebas en 24 archivos y la compilación local con el aviso previo por 388 bytes sobre el presupuesto inicial.
+
 **22 de diciembre de 2026 · Comparación del mes anterior en Actividad.** En Brave se compararon movimientos ficticios de diciembre y noviembre, con gastos en euros y dólares y consumos en litros. Consumos filtró ambos periodos y el panel se pudo cerrar. Sin desbordamiento a 320 px con texto al 200 %. Las pruebas de Angular comprobaron la lectura bajo demanda, el filtro común y el reintento tras un fallo del mes anterior. Pendiente Safari real.
 
 **22 de diciembre de 2026 · Resumen mensual de Actividad.** En Brave con 35 movimientos ficticios, el resumen mostró 38,75 EUR, 5,00 USD y 1,5 litros con 30 filas y mantuvo los mismos totales al cargar las 35. El filtro de consumos mantuvo solo los litros. Sin desbordamiento observado a 320 px con texto al 200 %. Pasaron 152 pruebas en 24 archivos y la compilación local de Pages conserva el aviso previo de 388 bytes sobre el presupuesto inicial. Pendiente Safari real.
