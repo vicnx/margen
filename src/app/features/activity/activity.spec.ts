@@ -190,6 +190,47 @@ describe('Activity', () => {
     expect(view.querySelector('app-activity-month-summary')).toBeNull();
   });
 
+  it('reads the prior month on demand and applies the same filters to both months', async () => {
+    const water = { ...first, id: 'water', categoryId: 'water', unit: 'litros', amount: 2 };
+    const previous = { ...first, id: 'prior', occurredAt: '2026-11-14T10:00:00Z', amount: 3 };
+    listForMonth.mockResolvedValueOnce([first, water]).mockResolvedValueOnce([previous]);
+    await render();
+    expect(listForMonth.mock.calls).toEqual([['2026-12-01']]);
+
+    clickButton('Comparar con el mes anterior');
+    await render();
+    const comparison = view.querySelector('app-activity-month-comparison')!;
+    expect(listForMonth).toHaveBeenLastCalledWith('2026-11-01');
+    expect(comparison.textContent).toContain('El mes seleccionado aún está en curso');
+    expect(comparison.textContent).toContain('3 cigarros');
+    expect(comparison.textContent).toContain('0 litros');
+
+    clickButton('Filtros');
+    await render();
+    await selectCategory('water');
+    expect(comparison.textContent).toContain('No hay movimientos con esta selección');
+    expect(listForMonth).toHaveBeenCalledTimes(2);
+    clickButton('Ocultar comparación');
+    await render();
+    expect(view.querySelector('app-activity-month-comparison')).toBeNull();
+  });
+
+  it('permite reintentar la comparación sin quitar el resumen del mes seleccionado', async () => {
+    listForMonth.mockResolvedValueOnce([first]).mockRejectedValueOnce(new Error('Read failed'));
+    await render();
+    clickButton('Comparar con el mes anterior');
+    await render();
+    const comparison = view.querySelector('app-activity-month-comparison')!;
+    expect(comparison.textContent).toContain('No se pudo cargar el mes anterior.');
+    expect(view.querySelector('app-activity-month-summary dd')?.textContent).toContain(
+      '1 cigarros',
+    );
+    listForMonth.mockResolvedValueOnce([second]);
+    clickButton('Reintentar', comparison);
+    await render();
+    expect(comparison.querySelector('table')).not.toBeNull();
+  });
+
   it('keeps filters between months and sections and distinguishes no matches from no data', async () => {
     const water = {
       ...first,

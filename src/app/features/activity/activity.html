@@ -43,7 +43,12 @@
       <a routerLink="/dashboard" class="empty-action">Ir a Inicio</a>
     </app-empty-state>
   } @else {
-    <app-activity-month-summary [totals]="monthTotals()" />
+    <app-activity-month-summary
+      [totals]="monthTotals()"
+      [month]="month()"
+      [filters]="filters()"
+      [ongoing]="month() === currentMonth()"
+    />
     <app-entry-confirmation
       action="corrected"
       [entry]="correctionOutsidePage() ? null : correctedEntry()"

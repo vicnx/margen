@@ -38,6 +38,7 @@ import { EntryDayHeader } from '../entries/entry-day-header';
 import { ActivityPosition } from './activity-position';
 import { ActivityHeader } from './activity-header';
 import { ActivityMonthSummary } from './activity-month-summary';
+import { filterActivityEntries } from './filter-activity-entries';
 import { MovementEditor } from './movement-editor';
 import { MovementRow } from './movement-row';
 
@@ -88,11 +89,7 @@ export class Activity implements OnInit {
   protected readonly rowsLocked = computed(() => this.loading() || this.editor()?.busy() === true);
   protected readonly filteredEntries = computed(() => {
     const entries = this.entries();
-    const { type, categoryId } = this.filters();
-    if (!entries || (!type && !categoryId)) return entries;
-    return entries.filter(
-      (entry) => (!type || entry.type === type) && (!categoryId || entry.categoryId === categoryId),
-    );
+    return entries ? filterActivityEntries(entries, this.filters()) : null;
   });
   protected readonly monthTotals = computed(() => sumEntryAmounts(this.filteredEntries() ?? []));
 

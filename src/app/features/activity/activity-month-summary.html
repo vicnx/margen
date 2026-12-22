@@ -12,4 +12,26 @@
       </div>
     }
   </dl>
+  <app-button
+    class="mt-2"
+    variant="ghost"
+    size="sm"
+    [ariaExpanded]="showComparison()"
+    ariaControls="activity-month-comparison"
+    (click)="showComparison.set(!showComparison())"
+  >
+    {{ showComparison() ? 'Ocultar comparación' : 'Comparar con el mes anterior' }}
+  </app-button>
+  <div id="activity-month-comparison">
+    @if (showComparison()) {
+      <app-activity-month-comparison
+        class="mt-2 border-t pt-2"
+        [month]="month()"
+        [previousMonth]="previousMonth()"
+        [totals]="totals()"
+        [filters]="filters()"
+        [ongoing]="ongoing()"
+      />
+    }
+  </div>
 </app-card>

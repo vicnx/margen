@@ -1,0 +1,44 @@
+@if (loading()) {
+  <p role="status" class="loading-status">Cargando el mes anterior…</p>
+} @else if (error()) {
+  <app-load-error message="No se pudo cargar el mes anterior." (retry)="load()" />
+} @else if (!hasPreviousTotals()) {
+  <p class="text-sm text-[var(--text-secondary)]" role="status">
+    No hay movimientos con esta selección en {{ previousMonth() | date: 'MMMM y' }}.
+  </p>
+} @else {
+  @if (ongoing()) {
+    <p class="mb-2 text-sm text-[var(--text-secondary)]">El mes seleccionado aún está en curso.</p>
+  }
+  <table class="text-sm">
+    <caption class="sr-only">
+      Totales por moneda y unidad con los filtros activos
+    </caption>
+    <thead>
+      <tr class="text-xs text-[var(--text-secondary)]">
+        <th scope="col">Concepto</th>
+        <th scope="col">
+          {{ month() | date: 'MMM y' }}
+        </th>
+        <th scope="col">
+          {{ previousMonth() | date: 'MMM y' }}
+        </th>
+      </tr>
+    </thead>
+    <tbody class="divide-y">
+      @for (row of rows(); track row.key) {
+        <tr>
+          <th scope="row" class="font-medium">
+            {{ row.type === 'monetary' ? 'Gastos' : 'Consumo' }} · {{ row.unit }}
+          </th>
+          <td class="tabular-nums">
+            {{ row.current | entryAmount: row.type : row.unit }}
+          </td>
+          <td class="text-[var(--text-secondary)] tabular-nums">
+            {{ row.previous | entryAmount: row.type : row.unit }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

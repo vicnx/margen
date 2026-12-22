@@ -2,6 +2,11 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-22 · Comparación con el mes anterior en Actividad
+
+- **Cambios.** ActivityMonthComparison consulta el mes inmediato anterior al abrir la comparación. Reutiliza el filtro del listado y separa los totales por moneda o unidad. Distingue la ausencia de coincidencias de un fallo de lectura. El mes en curso se identifica como tal.
+- **Verificación.** Pasaron 154 pruebas. Brave mostró ambos meses con movimientos ficticios, aplicó el filtro de Consumos a las dos columnas y abrió y cerró la comparación. Sin desbordamiento observado a 320 px con texto al 200 %. La compilación de Pages conserva el tamaño inicial y el aviso previo de 388 bytes sobre el presupuesto. Pendiente Safari real.
+
 ## 2026-12-22 · Resumen mensual de Actividad
 
 - **Cambios.** ActivityMonthSummary presenta gastos por moneda y consumos por unidad. Activity usa los movimientos filtrados de todo el mes y la misma suma y formato que los totales diarios. El resumen se oculta si no hay coincidencias.

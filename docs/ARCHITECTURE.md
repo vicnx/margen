@@ -105,6 +105,8 @@ Actividad usa EntryDataService.listForMonth con el índice occurredAt y comparte
 
 Activity calcula el resumen mensual a partir de las coincidencias del mes antes de paginar. ActivityMonthSummary presenta los grupos con EntryAmountPipe. Tanto el resumen como los totales diarios reutilizan sumEntryAmounts para separar moneda y unidad.
 
+La comparación crea ActivityMonthComparison al abrirla y lee únicamente el mes previo por EntryDataService. Ambos periodos reutilizan filterActivityEntries y sumEntryAmounts. Cambiar de filtro recalcula los totales con los datos ya cargados. El estado de la comparación es independiente de la carga y la edición de la lista principal.
+
 MovementEditor mantiene EntryForm oculto durante la confirmación y usa EntrySummary para mostrar los datos originales. DeleteConfirmation se comparte con Me deben y enfoca Cancelar al abrir. EntryDataService.remove lee el registro, compara su contenido con la versión seleccionada y elimina por identificador en la misma transacción de IndexedDB. Deshacer +1 reutiliza esta operación. Activity aplica el resultado antes de recargar el mes para conservar la lista correcta si la lectura falla.
 
 ActivityHeader construye las opciones de categoría con los identificadores del mes y mantiene la selección al navegar. Utiliza el nombre actual si está disponible y el histórico como alternativa. Activity calcula filteredEntries por tipo guardado e identificador antes de agrupar, sumar y limitar las filas. Cambiar filtros reutiliza los registros cargados en memoria. DashboardHeader y ActivityHeader comparten los estilos de segmented-control.
