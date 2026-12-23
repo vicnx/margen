@@ -1,0 +1,19 @@
+<ol class="space-y-3 text-sm" role="list">
+  @for (bar of bars(); track bar.start) {
+    <li class="trend-period">
+      <time class="text-[var(--text-secondary)]" [attr.datetime]="bar.start">{{ bar.label }}</time>
+      <span class="trend-amount tabular-nums">
+        @if (bar.amount === null) {
+          <span class="text-[var(--text-secondary)]">Sin registros</span>
+        } @else {
+          <strong class="font-semibold text-[var(--text-primary)]">
+            {{ bar.amount | entryAmount: type() : unit() }}
+          </strong>
+        }
+      </span>
+      <span class="trend-track" aria-hidden="true">
+        <span class="trend-bar" [style.width.%]="bar.width"></span>
+      </span>
+    </li>
+  }
+</ol>

@@ -35,9 +35,20 @@ export class EntryDataService {
   }
 
   async listForMonth(day: string): Promise<Entry[]> {
-    const { from, until, key } = periodRange(day, 'monthly');
+    const start = getCalendarPeriodStart(day, 'monthly');
+    return this.listForMonths(start, shiftCalendarDate(start, 'monthly', 1));
+  }
+
+  async listForMonths(start: string, endExclusive: string): Promise<Entry[]> {
+    const from = shiftCalendarDate(start, 'daily', -1) + 'T00:00:00.000Z';
+    const until = shiftCalendarDate(endExclusive, 'daily', 1) + 'T00:00:00.000Z';
+    const first = getCalendarPeriodKey(start, 'monthly');
+    const end = getCalendarPeriodKey(endExclusive, 'monthly');
     const entries = await this.database.entries.where('occurredAt').between(from, until).toArray();
-    return entries.reverse().filter((entry) => getEntryCalendarPeriod(entry, 'monthly') === key);
+    return entries.reverse().filter((entry) => {
+      const month = getEntryCalendarPeriod(entry, 'monthly');
+      return month >= first && month < end;
+    });
   }
 
   listForCurrentPeriods(

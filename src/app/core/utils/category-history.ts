@@ -1,5 +1,5 @@
 import { Category } from '../models/category-data.model';
-import { CategoryHistory, CategoryTrendPeriod, Entry } from '../models/entry.model';
+import { CategoryHistory, Entry, PeriodAmount } from '../models/entry.model';
 import { getCategoryProgress, getHistoryPeriodProgress } from './category-progress';
 import {
   groupDaysByPeriod,
@@ -42,10 +42,10 @@ export function buildCategoryHistory(
   };
 }
 
-export function getCategoryTrend(history: CategoryHistory, today: string): CategoryTrendPeriod[] {
+export function getCategoryTrend(history: CategoryHistory, today: string): PeriodAmount[] {
   const { period, type, unit } = history.currentProgress;
   const totalsByPeriod = new Map(history.periods.map(({ key, totals }) => [key, totals]));
-  const trend: CategoryTrendPeriod[] = [];
+  const trend: PeriodAmount[] = [];
   let start = getCalendarPeriodStart(today, period);
 
   for (let index = 0; index < 6; index++) {

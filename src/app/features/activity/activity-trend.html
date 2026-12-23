@@ -1,0 +1,32 @@
+<app-card padding="sm">
+  <h2 class="text-sm font-semibold">Últimos seis meses cerrados</h2>
+  @if (loading()) {
+    <p role="status" class="loading-status mt-2">Cargando evolución…</p>
+  } @else if (error()) {
+    <app-load-error class="mt-2" message="No se pudo cargar la evolución." (retry)="load()" />
+  } @else if (selected(); as chart) {
+    @if (series().length > 1) {
+      <label class="mt-2 block text-sm">
+        <span class="sr-only">Moneda o unidad de la gráfica</span>
+        <select #seriesSelect class="field-input" (change)="selectedKey.set(seriesSelect.value)">
+          @for (item of series(); track item.key) {
+            <option [value]="item.key" [selected]="item.key === chart.key">{{ item.label }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <p class="mt-1 text-sm text-[var(--text-secondary)]">{{ chart.label }}</p>
+    }
+    <app-period-bars
+      class="mt-3"
+      [points]="chart.points"
+      period="monthly"
+      [type]="chart.type"
+      [unit]="chart.unit"
+    />
+  } @else {
+    <p class="mt-2 text-sm text-[var(--text-secondary)]">
+      No hay movimientos con esta selección en los últimos seis meses cerrados.
+    </p>
+  }
+</app-card>

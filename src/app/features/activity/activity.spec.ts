@@ -1,5 +1,5 @@
 import { ViewportScroller } from '@angular/common';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 
@@ -34,16 +34,18 @@ const second: QuantityEntry = {
 
 describe('Activity', () => {
   const listForMonth = vi.fn<EntryDataService['listForMonth']>();
+  const listForMonths = vi.fn<EntryDataService['listForMonths']>();
   const correct = vi.fn<EntryDataService['correct']>();
   const remove = vi.fn<EntryDataService['remove']>();
   let fixture: ComponentFixture<Activity>;
   let view: HTMLElement;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     correct.mockReset();
     remove.mockReset().mockResolvedValue({ status: 'removed' });
     listForMonth.mockReset().mockResolvedValue([second, first]);
-    TestBed.configureTestingModule({
+    listForMonths.mockReset().mockResolvedValue([]);
+    await TestBed.configureTestingModule({
       imports: [Activity],
       providers: [
         provideRouter([]),
@@ -64,9 +66,9 @@ describe('Activity', () => {
               ]),
           },
         },
-        { provide: EntryDataService, useValue: { listForMonth, correct, remove } },
+        { provide: EntryDataService, useValue: { listForMonth, listForMonths, correct, remove } },
       ],
-    });
+    }).compileComponents();
     fixture = TestBed.createComponent(Activity);
     view = fixture.nativeElement as HTMLElement;
   });
@@ -270,6 +272,50 @@ describe('Activity', () => {
     clickButton('Reintentar', comparison);
     await render();
     expect(comparison.querySelector('table')).not.toBeNull();
+  });
+
+  it('only reads the six completed months when opened and keeps currencies and units separate', async () => {
+    const quantity = { ...first, occurredAt: '2026-06-14T10:00:00Z' };
+    const euro = {
+      ...quantity,
+      type: 'monetary' as const,
+      id: 'euros',
+      amountMinorUnits: 1200,
+      limitMinorUnitsSnapshot: 10000,
+      currency: 'EUR',
+    };
+    listForMonths.mockResolvedValueOnce([
+      quantity,
+      euro,
+      { ...euro, id: 'dollars', currency: 'USD', amountMinorUnits: 2300 },
+    ]);
+    await render();
+    expect(listForMonths).not.toHaveBeenCalled();
+
+    clickButton('Ver evolución');
+    await render();
+    const [trendBlock] = await fixture.getDeferBlocks();
+    await trendBlock.render(DeferBlockState.Complete);
+    await render();
+    const trend = view.querySelector('app-activity-trend')!;
+    expect(listForMonths).toHaveBeenCalledExactlyOnceWith('2026-06-01', '2026-12-01');
+    expect(trend.querySelectorAll('time')).toHaveLength(6);
+    expect(trend.querySelector('time')?.dateTime).toBe('2026-06-01');
+    expect(trend.querySelector('app-period-bars')?.textContent).toMatch(/12[.,]00/);
+    expect(trend.querySelector('app-period-bars')?.textContent).not.toMatch(/23[.,]00/);
+
+    const select = trend.querySelector('select')!;
+    select.value = 'monetary:USD';
+    select.dispatchEvent(new Event('change'));
+    await render();
+    expect(trend.querySelector('app-period-bars')?.textContent).toMatch(/23[.,]00/);
+
+    clickButton('Filtros');
+    await render();
+    clickButton('Consumos');
+    await render();
+    expect(trend.querySelector('app-period-bars')?.textContent).toContain('1 cigarros');
+    expect(listForMonths).toHaveBeenCalledOnce();
   });
 
   it('keeps filters between months and sections and distinguishes no matches from no data', async () => {

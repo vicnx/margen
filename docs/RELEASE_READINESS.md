@@ -1,5 +1,7 @@
 # M-004 — Preparación para el uso real
 
+**23 de diciembre de 2026 · Evolución de Actividad.** Brave mostró seis meses, un total ficticio de 3 litros y ningún desbordamiento a 320 px con texto al 200 %. La compilación local para Pages se completó con 501,10 kB iniciales sobre el aviso de 500 kB. Falta Safari real.
+
 **22 de diciembre de 2026 · Diferencias entre meses cerrados.** En Brave la comparación ficticia mostró 3,50 € más y 2 litros menos entre noviembre y octubre y omitió la diferencia en diciembre en curso. Sin desbordamiento a 320 px con texto al 200 %. Pasaron 155 pruebas en 24 archivos y la compilación local con el aviso previo por 388 bytes sobre el presupuesto inicial.
 
 **22 de diciembre de 2026 · Comparación del mes anterior en Actividad.** En Brave se compararon movimientos ficticios de diciembre y noviembre, con gastos en euros y dólares y consumos en litros. Consumos filtró ambos periodos y el panel se pudo cerrar. Sin desbordamiento a 320 px con texto al 200 %. Las pruebas de Angular comprobaron la lectura bajo demanda, el filtro común y el reintento tras un fallo del mes anterior. Pendiente Safari real.

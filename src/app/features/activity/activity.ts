@@ -38,6 +38,7 @@ import { EntryDayHeader } from '../entries/entry-day-header';
 import { ActivityPosition } from './activity-position';
 import { ActivityHeader } from './activity-header';
 import { ActivityMonthSummary } from './activity-month-summary';
+import { ActivityTrend } from './activity-trend';
 import { filterActivityEntries } from './filter-activity-entries';
 import { MovementEditor } from './movement-editor';
 import { MovementRow } from './movement-row';
@@ -49,6 +50,7 @@ const PAGE_SIZE = 30;
   imports: [
     ActivityHeader,
     ActivityMonthSummary,
+    ActivityTrend,
     EntryDayHeader,
     RouterLink,
     Card,
@@ -78,6 +80,7 @@ export class Activity implements OnInit {
   protected readonly month = signal(this.position.month ?? this.currentMonth());
   protected readonly limit = signal(this.position.limit ?? PAGE_SIZE);
   protected readonly filters = signal(this.position.filters);
+  protected readonly showTrend = signal(false);
   protected readonly categories = signal<ReadonlyMap<string, Category>>(new Map());
   protected readonly entries = signal<Entry[] | null>(null);
   protected readonly loading = signal(false);

@@ -142,6 +142,8 @@ describe('MARGEN persistence', () => {
     ]);
     const result = await entries.listForMonth('2026-03-01');
     expect(result.map((entry) => entry.id)).toEqual(['march-end', 'march-start']);
+    const closedMonths = await entries.listForMonths('2026-02-01', '2026-04-01');
+    expect(closedMonths.map((entry) => entry.id)).toEqual(['march-end', 'february', 'march-start']);
   });
 
   it('removes only the selected entry and refuses to delete a newer version', async () => {

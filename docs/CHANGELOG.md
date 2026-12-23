@@ -2,6 +2,11 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-23 · Evolución de seis meses en Actividad
+
+- **Cambios.** Ver evolución carga una gráfica de seis meses cerrados con los filtros de Actividad. Las monedas y unidades se eligen por separado. La consulta usa el índice de fecha y la zona guardada. Las barras y su formato se comparten con el detalle de categoría.
+- **Verificación.** Pasaron 156 pruebas en 24 archivos. Brave mostró seis periodos con datos ficticios y sin desbordamiento a 320 px con texto al 200 %. Pages compila con 501,10 kB iniciales sobre el aviso de 500 kB. Sigue pendiente Safari real.
+
 ## 2026-12-22 · Diferencia entre meses cerrados en Actividad
 
 - **Cambios.** La comparación indica cuánto subió o bajó cada total frente al mes anterior, o si quedó igual. La diferencia se muestra solo para meses cerrados y se mantiene separada por moneda o unidad. Se reutiliza la aritmética decimal de los movimientos.

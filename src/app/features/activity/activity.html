@@ -11,6 +11,26 @@
     (monthChange)="changeMonth($event)"
     (filterChange)="changeFilters($event)"
   />
+  <div>
+    <app-button
+      variant="ghost"
+      size="sm"
+      [ariaExpanded]="showTrend()"
+      ariaControls="activity-trend"
+      (click)="showTrend.set(!showTrend())"
+    >
+      {{ showTrend() ? 'Ocultar evolución' : 'Ver evolución' }}
+    </app-button>
+    <div id="activity-trend">
+      @if (showTrend()) {
+        @defer (on immediate) {
+          <app-activity-trend class="mt-2" [currentMonth]="currentMonth()" [filters]="filters()" />
+        } @loading {
+          <p role="status" class="loading-status">Cargando evolución…</p>
+        }
+      }
+    </div>
+  </div>
   <app-confirmation-badge
     [notice]="correctionOutsidePage() ?? removalNotice()"
     [persistent]="!!correctionOutsidePage()"

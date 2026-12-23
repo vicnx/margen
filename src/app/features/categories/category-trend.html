@@ -6,27 +6,12 @@
     </h2>
 
     @if (data.hasRecords) {
-      <ol class="space-y-3 text-sm" role="list">
-        @for (point of data.points; track point.start) {
-          <li class="trend-period">
-            <time class="text-[var(--text-secondary)]" [attr.datetime]="point.start">
-              {{ point.label }}
-            </time>
-            <span class="trend-amount tabular-nums">
-              @if (point.amount === null) {
-                <span class="text-[var(--text-secondary)]">Sin registros</span>
-              } @else {
-                <strong class="font-semibold text-[var(--text-primary)]">
-                  {{ point.amount | entryAmount: data.type : data.unit }}
-                </strong>
-              }
-            </span>
-            <span class="trend-track" aria-hidden="true">
-              <span class="trend-bar" [style.width.%]="point.width"></span>
-            </span>
-          </li>
-        }
-      </ol>
+      <app-period-bars
+        [points]="data.points"
+        [period]="data.period"
+        [type]="data.type"
+        [unit]="data.unit"
+      />
     } @else {
       <p class="text-sm text-[var(--text-secondary)]">
         La gráfica aparecerá cuando haya registros de periodos anteriores en {{ data.unit }}.
