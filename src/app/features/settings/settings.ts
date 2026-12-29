@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
-import { icons } from '../../core/models/icons';
+import { icons } from '../../core/models/settings-icons';
 import { STATUS_LABELS } from '../../core/models/category.model';
 import { DashboardOrderService } from '../../core/services/dashboard-order.service';
 import { MascotService } from '../../core/services/mascot.service';

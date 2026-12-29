@@ -2,7 +2,9 @@
 @let invalid = fieldError();
 <app-card padding="sm">
   <form class="@container space-y-4" (ngSubmit)="save.emit()">
-    <h2 class="text-base font-semibold">{{ editing.id ? 'Editar deuda' : 'Nueva deuda' }}</h2>
+    <h2 id="receivable-title" tabindex="-1" class="text-base font-semibold">
+      {{ editing.id ? 'Editar deuda' : 'Nueva deuda' }}
+    </h2>
     <fieldset class="grid min-w-0 gap-4 @min-[25rem]:grid-cols-2" [disabled]="busy()">
       <label class="field-label col-span-full" for="receivable-person">
         Persona
@@ -14,13 +16,23 @@
           [maxlength]="nameMax"
           autocomplete="off"
           [(ngModel)]="editing.draft.person"
+          (ngModelChange)="search.set($event)"
           [attr.aria-invalid]="invalid?.field === 'person' ? true : null"
           [attr.aria-describedby]="invalid?.field === 'person' ? 'receivable-field-error' : null"
         />
       </label>
+      @if (!editing.id && search() !== null && people().length) {
+        <app-person-suggestions
+          class="col-span-full"
+          [people]="people()"
+          [query]="search() ?? ''"
+          (chosen)="editing.draft.person = $event; search.set(null); amount.focus()"
+        />
+      }
       <label class="field-label" for="receivable-amount">
         Importe (€)
         <input
+          #amount
           id="receivable-amount"
           name="amount"
           class="field-input"

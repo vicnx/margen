@@ -2,6 +2,17 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-29 · Personas con deudas pendientes
+
+- **Cambios.** Nueva deuda muestra hasta tres nombres con saldo pendiente, permite ampliar la lista y filtra al escribir. La selección lleva al importe sin copiar el saldo. Se añadió una prueba del formulario y se compartió el formato de importes.
+
+- **Verificación.** Pasaron las cinco pruebas del formulario y agrupación y la compilación local de Pages. Pendiente comprobar el teclado en iPhone.
+
+## 2026-12-23 · Iconos de Ajustes separados de la carga inicial
+
+- **Cambios.** El generador separa los seis trazados exclusivos de Ajustes de los iconos comunes. El código de dibujo sigue compartido. El paquete inicial pasa de 501,10 a 499,64 kB con el mismo presupuesto de 500 kB.
+- **Verificación.** Pasaron 156 pruebas, la compilación local de Pages y la comprobación en Brave a 390 px de los iconos de Ajustes y navegación. Sin publicación.
+
 ## 2026-12-23 · Evolución de seis meses en Actividad
 
 - **Cambios.** Ver evolución carga una gráfica de seis meses cerrados con los filtros de Actividad. Las monedas y unidades se eligen por separado. La consulta usa el índice de fecha y la zona guardada. Las barras y su formato se comparten con el detalle de categoría.

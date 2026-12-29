@@ -19,7 +19,7 @@ import { MascotService } from '../../core/services/mascot.service';
 import { ReceivableService } from '../../core/services/receivable.service';
 import { formatMoneyInput } from '../../core/utils/money';
 import { getTodayKey } from '../../core/utils/period';
-import { groupReceivables } from '../../core/utils/receivable-groups';
+import { formatReceivableAmount, groupReceivables } from '../../core/utils/receivable-groups';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { LoadError } from '../../shared/ui/load-error/load-error';
@@ -29,8 +29,6 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 import { ReceivableForm } from './receivable-form';
 import { ReceivableActions } from './receivable-actions';
-
-const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
 @Component({
   imports: [
@@ -109,14 +107,7 @@ export class Receivables implements OnInit {
     return Array.from(name)[0] ?? '';
   }
 
-  protected formatAmount(amount: number | bigint): string {
-    const cents = BigInt(amount);
-    const fraction = String(cents % 100n).padStart(2, '0');
-    return euro
-      .formatToParts(cents / 100n)
-      .map((part) => (part.type === 'fraction' ? fraction : part.value))
-      .join('');
-  }
+  protected readonly formatAmount = formatReceivableAmount;
 
   protected openEditor(record?: Receivable): void {
     this.deleteId.set(null);
@@ -132,7 +123,7 @@ export class Receivables implements OnInit {
         date: record?.date ?? getTodayKey(),
       },
     });
-    this.focus('receivable-person');
+    this.focus(record || !this.pendingGroups().length ? 'receivable-person' : 'receivable-title');
   }
 
   protected closeEditor(): void {

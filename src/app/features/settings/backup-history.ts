@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
-import { icons } from '../../core/models/icons';
+import { icons } from '../../core/models/settings-icons';
 import { DRIVE_COPY_LIMIT, DriveCopy } from '../../core/models/drive.model';
 import { DriveBackupService } from '../../core/services/drive-backup.service';
 import { Button } from '../../shared/ui/button/button';

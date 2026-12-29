@@ -27,7 +27,7 @@
                 option.label
               }}</span>
               @if (selected) {
-                <svg [lucideIcon]="icons.check" [size]="16" aria-hidden="true"></svg>
+                <svg [lucideIcon]="checkIcon" [size]="16" aria-hidden="true"></svg>
               }
             </button>
           }
@@ -58,7 +58,7 @@
               <span>{{ accent.label }}</span>
               @if (isSelected) {
                 <svg
-                  [lucideIcon]="icons.check"
+                  [lucideIcon]="checkIcon"
                   [size]="14"
                   class="shrink-0 text-[var(--accent)]"
                 ></svg>
@@ -121,7 +121,7 @@
                 </span>
                 @if (isSelected) {
                   <svg
-                    [lucideIcon]="icons.check"
+                    [lucideIcon]="checkIcon"
                     [size]="14"
                     class="absolute top-1 right-1 text-[var(--accent)]"
                     aria-hidden="true"

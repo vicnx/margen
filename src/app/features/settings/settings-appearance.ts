@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
-import { icons } from '../../core/models/icons';
+import { icons as commonIcons } from '../../core/models/icons';
+import { icons } from '../../core/models/settings-icons';
 import { MASCOTS, isMascotId } from '../../core/models/mascot.model';
 import { ACCENT_OPTIONS, THEME_OPTIONS } from '../../core/models/theme.model';
 import { BackupService } from '../../core/services/backup.service';
@@ -30,6 +31,7 @@ import { SettingsSection } from './settings-section';
 })
 export class SettingsAppearance {
   protected readonly icons = icons;
+  protected readonly checkIcon = commonIcons.check;
 
   protected readonly themeService = inject(ThemeService);
   protected readonly mascotService = inject(MascotService);

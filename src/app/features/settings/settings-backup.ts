@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
-import { icons } from '../../core/models/icons';
+import { icons } from '../../core/models/settings-icons';
 import { DriveBackupService } from '../../core/services/drive-backup.service';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmationBadge } from '../../shared/ui/confirmation-badge/confirmation-badge';

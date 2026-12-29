@@ -2,6 +2,10 @@
 
 **Actualizado el 22 de diciembre de 2026.** La referencia registrada de `origin/master` y la última versión verificada en Pages corresponden a `73eeb2e`. La revisión local añade el historial y la rotación de copias descritos abajo. Se verificaron los recursos publicados y la búsqueda manual de actualizaciones en Brave. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
 
+## Me deben · En local
+
+Nueva deuda ofrece tres personas con saldo pendiente y permite ampliar la lista. Editar conserva el campo libre. Queda verificar el teclado en iPhone.
+
 ## Incidencia de IndexedDB del navegador integrado
 
 La versión local conserva el aviso de apertura y el mensaje de error con una sola solicitud de arranque. Brave abrió Inicio en un perfil aislado. Dentro de Codex fallaron tanto la base existente como dos bases ficticias en orígenes nuevos. Borrar los datos de navegación tampoco resolvió el fallo según el propietario, que continuará las pruebas en Brave. Las copias de recuperación quedan fuera del proyecto. [Pruebas de recuperación y actualización](RELEASE_READINESS.md).
@@ -30,7 +34,9 @@ Los filtros por tipo y categoría se aplican antes de calcular los totales y div
 
 La comparación de `961c343` se abre desde el resumen y consulta el mes anterior solo cuando se solicita. Aplica la misma selección a ambos meses y avisa si el mes actual sigue en curso. `86a7d30` añade la diferencia absoluta para meses cerrados sin mezclar monedas ni unidades.
 
-El árbol de trabajo añade la evolución de los últimos seis meses cerrados. Se carga solo al abrirla y permite elegir una serie por moneda o unidad. La comprobación visual en Safari queda pendiente.
+`4f02c7d` añade la evolución de los últimos seis meses cerrados. Se carga solo al abrirla y permite elegir una serie por moneda o unidad. La comprobación visual en Safari queda pendiente.
+
+El árbol de trabajo separa los iconos exclusivos de Ajustes del paquete inicial. La compilación local mide 499,64 kB y cumple el presupuesto de 500 kB.
 
 ## Mascota de Inicio · En la referencia
 

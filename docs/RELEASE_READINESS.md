@@ -1,5 +1,9 @@
 # M-004 — Preparación para el uso real
 
+**29 de diciembre de 2026 · Sugerencias de personas.** Cinco pruebas de formulario y agrupación correctas. Comprobados el saldo agrupado, la expansión, el foco en el importe, la búsqueda y la edición. Compilación local de Pages correcta. Pendiente Safari real.
+
+**23 de diciembre de 2026 · Presupuesto de carga inicial.** Al mover los iconos exclusivos de Ajustes a la ruta diferida, el paquete inicial pasó de 501,10 a 499,64 kB y desapareció el aviso del presupuesto de 500 kB. Brave a 390 px mostró los iconos de Copias de seguridad, Apariencia y la navegación inferior sin desbordamiento. Pasaron 156 pruebas.
+
 **23 de diciembre de 2026 · Evolución de Actividad.** Brave mostró seis meses, un total ficticio de 3 litros y ningún desbordamiento a 320 px con texto al 200 %. La compilación local para Pages se completó con 501,10 kB iniciales sobre el aviso de 500 kB. Falta Safari real.
 
 **22 de diciembre de 2026 · Diferencias entre meses cerrados.** En Brave la comparación ficticia mostró 3,50 € más y 2 litros menos entre noviembre y octubre y omitió la diferencia en diciembre en curso. Sin desbordamiento a 320 px con texto al 200 %. Pasaron 155 pruebas en 24 archivos y la compilación local con el aviso previo por 388 bytes sobre el presupuesto inicial.
@@ -162,7 +166,11 @@ Coincidieron el formato, la versión, la categoría semanal, el registro de 1,5 
 
 La recuperación externa funciona en este escenario de escritorio. Queda comprobar la copia del origen definitivo y la instalación en iPhone. No se usaron datos personales.
 
+
+
 ## Checklist de Safari en iPhone
+
+- [ ] En Nueva deuda, comprobar que el teclado permanece cerrado con sugerencias, que Ver todas amplía la lista y que elegir una persona abre el teclado decimal con el importe vacío.
 
 - [ ] En un entorno de prueba HTTPS con el mismo origen durante todo el ensayo, crear datos ficticios desde la versión anterior como PWA instalada. Actualizar a la compilación candidata, verificar Inicio, Actividad, Me deben y preferencias, y repetir la comprobación tras cerrar y reabrir sin conexión.
 - [ ] Con una versión que ya incluya el aviso, enviar MARGEN a segundo plano y servir la siguiente compilación en el mismo origen. Volver a la app con conexión. Comprobar el aviso y el identificador en Ajustes. Cancelar y verificar que se conserva la versión. Confirmar y comprobar el nuevo identificador sin perder registros. Repetir con Buscar actualizaciones.

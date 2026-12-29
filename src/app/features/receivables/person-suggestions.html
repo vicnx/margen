@@ -1,0 +1,17 @@
+@if (matches().length) {
+  <div role="group" aria-label="Personas con deudas pendientes">
+    <p class="mb-2 text-sm text-[var(--text-secondary)]">Con deudas pendientes</p>
+    <div class="flex flex-wrap gap-2">
+      @for (group of visible(); track group.key) {
+        <app-button (click)="chosen.emit(group.person)">
+          <span class="wrap-anywhere">{{ group.person }} · {{ formatAmount(group.total) }}</span>
+        </app-button>
+      }
+      @if (matches().length > 3) {
+        <app-button variant="ghost" [ariaExpanded]="expanded()" (click)="expanded.set(!expanded())">
+          {{ expanded() ? 'Ver menos' : 'Ver todas (' + matches().length + ')' }}
+        </app-button>
+      }
+    </div>
+  </div>
+}

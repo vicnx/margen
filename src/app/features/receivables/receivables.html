@@ -31,6 +31,7 @@
   @if (editor(); as editing) {
     <app-receivable-form
       [editor]="editing"
+      [people]="pendingGroups()"
       [busy]="busy() || !!loadError()"
       [fieldError]="fieldError()"
       (save)="save()"
