@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DateFormatService } from '../../core/services/date-format.service';
 import { groupReceivables } from '../../core/utils/receivable-groups';
 import { ReceivableForm } from './receivable-form';
 
@@ -33,6 +34,28 @@ describe('ReceivableForm', () => {
     const amount = view.querySelector<HTMLInputElement>('#receivable-amount')!;
     return { fixture, buttons, person, amount };
   }
+
+  it('keeps the ISO date while changing its visible format and editing the debt', async () => {
+    const { fixture } = await render();
+    const view: HTMLElement = fixture.nativeElement;
+    const field = view.querySelector('app-date-field')!;
+    const picker = field.querySelector('input')!;
+    expect(field.textContent).toContain('01/03/2026');
+    expect(picker.value).toBe('2026-03-01');
+    const dates = TestBed.inject(DateFormatService);
+    try {
+      dates.setFormat('MM/dd/yyyy');
+      fixture.detectChanges();
+      expect(field.textContent).toContain('03/01/2026');
+      dates.setFormat('yyyy-MM-dd');
+      picker.value = '2026-12-17';
+      picker.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(field.textContent).toContain('2026-12-17');
+    } finally {
+      localStorage.removeItem('margen.dateFormat');
+    }
+  });
 
   it('offers three grouped names, expands the list and focuses the empty amount', async () => {
     const { fixture, buttons, person, amount } = await render();

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import {
+  inject,
   Component,
   ElementRef,
   afterNextRender,
@@ -8,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DateFormatService } from '../../core/services/date-format.service';
 import { MargenBackup } from '../../core/models/backup.model';
 import { Button } from '../../shared/ui/button/button';
 
@@ -18,6 +20,7 @@ import { Button } from '../../shared/ui/button/button';
   styleUrl: './backup-preview.css',
 })
 export class BackupPreview {
+  protected readonly dates = inject(DateFormatService);
   readonly busy = input.required<boolean>();
   readonly backup = input.required<MargenBackup>();
   readonly restoring = input.required<boolean>();

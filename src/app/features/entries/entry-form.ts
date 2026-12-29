@@ -21,10 +21,11 @@ import { getEntryDay } from '../../core/utils/entry-history';
 import { formatMoneyInput } from '../../core/utils/money';
 import { shiftCalendarDate } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
+import { DateField } from '../../shared/ui/date-field/date-field';
 
 @Component({
   selector: 'app-entry-form',
-  imports: [FormsModule, Button],
+  imports: [DateField, FormsModule, Button],
   templateUrl: './entry-form.html',
   styleUrl: './entry-form.css',
 })

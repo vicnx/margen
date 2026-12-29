@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, input, output } from '@angular/core';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { Category } from '../../core/models/category-data.model';
 import { Entry } from '../../core/models/entry.model';
 import { LocalDayService } from '../../core/services/local-day.service';
@@ -14,6 +15,7 @@ import { EntryAmountPipe } from '../../shared/ui/entry-amount.pipe';
   styleUrl: './movement-row.css',
 })
 export class MovementRow {
+  protected readonly dates = inject(DateFormatService);
   private readonly locale = inject(LOCALE_ID);
   private readonly relativeDays = inject(LocalDayService).relativeDays;
   readonly entry = input.required<Entry>();

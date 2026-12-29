@@ -1,4 +1,9 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@source './index.html';
+@source './app/**/*.html';
+@source './app/shared/ui/button/button.ts';
+/* Los atributos SVG y los nombres de señales no son utilidades de Tailwind. */
+@source not inline("transform visible");
 
 /* ==========================================================================
    MARGEN — Design Tokens (Temas y Acentos)
@@ -352,20 +357,6 @@
     .field-input {
       /* Evita que el teclado de iOS amplíe el campo al recibir el foco. */
       font-size: max(1rem, 16px);
-    }
-  }
-
-  /* En iOS el aspecto nativo de la fecha puede imponer un ancho mayor que la columna. */
-  @supports (-webkit-touch-callout: none) {
-    .field-input[type='date'] {
-      -webkit-appearance: none;
-      appearance: none;
-      max-width: 100%;
-    }
-
-    .field-input[type='date']::-webkit-date-and-time-value {
-      margin: 0;
-      text-align: start;
     }
   }
 

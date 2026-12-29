@@ -1,5 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateField } from '../../shared/ui/date-field/date-field';
 import { FieldValidationError } from '../../core/models/field-error.model';
 import {
   RECEIVABLE_CONCEPT_MAX,
@@ -13,7 +14,7 @@ import { PersonSuggestions } from './person-suggestions';
 
 @Component({
   selector: 'app-receivable-form',
-  imports: [FormsModule, Button, Card, PersonSuggestions],
+  imports: [DateField, FormsModule, Button, Card, PersonSuggestions],
   templateUrl: './receivable-form.html',
   styleUrl: './receivable-form.css',
 })

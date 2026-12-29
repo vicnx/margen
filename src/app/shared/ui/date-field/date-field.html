@@ -1,0 +1,18 @@
+<span class="field-input" aria-hidden="true" [attr.aria-invalid]="errorId() ? true : null">
+  {{ (value() | date: dates.day()) || label() }}
+</span>
+<input
+  #picker
+  [id]="inputId()"
+  name="date"
+  type="date"
+  lang="es-ES"
+  required
+  [value]="value()"
+  [attr.aria-label]="label()"
+  [attr.aria-invalid]="errorId() ? true : null"
+  [attr.aria-describedby]="errorId()"
+  (input)="valueChange.emit(picker.value)"
+  (click)="openPicker(picker)"
+  (keydown.enter)="openPicker(picker)"
+/>

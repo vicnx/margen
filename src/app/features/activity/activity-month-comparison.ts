@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { ActivityFilter } from '../../core/models/activity-filter.model';
 import { Entry, EntryTotal } from '../../core/models/entry.model';
 import { EntryDataService } from '../../core/services/entry-data.service';
@@ -16,6 +17,7 @@ import { filterActivityEntries } from './filter-activity-entries';
   styleUrl: './activity-month-comparison.css',
 })
 export class ActivityMonthComparison implements OnInit {
+  protected readonly dates = inject(DateFormatService);
   private readonly entryData = inject(EntryDataService);
   private readonly previousEntries = signal<Entry[]>([]);
 

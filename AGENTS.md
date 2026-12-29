@@ -84,6 +84,10 @@ Tras completar una funcionalidad grande o una fase, incluye además una sección
 
 ## H. Sincronización permanente con ChatGPT
 
+En cada tarea, el agente decide si corresponde subir la versión según el impacto para el usuario y el conjunto de cambios pendientes. Aplica versionado semántico (MAJOR para incompatibilidades, MINOR para funcionalidades compatibles y PATCH para correcciones). Agrupa los cambios de una misma entrega. Evita incrementar la versión por cada commit o por cambios exclusivos de documentación o pruebas. Explica la decisión al cerrar la tarea. Cuando cambie la versión, sincroniza `package.json` y la raíz de `package-lock.json` (incluido `packages[""]`). La versión del producto es independiente del esquema de datos y de las copias. Ajustes muestra la versión del paquete y, cuando existe, el identificador de compilación.
+
+Revisa `README.md` en cada tarea y actualízalo al cambiar las funciones, el acceso, la instalación o la identidad visual. Mantén una presentación breve, comercial y orientada a quien usa MARGEN. Reserva los detalles técnicos y el historial para `docs/`.
+
 El repositorio es la fuente de verdad compartida. ChatGPT apoya al propietario en producto, planificación y diseño, y prepara especificaciones para Codex. Codex contrasta las propuestas con el proyecto e implementa y verifica lo que el propietario aprueba. Para continuar en ChatGPT, el propietario adjunta `.chatgpt/CONTEXT.md`, `.chatgpt/STATUS.md` y `.chatgpt/CHANGELOG.md`.
 
 Cada tarea que modifique el proyecto incluye, sin petición adicional, estas actualizaciones antes de responder:

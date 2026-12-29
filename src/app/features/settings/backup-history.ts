@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { icons } from '../../core/models/settings-icons';
 import { DRIVE_COPY_LIMIT, DriveCopy } from '../../core/models/drive.model';
 import { DriveBackupService } from '../../core/services/drive-backup.service';
@@ -14,6 +15,7 @@ import { Button } from '../../shared/ui/button/button';
   styleUrl: './backup-history.css',
 })
 export class BackupHistory {
+  protected readonly dates = inject(DateFormatService);
   protected readonly icons = icons;
   protected readonly copyLimit = DRIVE_COPY_LIMIT;
 

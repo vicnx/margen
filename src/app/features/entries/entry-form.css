@@ -44,7 +44,7 @@
   font-weight: 600;
 }
 
-.date-row input {
+.date-row app-date-field {
   flex: 2 0 9.5rem;
   max-width: 100%;
 }

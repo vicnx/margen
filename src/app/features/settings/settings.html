@@ -3,6 +3,21 @@
   <app-settings-backup [disabled]="mascotService.saving()" />
   <app-settings-appearance />
   <app-card padding="sm">
+    <label class="field-label" for="date-format">
+      Formato de fecha
+      <select #format id="date-format" class="field-input" (change)="setDateFormat(format.value)">
+        @for (option of formats; track option) {
+          <option [value]="option" [selected]="option === dates.day()">
+            {{ formatLabels[option] }} · {{ '2026-12-17' | date: option }}
+          </option>
+        }
+      </select>
+    </label>
+    @if (datePreferenceError()) {
+      <p class="field-error mt-2" role="alert">El cambio solo se aplicará durante esta sesión.</p>
+    }
+  </app-card>
+  <app-card padding="sm">
     <app-settings-switch
       label="Reordenar tarjetas de Inicio"
       [checked]="dashboardOrder.canReorder()"

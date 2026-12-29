@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, input, model } from '@angular/core';
+import { Component, inject, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { icons } from '../../core/models/icons';
 
 @Component({
@@ -12,6 +13,7 @@ import { icons } from '../../core/models/icons';
   styleUrl: './dashboard-header.css',
 })
 export class DashboardHeader {
+  protected readonly dates = inject(DateFormatService);
   protected readonly icons = icons;
 
   readonly day = input.required<string>();

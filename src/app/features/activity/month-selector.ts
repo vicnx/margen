@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { icons } from '../../core/models/icons';
 import { shiftCalendarDate } from '../../core/utils/period';
 import { Button } from '../../shared/ui/button/button';
@@ -13,6 +14,7 @@ import { Button } from '../../shared/ui/button/button';
   styleUrl: './month-selector.css',
 })
 export class MonthSelector {
+  protected readonly dates = inject(DateFormatService);
   protected readonly icons = icons;
   readonly month = input.required<string>();
   readonly disabled = input(false);

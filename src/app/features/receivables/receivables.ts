@@ -11,6 +11,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { icons } from '../../core/models/icons';
 import { ConfirmationNotice } from '../../core/models/confirmation.model';
 import { FieldValidationError } from '../../core/models/field-error.model';
@@ -48,6 +49,7 @@ import { ReceivableActions } from './receivable-actions';
   styleUrl: './receivables.css',
 })
 export class Receivables implements OnInit {
+  protected readonly dates = inject(DateFormatService);
   protected readonly icons = icons;
 
   private readonly service = inject(ReceivableService);
