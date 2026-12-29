@@ -9,7 +9,7 @@
       Revisar copia
     </h3>
     <time class="text-sm text-[var(--text-secondary)]" [attr.datetime]="selected.exportedAt">{{
-      selected.exportedAt | date: 'medium'
+      selected.exportedAt | date: dates.timestamp()
     }}</time>
   </header>
   <dl class="divide-y rounded-xl bg-[var(--bg-muted)] px-3 text-sm">

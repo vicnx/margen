@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { icons } from '../../core/models/icons';
 import { catchError, from, map, of, startWith, switchMap } from 'rxjs';
 
@@ -40,6 +41,7 @@ import { CategoryTrend } from './category-trend';
   styleUrl: './category-detail.css',
 })
 export class CategoryDetail {
+  protected readonly dates = inject(DateFormatService);
   protected readonly icons = icons;
 
   private readonly route = inject(ActivatedRoute);
@@ -102,16 +104,15 @@ export class CategoryDetail {
 
   private formatPeriodTitle(day: string, period: PeriodType): string {
     if (period === 'daily') {
-      return (
-        this.relativeDays().get(day) ?? formatDate(day, "EEEE, d 'de' MMMM 'de' y", this.locale)
-      );
+      const label = this.relativeDays().get(day) ?? formatDate(day, 'EEEE', this.locale);
+      return label + ' · ' + formatDate(day, this.dates.day(), this.locale);
     }
     if (period === 'weekly') {
-      const monday = formatDate(getCalendarWeekStart(day), "d 'de' MMMM 'de' y", this.locale);
+      const monday = formatDate(getCalendarWeekStart(day), this.dates.day(), this.locale);
       return `Semana del ${monday}`;
     }
 
-    return formatDate(day, "LLLL 'de' y", this.locale);
+    return formatDate(day, this.dates.month(), this.locale);
   }
 
   private async load(id: string) {

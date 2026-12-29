@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 
+import { version } from '../../../../package.json';
 import { AppUpdateService } from '../../core/services/app-update.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
@@ -15,7 +16,7 @@ declare const MARGEN_BUILD: string;
 export class SettingsUpdate {
   protected readonly updates = inject(AppUpdateService);
   protected readonly version =
-    typeof MARGEN_BUILD === 'undefined' ? 'Compilación local' : MARGEN_BUILD;
+    typeof MARGEN_BUILD === 'undefined' ? version : version + ' · ' + MARGEN_BUILD;
 
   protected readonly messages = {
     idle: '',

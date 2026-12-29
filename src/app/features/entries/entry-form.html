@@ -51,17 +51,11 @@
       >
         Ayer
       </button>
-      <input
-        aria-label="Fecha"
-        [id]="inputId + '-date'"
-        name="date"
-        type="date"
-        required
-        [ngModel]="selectedDate"
-        (ngModelChange)="selectDate($event)"
-        [attr.aria-invalid]="dateError ? true : null"
-        [attr.aria-describedby]="dateError ? inputId + '-date-error' : null"
-        class="field-input min-w-0"
+      <app-date-field
+        [inputId]="inputId + '-date'"
+        [value]="selectedDate"
+        (valueChange)="selectDate($event)"
+        [errorId]="dateError ? inputId + '-date-error' : null"
       />
     </div>
     @if (dateError) {

@@ -4,7 +4,7 @@
   <app-load-error message="No se pudo cargar el mes anterior." (retry)="load()" />
 } @else if (!hasPreviousTotals()) {
   <p class="text-sm text-[var(--text-secondary)]" role="status">
-    No hay movimientos con esta selección en {{ previousMonth() | date: 'MMMM y' }}.
+    No hay movimientos con esta selección en {{ previousMonth() | date: dates.month() }}.
   </p>
 } @else {
   @if (month() === currentMonth()) {
@@ -18,10 +18,10 @@
       <tr class="text-xs text-[var(--text-secondary)]">
         <th scope="col">Concepto</th>
         <th scope="col">
-          {{ month() | date: 'MMM y' }}
+          {{ month() | date: dates.month() }}
         </th>
         <th scope="col">
-          {{ previousMonth() | date: 'MMM y' }}
+          {{ previousMonth() | date: dates.month() }}
         </th>
       </tr>
     </thead>

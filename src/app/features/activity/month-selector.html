@@ -17,7 +17,7 @@
     aria-live="polite"
     class="min-w-0 text-center font-semibold wrap-anywhere first-letter:uppercase"
   >
-    {{ month() | date: 'MMMM y' }}
+    {{ month() | date: dates.month() }}
   </time>
   <app-button
     variant="ghost"

@@ -1,5 +1,7 @@
 # MARGEN — Definición del Producto
 
+El icono de MARGEN representa el margen disponible con un círculo abierto en dos tonos de verde.
+
 > *"Controla lo que gastas. Controla lo que consumes. Conoce siempre tu margen."*
 
 ## Qué es MARGEN
@@ -20,6 +22,7 @@ MARGEN es una aplicación web personal, 100 % frontend y sin servidor propio, di
 - **Detalle de categoría** muestra el margen del periodo en curso. Las barras compactas que ya nombran el límite indican «Alcanzado» al 100 % y «Excedido» al superarlo. El historial resume el total acumulado y los días con registros. Presenta una fila con total y progreso por día, semana o mes, según la frecuencia configurada. Al abrir una fila se ven los registros por día y sus horas. Las categorías diarias usan Hoy, Ayer y Anteayer si hay registros en esos días. Los periodos futuros aparecen al final.
 - Tras el historial, la gráfica del detalle compara los seis periodos completos más recientes según la frecuencia de la categoría. Usa su moneda o unidad actual e indica qué periodos carecen de registros compatibles.
 - Inicio, Actividad, Categorías y Me deben muestran una confirmación flotante durante cuatro segundos sin desplazar las tarjetas. Los fallos de carga mantienen el botón Reintentar y la validación se indica junto al campo. Las correcciones que salen de la página visible de Actividad conservan su aviso en la pantalla. Para los registros de otra fecha, Inicio indica el día guardado. Para gastos monetarios muestra también el importe y avisa si la fecha cae fuera del periodo actual.
+- En Ajustes se elige el formato de fecha por navegador. El predeterminado es día/mes/año. También se puede elegir mes/día/año o año-mes-día. Los meses muestran mes y año en el orden elegido y las copias añaden la hora en 24 horas. El calendario del sistema conserva su idioma.
 - Al abrir MARGEN se muestran el menú y el estado de carga. Si el navegador no puede abrir los datos locales, se indica que se deben conservar los datos del sitio.
 - En la PWA, MARGEN comprueba si hay una actualización al abrirla y al regresar a ella. Una vez descargada, aparece **Actualizar ahora**. El usuario confirma la recarga después de guardar lo que esté editando. **Ajustes → Actualizaciones** identifica la compilación y permite buscar manualmente.
 - Si falla una recarga de Actividad, la lista disponible y las correcciones ya guardadas siguen visibles. El aviso permite reintentar la lectura.

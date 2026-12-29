@@ -2,6 +2,16 @@
 
 Las entradas se ordenan de más reciente a más antigua. Para cada tarea nueva indica la fecha y el título, el objetivo, el comportamiento anterior y el nuevo cuando corresponda, los cambios y archivos, las decisiones y desviaciones del encargo, los problemas, qué verificaste y con qué resultado, el estado y los pendientes. Agrupa los cambios de una misma tarea y conserva las entradas anteriores. Consulta [el estado actual](PROJECT_STATUS.md) para saber qué sigue vigente.
 
+## 2026-12-29 · Formato de fecha, identidad y mantenimiento
+
+- **Cambios.** El campo nativo mostraba el orden del navegador. DateField y DateFormatService aplican la preferencia de Ajustes a formularios, vistas, avisos y copias. Se mantiene día/mes/año por defecto. Se renovaron los iconos en public/, el README y las reglas de AGENTS.md. El agente decide la versión por entrega. Se mantiene 1.0.0 como primera entrega pendiente.
+- **Verificación.** Las pruebas de Actividad y Me deben cubren la fecha visible y el valor ISO. Brave en inglés confirmó la persistencia de los tres formatos. Se acotaron las fuentes de Tailwind al detectar un exceso del presupuesto inicial. Pasaron 160 pruebas en 25 archivos y la compilación local para Pages quedó en 499,53 kB sin avisos. Pendiente validar Safari y Pages tras publicar.
+
+## 2026-12-29 · Fechas españolas y versión de MARGEN
+
+- **Cambios.** Las fechas completas usan día, mes y año. Los periodos mensuales muestran mes y año. Ajustes toma la versión de package.json y añade el identificador de Pages. Se fijó la primera versión en 1.0.0 y se sincronizó package-lock.json. Los datos y las copias conservan su formato interno.
+- **Verificación.** Pasaron 159 pruebas en 25 archivos y la compilación local para Pages. Los selectores nativos solicitan es-ES y dependen del dispositivo. Pendiente comprobarlos en Safari.
+
 ## 2026-12-29 · Personas con deudas pendientes
 
 - **Cambios.** Nueva deuda muestra hasta tres nombres con saldo pendiente, permite ampliar la lista y filtra al escribir. La selección lleva al importe sin copiar el saldo. Se añadió una prueba del formulario y se compartió el formato de importes.

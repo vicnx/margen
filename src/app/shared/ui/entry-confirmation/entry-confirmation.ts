@@ -1,6 +1,7 @@
 import { formatDate, formatNumber } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
 
+import { DateFormatService } from '../../../core/services/date-format.service';
 import { Entry } from '../../../core/models/entry.model';
 import { getEntryDay } from '../../../core/utils/entry-history';
 import { getCalendarPeriodKey } from '../../../core/utils/period';
@@ -15,6 +16,7 @@ import { EntryAmountPipe } from '../entry-amount.pipe';
   styleUrl: './entry-confirmation.css',
 })
 export class EntryConfirmation {
+  protected readonly dates = inject(DateFormatService);
   private readonly locale = inject(LOCALE_ID);
   private readonly entryAmount = inject(EntryAmountPipe);
   readonly entry = input<Entry | null>(null);
@@ -43,7 +45,7 @@ export class EntryConfirmation {
     const today = this.today();
     const day = getEntryDay(saved);
     if (today && day !== today) {
-      const date = formatDate(day, 'mediumDate', this.locale);
+      const date = formatDate(day, this.dates.day(), this.locale);
       if (saved.type !== 'monetary') return `Guardado el ${date}`;
       const outside =
         getCalendarPeriodKey(day, saved.period) !== getCalendarPeriodKey(today, saved.period);

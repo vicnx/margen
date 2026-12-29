@@ -14,6 +14,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, Scroll } from '@angular/router';
 
+import { DateFormatService } from '../../core/services/date-format.service';
 import { ActivityFilter } from '../../core/models/activity-filter.model';
 import { Category } from '../../core/models/category-data.model';
 import { CategoryDataService } from '../../core/services/category-data.service';
@@ -66,6 +67,7 @@ const PAGE_SIZE = 30;
   styleUrl: './activity.css',
 })
 export class Activity implements OnInit {
+  protected readonly dates = inject(DateFormatService);
   private readonly categoryData = inject(CategoryDataService);
   private readonly entryData = inject(EntryDataService);
   private readonly document = inject(DOCUMENT);
@@ -120,7 +122,7 @@ export class Activity implements OnInit {
     if (!corrected) return null;
     const day = getEntryDay(corrected);
     if (getCalendarPeriodStart(day, 'monthly') !== this.month()) {
-      const month = formatDate(day, "MMMM 'de' y", this.locale);
+      const month = formatDate(day, this.dates.month(), this.locale);
       return { message: 'Registro corregido. Ahora está en ' + month + '.' };
     }
     const visible = this.visibleEntries().some((entry) => entry.id === corrected.id);

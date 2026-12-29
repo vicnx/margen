@@ -6,7 +6,7 @@
       <span class="sr-only md:not-sr-only">Inicio</span>
     </h1>
     <p class="mt-1 text-sm text-[var(--text-secondary)] first-letter:uppercase">
-      {{ day() | date: "EEEE, d 'de' MMMM" }}
+      {{ day() | date: 'EEEE, ' + dates.day() }}
     </p>
   </div>
   <button

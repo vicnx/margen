@@ -5,7 +5,7 @@
       <div>
         <h3 class="text-sm text-[var(--text-secondary)]">Última copia en Drive</h3>
         <time [attr.datetime]="last.createdTime" class="font-semibold">{{
-          last.createdTime | date: 'medium'
+          last.createdTime | date: dates.timestamp()
         }}</time>
         <p role="status" class="mt-1 text-sm text-[var(--text-secondary)]">
           @if (cloud.nextPage()) {
@@ -73,13 +73,13 @@
       @for (copy of previous(); track copy.id) {
         <li class="flex flex-wrap items-center justify-between gap-2 border-t py-2">
           <time [attr.datetime]="copy.createdTime" class="text-sm">{{
-            copy.createdTime | date: 'medium'
+            copy.createdTime | date: dates.timestamp()
           }}</time>
           <app-button
             #reviewCopy
             size="sm"
             [disabled]="busy()"
-            [ariaLabel]="'Revisar copia del ' + (copy.createdTime | date: 'medium')"
+            [ariaLabel]="'Revisar copia del ' + (copy.createdTime | date: dates.timestamp())"
             (click)="review(copy, reviewCopy)"
             >Revisar</app-button
           >

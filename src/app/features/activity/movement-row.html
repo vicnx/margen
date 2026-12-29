@@ -31,7 +31,7 @@
               @if (time.relative) {
                 Anotado {{ time.relative }} ·
               } @else {
-                Anotado el {{ time.day | date: 'd MMM y' }} ·
+                Anotado el {{ time.day | date: dates.day() }} ·
               }
             }
             {{ time.hour }}

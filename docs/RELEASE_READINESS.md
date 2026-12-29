@@ -1,5 +1,9 @@
 # M-004 — Preparación para el uso real
 
+**29 de diciembre de 2026 · Preferencia de fecha.** Brave en inglés a 390 px mostró 17/12/2026, 12/17/2026 y 2026-12-17 tras recargar en cada formato. Me deben conservó el valor ISO y el ancho de pantalla. Se revisó el icono a 16 y 192 px. Pasaron 160 pruebas en 25 archivos. Compilación local para Pages sin avisos, 499,53 kB iniciales. Pendiente Safari en iPhone.
+
+**29 de diciembre de 2026 · Fechas y versión.** Pasaron 159 pruebas en 25 archivos, incluidas las fechas completas de Hoy y Ayer en Actividad. Compilación local de Pages correcta. Pendiente comprobar los calendarios de iOS y la versión de Ajustes tras publicar.
+
 **29 de diciembre de 2026 · Sugerencias de personas.** Cinco pruebas de formulario y agrupación correctas. Comprobados el saldo agrupado, la expansión, el foco en el importe, la búsqueda y la edición. Compilación local de Pages correcta. Pendiente Safari real.
 
 **23 de diciembre de 2026 · Presupuesto de carga inicial.** Al mover los iconos exclusivos de Ajustes a la ruta diferida, el paquete inicial pasó de 501,10 a 499,64 kB y desapareció el aviso del presupuesto de 500 kB. Brave a 390 px mostró los iconos de Copias de seguridad, Apariencia y la navegación inferior sin desbordamiento. Pasaron 156 pruebas.
@@ -196,6 +200,7 @@ La recuperación externa funciona en este escenario de escritorio. Queda comprob
 
 - [ ] Abrir Me deben desde Inicio y regresar en la misma pestaña, también en la PWA.
 
+- [ ] Cambiar el formato en Ajustes, cerrar y abrir desde el icono instalado. Verificar el día 17 en Actividad, Me deben y las copias. Volver a día/mes/año y comprobar el calendario y el foco con VoiceOver.
 - [ ] En Me deben, crear y editar una deuda con texto normal y ampliado. Comparar bordes y altura de Fecha con Importe y abrir el selector nativo. Verificar también el selector de fecha de Añadir gasto.
 
 - [ ] Tras cargar con conexión, comprobar los iconos de navegación y acciones en la PWA al reabrir sin red.

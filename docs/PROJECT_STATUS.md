@@ -1,6 +1,10 @@
 # MARGEN — Estado actual del proyecto
 
-**Actualizado el 22 de diciembre de 2026.** La referencia registrada de `origin/master` y la última versión verificada en Pages corresponden a `73eeb2e`. La revisión local añade el historial y la rotación de copias descritos abajo. Se verificaron los recursos publicados y la búsqueda manual de actualizaciones en Brave. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+**Actualizado el 29 de diciembre de 2026.** La referencia local de `origin/master` es `78a18c9`. La última revisión verificada en Pages es `73eeb2e`. La revisión local añade el historial y la rotación de copias descritos abajo. Se verificaron los recursos publicados y la búsqueda manual de actualizaciones en Brave. Queda validar la recuperación con [Google Drive real](GOOGLE_DRIVE.md) y completar el [checklist de Safari](RELEASE_READINESS.md).
+
+## Fechas y versión · En local
+
+La entrega local 1.0.0 incluye los tres formatos de fecha, el icono renovado, el README breve y las reglas de versión de AGENTS.md. Se verificaron los tres formatos tras recargar en Brave en inglés y los formularios en pruebas automatizadas. Queda validar el calendario en iPhone y la versión en Pages tras publicar.
 
 ## Me deben · En local
 

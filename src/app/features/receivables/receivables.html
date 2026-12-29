@@ -123,7 +123,7 @@
                     <span class="block truncate text-sm text-[var(--text-secondary)]">
                       @if (person.records.length === 1) {
                         @let debt = person.records[0]!;
-                        {{ debt.date | date: 'd MMM' }} ·
+                        {{ debt.date | date: dates.day() }} ·
                         {{ debt.concept || 'Sin concepto' }}
                       } @else {
                         {{ person.records.length }}
@@ -153,9 +153,9 @@
                         }}</strong>
                       </div>
                       <p class="mt-1 break-words text-sm text-[var(--text-secondary)]">
-                        {{ record.date | date: 'mediumDate' }}
+                        {{ record.date | date: dates.day() }}
                         @if (record.paidOn) {
-                          · Cobrada el {{ record.paidOn | date: 'mediumDate' }}
+                          · Cobrada el {{ record.paidOn | date: dates.day() }}
                         }
                       </p>
                       <app-receivable-actions

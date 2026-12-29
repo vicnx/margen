@@ -400,13 +400,17 @@ describe('Activity', () => {
     await render();
     const headings = view.querySelectorAll('h2 time');
     expect(headings[0]?.textContent).toContain('Hoy');
+    expect(headings[0]?.textContent).toContain('02/12/2026');
     expect(headings[1]?.textContent).toContain('Ayer');
+    expect(headings[1]?.textContent).toContain('01/12/2026');
     const row = view.querySelector<HTMLButtonElement>('app-movement-row button')!;
     expect(row.textContent).toContain('🚬');
     expect(row.textContent).toContain('Archivada');
     row.click();
     await render();
     expect(view.querySelector('app-entry-form')).not.toBeNull();
+    expect(view.querySelector('app-date-field')?.textContent).toContain('02/12/2026');
+    expect(view.querySelector<HTMLInputElement>('input[name="date"]')?.value).toBe('2026-12-02');
     clickButton('Cancelar');
     await render();
     expect(view.querySelector('app-entry-form')).toBeNull();

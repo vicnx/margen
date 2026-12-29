@@ -1,6 +1,7 @@
 import { formatDate } from '@angular/common';
 import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
 
+import { DateFormatService } from '../../../core/services/date-format.service';
 import { CategoryType, PeriodType } from '../../../core/models/category.model';
 import { PeriodAmount } from '../../../core/models/entry.model';
 import { EntryAmountPipe } from '../entry-amount.pipe';
@@ -12,6 +13,7 @@ import { EntryAmountPipe } from '../entry-amount.pipe';
   styleUrl: './period-bars.css',
 })
 export class PeriodBars {
+  protected readonly dates = inject(DateFormatService);
   private readonly locale = inject(LOCALE_ID);
   readonly points = input.required<readonly PeriodAmount[]>();
   readonly period = input.required<PeriodType>();
@@ -31,8 +33,9 @@ export class PeriodBars {
   });
 
   private formatPeriod(start: string, period: PeriodType): string {
-    if (period === 'monthly') return formatDate(start, 'LLL y', this.locale);
-    if (period === 'weekly') return `Semana del ${formatDate(start, 'd LLL', this.locale)}`;
-    return formatDate(start, 'EEE d LLL', this.locale);
+    if (period === 'monthly') return formatDate(start, this.dates.month(), this.locale);
+    if (period === 'weekly')
+      return `Semana del ${formatDate(start, this.dates.day(), this.locale)}`;
+    return formatDate(start, 'EEE ' + this.dates.day(), this.locale);
   }
 }

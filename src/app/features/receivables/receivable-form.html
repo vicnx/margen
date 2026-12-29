@@ -46,15 +46,12 @@
       </label>
       <label class="field-label" for="receivable-date">
         Fecha de la deuda
-        <input
-          id="receivable-date"
-          name="date"
-          class="field-input"
-          type="date"
-          required
-          [(ngModel)]="editing.draft.date"
-          [attr.aria-invalid]="invalid?.field === 'date' ? true : null"
-          [attr.aria-describedby]="invalid?.field === 'date' ? 'receivable-field-error' : null"
+        <app-date-field
+          inputId="receivable-date"
+          label="Fecha de la deuda"
+          [value]="editing.draft.date"
+          (valueChange)="editing.draft.date = $event"
+          [errorId]="invalid?.field === 'date' ? 'receivable-field-error' : null"
         />
       </label>
       <label class="field-label col-span-full" for="receivable-concept">
